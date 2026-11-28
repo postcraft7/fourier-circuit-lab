@@ -35,6 +35,10 @@ fn ext_mut<T: Sample>(x: &mut [C<T>]) -> &mut [Z<T>] {
     // Both types are repr(C) pairs of T. The unique reborrow covers the same elements.
     unsafe { std::slice::from_raw_parts_mut(x.as_mut_ptr().cast(), x.len()) }
 }
+fn ext<T: Sample>(x: &[C<T>]) -> &[Z<T>] {
+    // Both complex representations have the same repr(C) scalar fields.
+    unsafe { std::slice::from_raw_parts(x.as_ptr().cast(), x.len()) }
+}
 struct Axis<T: Sample> {
     f: Arc<dyn Fft<T>>,
     stride: usize,
@@ -360,9 +364,22 @@ impl Cell<'_> {
         let rows = self.shape[0];
         for inv in [false, true] {
             let mut ax = axes(self.shape, 1, inv);
+            let mut immutable = vec![Z::default(); ax[0].f.get_immutable_scratch_len()];
             let mut tmp = vec![C::default(); vol];
             let norm: T = val(1. / vol as f64);
             let control = move |x: &[C<T>], out: &mut [C<T>]| {
+                if ax.len() == 1 {
+                    ax[0]
+                        .f
+                        .process_immutable_with_scratch(ext(x), ext_mut(out), &mut immutable);
+                    if inv {
+                        for z in out {
+                            z.re = z.re * norm;
+                            z.im = z.im * norm;
+                        }
+                    }
+                    return;
+                }
                 for (src, dst) in x.chunks_exact(vol).zip(out.chunks_exact_mut(vol)) {
                     let plane = if trans && !inv {
                         &mut tmp[..]
@@ -371,10 +388,15 @@ impl Cell<'_> {
                     };
                     if trans && inv {
                         rotate(src, plane, rows, true);
+                        ax[0].run(ext_mut(plane));
                     } else {
-                        plane.copy_from_slice(src);
+                        ax[0].f.process_immutable_with_scratch(
+                            ext(src),
+                            ext_mut(plane),
+                            &mut immutable,
+                        );
                     }
-                    for a in &mut ax {
+                    for a in &mut ax[1..] {
                         a.run(ext_mut(plane));
                     }
                     if inv {
@@ -401,7 +423,12 @@ impl Cell<'_> {
             let controls = {
                 let mut v = controls;
                 if let Some(mut p) = apple::Apple::new(self.shape, false, trans) {
-                    v.push(("vdsp-2d", Box::new(move |x, y| p.complex(x, y, inv))));
+                    let name = if self.shape.len() == 1 {
+                        "vdsp-rows"
+                    } else {
+                        "vdsp-2d"
+                    };
+                    v.push((name, Box::new(move |x, y| p.complex(x, y, inv))));
                 }
                 v
             };
@@ -481,6 +508,21 @@ fn run<T: Sample>(trial: usize, bits: usize) {
                 cell.complex::<T>();
             }
         }
+    }
+    let mut complex_lengths = [8, 17, 64, 128, 256, 480, 1009, 2048, 65536, 1048576];
+    if trial % 2 == 1 {
+        complex_lengths.reverse();
+    }
+    for n in complex_lengths {
+        Cell {
+            kind: "complex",
+            shape: &[n],
+            batch: 1,
+            order: SpectrumOrder::Natural,
+            trial,
+            bits,
+        }
+        .complex::<T>();
     }
     for n in [480, 2048, 65536] {
         Cell {

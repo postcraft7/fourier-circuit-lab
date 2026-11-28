@@ -31,11 +31,20 @@ def grid(apple):
                         methods += ["individual-rows"]
                         if apple and shape[0] & (shape[0] - 1) == 0:
                             methods += ["vdsp-rows"]
+                    if apple and len(shape) == 1 and kind == "complex" and shape[0].bit_count() == 1:
+                        methods += ["vdsp-rows"]
                     if apple and len(shape) == 2 and all(n & (n - 1) == 0 for n in shape):
                         methods += ["vdsp-2d"]
                     for method in methods:
                         for direction in ("forward", "inverse"):
                             cases.add((kind, shape, batch, bits, order, direction, method))
+        for n in (8, 17, 64, 128, 256, 480, 1009, 2048, 65536, 1048576):
+            methods = ["library", "rustfft"]
+            if apple and n.bit_count() == 1:
+                methods += ["vdsp-rows"]
+            for method in methods:
+                for direction in ("forward", "inverse"):
+                    cases.add(("complex", (n,), 1, bits, "natural", direction, method))
         for n in (480, 2048, 65536):
             for method in ("library", "separate-product"):
                 cases.add(("convolution", (n,), 1, bits, "natural", "apply", method))
@@ -124,6 +133,45 @@ def verify(path, show):
         print(f"{len(groups)} conditions x {meta['trials']} processes verified")
 
 
+def real_table(paths):
+    """Publish matched standalone medians; an empty cell denotes an unsupported adapter."""
+    data = {}
+    for path in paths:
+        with path.open(encoding="utf-8") as f:
+            meta = json.loads(next(f))
+            if meta["suite"] != "real_range" or set(meta["sha256"]) != {"baseline", "candidate"}:
+                raise ValueError("expected paired real_range results")
+            for line in f:
+                r = json.loads(line)
+                key = (r["n"], r["bits"], r["direction"], r["build"], r["method"])
+                trials = data.setdefault(key, {})
+                if r["trial"] in trials:
+                    raise ValueError(f"duplicate process for {key}")
+                trials[r["trial"]] = (None if r.get("status") == "unsupported" else
+                                      statistics.median(r["batches_ns"]) / r["reps"] / 1000)
+        for n in meta["sizes"]:
+            for bits in meta["bits"]:
+                for direction in meta["directions"]:
+                    for build in meta["sha256"]:
+                        for method in meta["methods"]:
+                            values = data[n, bits, direction, build, method]
+                            if set(values) != set(range(meta["trials"])):
+                                raise ValueError("incomplete process set")
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(("points", "bits", "direction", "baseline_newton8_us", "newton8_us",
+                     "classical_us", "realfft_us", "vdsp_us", "baseline_over_newton8"))
+    for k in sorted({k[:3] for k in data}):
+        cells = []
+        for build, method in (("baseline", "newton8"), ("candidate", "newton8"), ("candidate", "classical"),
+                              ("candidate", "realfft"), ("candidate", "vdsp")):
+            values = list(data.get((*k, build, method), {}).values())
+            if None in values and any(v is not None for v in values):
+                raise ValueError("inconsistent support across processes")
+            cells.append(None if not values or values[0] is None else statistics.median(values))
+        ratio = cells[0] / cells[1] if cells[0] and cells[1] else None
+        writer.writerow((*k, *("" if v is None else f"{v:.6f}" for v in (*cells, ratio))))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -133,7 +181,12 @@ def main():
     p = sub.add_parser("verify")
     p.add_argument("path", type=Path)
     p.add_argument("--summary", action="store_true")
+    p = sub.add_parser("real-table")
+    p.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.action == "real-table":
+        real_table(args.paths)
+        return
     if args.action == "record":
         record(args.path, args.trials)
     verify(args.path, getattr(args, "summary", False))

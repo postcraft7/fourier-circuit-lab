@@ -130,6 +130,13 @@ impl<T: KernelFloat> LengthPlan<T> {
                 p.execute::<INVERSE>(out, zero);
             }
             Self::Short(roots) => {
+                if !INVERSE {
+                    if let Some(x) = source {
+                        out.copy_from_slice(x);
+                    }
+                    short(out, roots);
+                    return;
+                }
                 let mut values = [C::default(); 7];
                 let len = roots.len();
                 for (v, &z) in values.iter_mut().zip(source.unwrap_or(out)) {

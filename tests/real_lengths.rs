@@ -2,8 +2,8 @@ use fft_research::kernels::{Algorithm, Complex, Cpu, KernelFloat, RealPlan};
 
 fn check<T: KernelFloat>(tol: f64) {
     for n in [
-        1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14, 15, 17, 22, 25, 45, 55, 77, 96, 125, 127, 210, 255,
-        480, 501,
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 17, 22, 25, 45, 55, 77, 96, 125, 127, 210,
+        255, 480, 501,
     ] {
         let channels = 3;
         let bins = n / 2 + 1;
@@ -90,7 +90,7 @@ fn real_plan_rejects_unrepresentable_shapes() {
 #[test]
 fn tiled_complex_rows_match_shifted_impulses_in_both_directions() {
     use fft_research::kernels::{Plan, Variant};
-    for n in [512, 1024, 2048, 4096, 32768] {
+    for n in [128, 512, 1024, 2048, 4096, 32768] {
         for alg in [Algorithm::Classical, Algorithm::Newton8] {
             let mut plan = Plan::new(n, alg, Variant::Fused, Cpu::Auto).unwrap();
             for inv in [false, true] {

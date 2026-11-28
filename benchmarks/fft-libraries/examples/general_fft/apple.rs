@@ -19,9 +19,10 @@ pub(super) trait Sample: accelerate::Sample {
     );
 }
 macro_rules! precision {
-    ($t:ty,$real:ident,$complex:ident) => {
+    ($t:ty,$real:ident,$complex:ident,$one:ident) => {
         #[link(name = "Accelerate", kind = "framework")]
         unsafe extern "C" {
+            fn $one(plan: *mut c_void, data: *const Split<$t>, stride: isize, log2: usize, d: i32);
             fn $real(
                 plan: *mut c_void,
                 data: *const Split<$t>,
@@ -51,7 +52,9 @@ macro_rules! precision {
                 dir: i32,
                 real: bool,
             ) {
-                if real {
+                if ly == 0 {
+                    unsafe { $one(plan, p, 1, lx, dir) };
+                } else if real {
                     unsafe { $real(plan, p, 1, sy, lx, ly, dir) };
                 } else {
                     unsafe { $complex(plan, p, 1, sy, lx, ly, dir) };
@@ -60,8 +63,8 @@ macro_rules! precision {
         }
     };
 }
-precision!(f32, vDSP_fft2d_zrip, vDSP_fft2d_zip);
-precision!(f64, vDSP_fft2d_zripD, vDSP_fft2d_zipD);
+precision!(f32, vDSP_fft2d_zrip, vDSP_fft2d_zip, vDSP_fft_zip);
+precision!(f64, vDSP_fft2d_zripD, vDSP_fft2d_zipD, vDSP_fft_zipD);
 
 pub(super) struct Apple<T: Sample> {
     plan: NonNull<c_void>,
@@ -80,7 +83,11 @@ impl<T: Sample> Drop for Apple<T> {
 }
 impl<T: Sample> Apple<T> {
     pub(super) fn new(shape: &[usize], real: bool, trans: bool) -> Option<Self> {
-        let &[height, width] = shape else { return None };
+        let (height, width) = match *shape {
+            [h, w] => (h, w),
+            [w] if !real => (1, w),
+            _ => return None,
+        };
         if !shape.iter().all(|&s| s >= 8 && s.is_power_of_two()) {
             return None;
         }

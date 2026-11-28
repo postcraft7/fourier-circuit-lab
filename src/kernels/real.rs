@@ -181,6 +181,11 @@ enum Layout<T: KernelFloat> {
         forward: super::ShortForward<T>,
         inverse: super::ShortInverse<T>,
     },
+    ShortOdd {
+        forward: super::OddForward<T>,
+        inverse: super::OddInverse<T>,
+        roots: Vec<C<T>>,
+    },
     Folded {
         forward: super::FoldedForward<T>,
         inverse: super::FoldedInverse<T>,
@@ -214,6 +219,25 @@ impl<T: KernelFloat> RealPlan<T> {
         std::alloc::Layout::array::<C<T>>(bins).map_err(|_| "spectrum dimensions overflow")?;
         let dispatch = T::dispatch(cpu);
         let extra = (dispatch.extra)();
+        if (3..=17).contains(&n) && n % 2 == 1 {
+            let h = n / 2;
+            let width = h.next_multiple_of(dispatch.width);
+            // Padded columns allow a full SIMD load in the last output group.
+            let roots = (1..=h)
+                .flat_map(|j| {
+                    (1..=width).map(move |k| C::cis(-TAU * ((j * k) % n) as f64 / n as f64))
+                })
+                .collect();
+            return Ok(Self {
+                n,
+                channels,
+                layout: Layout::ShortOdd {
+                    forward: extra.odd_forward,
+                    inverse: extra.odd_inverse,
+                    roots,
+                },
+            });
+        }
         let vector_batch = dispatch.width > 1 && channels >= dispatch.width;
         if n.is_power_of_two() && (2..=if vector_batch { 32 } else { 16 }).contains(&n) {
             return Ok(Self {
@@ -276,6 +300,7 @@ impl<T: KernelFloat> RealPlan<T> {
     pub fn heap_bytes(&self) -> usize {
         match &self.layout {
             Layout::Short { .. } => 0,
+            Layout::ShortOdd { roots, .. } => size_of_val(roots.as_slice()),
             Layout::Folded { roots, .. } => size_of_val(roots.as_slice()),
             Layout::Even { fft, roots, .. } => fft.heap_bytes() + size_of_val(roots.as_slice()),
             Layout::Odd { fft, work } => fft.heap_bytes() + size_of_val(work.as_slice()),
@@ -288,6 +313,9 @@ impl<T: KernelFloat> RealPlan<T> {
         assert_eq!(freq.len(), (m + 1) * self.channels);
         let (fft, roots, pairs) = match &mut self.layout {
             Layout::Short { forward, .. } => return unsafe { forward(self.n, time, freq) },
+            Layout::ShortOdd { forward, roots, .. } => {
+                return unsafe { forward(self.n, time, freq, roots) };
+            }
             Layout::Folded { forward, roots, .. } => {
                 return unsafe { forward(self.n, time, freq, roots) };
             }
@@ -333,6 +361,9 @@ impl<T: KernelFloat> RealPlan<T> {
         assert_eq!(freq.len(), (m + 1) * self.channels);
         let (fft, roots, pairs) = match &mut self.layout {
             Layout::Short { inverse, .. } => return unsafe { inverse(self.n, freq, time) },
+            Layout::ShortOdd { inverse, roots, .. } => {
+                return unsafe { inverse(self.n, freq, time, roots) };
+            }
             Layout::Folded { inverse, roots, .. } => {
                 return unsafe { inverse(self.n, freq, time, roots) };
             }

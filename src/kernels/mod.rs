@@ -24,6 +24,7 @@ mod mixed_simd;
 mod nd;
 pub use nd::{ComplexNdPlan, ComplexPlan, RealNdPlan, SpectrumOrder};
 mod real;
+mod short_odd_real;
 mod short_real;
 mod signal;
 pub use real::RealPlan;
@@ -78,6 +79,8 @@ type FoldedInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T], &[[Complex<T>;
 type FoldedForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>], &[[Complex<T>; 3]]);
 type CoprimeColumns<T> = unsafe fn(usize, usize, Option<&[Complex<T>]>, &mut [Complex<T>], bool);
 type CoprimeRows<T> = unsafe fn(usize, Option<&[Complex<T>]>, &mut [Complex<T>], bool);
+type OddForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>], &[Complex<T>]);
+type OddInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T], &[Complex<T>]);
 type ShortForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>]);
 type ShortInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T]);
 type Reference<T> = (Fft<T>, Option<Box<Newton<8, T>>>);
@@ -100,6 +103,8 @@ struct Extra<T: Real> {
     folded_forward: FoldedForward<T>,
     coprime: CoprimeColumns<T>,
     coprime_rows: CoprimeRows<T>,
+    odd_forward: OddForward<T>,
+    odd_inverse: OddInverse<T>,
     short_forward: ShortForward<T>,
     short_inverse: ShortInverse<T>,
 }
@@ -141,6 +146,26 @@ macro_rules! precision {
                 source: Option<&[Complex<$t>]>,
             ) {
                 real::bin_pairs::<$v>(x, roots, source);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn odd_forward(
+                n: usize,
+                x: &[$t],
+                y: &mut [Complex<$t>],
+                w: &[Complex<$t>],
+            ) {
+                short_odd_real::forward_rows::<$v>(n, x, y, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn odd_inverse(
+                n: usize,
+                y: &[Complex<$t>],
+                x: &mut [$t],
+                w: &[Complex<$t>],
+            ) {
+                short_odd_real::inverse_rows::<$v>(n, y, x, w);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -270,6 +295,8 @@ macro_rules! precision {
                                 folded_forward: $m::folded_forward,
                                 coprime: $m::coprime,
                                 coprime_rows: $m::coprime_rows,
+                                odd_forward: $m::odd_forward,
+                                odd_inverse: $m::odd_inverse,
                                 short_forward: $m::short_forward,
                                 short_inverse: $m::short_inverse,
                             },
@@ -292,6 +319,8 @@ macro_rules! precision {
                         folded_forward: folded::forward_rows::<lanes::Scalar<Self>>,
                         coprime: columns::coprime::<lanes::Scalar<Self>>,
                         coprime_rows: columns::coprime_rows::<lanes::Scalar<Self>>,
+                        odd_forward: short_odd_real::forward_rows::<lanes::Scalar<Self>>,
+                        odd_inverse: short_odd_real::inverse_rows::<lanes::Scalar<Self>>,
                         short_forward: short_real::forward::<lanes::Scalar<Self>>,
                         short_inverse: short_real::inverse::<lanes::Scalar<Self>>,
                     },
@@ -391,7 +420,7 @@ impl<T: KernelFloat> Plan<T> {
         // Adjacent f32 residues can fill a vector at smaller sizes. From 1,024
         // complex values the selected SIMD kernel completes 128-point tiles.
         if variant == Variant::Fused
-            && (n >= 1024 || (size_of::<T>() == 4 && n >= 16 * dispatch.width))
+            && (n == 128 || n >= 1024 || (size_of::<T>() == 4 && n >= 16 * dispatch.width))
             && dispatch.width > 1
         {
             dispatch.run = dispatch.run_tiled;
