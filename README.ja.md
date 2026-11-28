@@ -94,6 +94,7 @@ cargo test --locked --offline --release --all-targets
 | 論文・Leanとの対応と許諾 | [論文分析](docs/PAPER_ANALYSIS.md) |
 | 実装の構造 | [アーキテクチャ](docs/ARCHITECTURE.md) |
 | 実験の経緯と判定条件 | [研究ログ](docs/RESEARCH_LOG.md) |
+| 巡回DFTの厳密再現と再帰のコスト | [有限体の追試](docs/CYCLIC_EXACT.ja.md) |
 | 生データ | [results/raw/](results/raw/) |
 
 <a name="ソースと成果物"></a>

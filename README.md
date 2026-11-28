@@ -95,6 +95,7 @@ Exact output equality is the correctness criterion, not reproducing a particular
 | Paper, Lean and attribution | [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) |
 | Implementation architecture | [Architecture (Japanese)](docs/ARCHITECTURE.md) |
 | Research decisions and experiment history | [Research log (Japanese)](docs/RESEARCH_LOG.md) |
+| Exact cyclic DFT and recursion costs | [Finite-field reproduction](docs/CYCLIC_EXACT.md) |
 | Recorded data | [results/raw/](results/raw/) |
 
 <a name="ソースと成果物"></a>
