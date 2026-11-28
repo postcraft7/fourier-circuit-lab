@@ -3,7 +3,8 @@
 mod fft;
 #[path = "audio_stft/newton.rs"]
 mod newton;
-use fft::{Complex, Fft, Real};
+use fft::{Complex, Fft};
+use fft_research::kernels::Real;
 use newton::Newton;
 use std::{env, fs, io};
 

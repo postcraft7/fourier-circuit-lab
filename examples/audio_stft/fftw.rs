@@ -1,10 +1,11 @@
 //! Windows FFTW real FFT. Application bins are unscaled one-sided complex values.
-use super::super::fft::{Complex, Real};
+use super::super::fft::Complex;
+use fft_research::kernels::KernelFloat;
 use std::{ffi::c_void, marker::PhantomData, ptr::NonNull, slice};
 
 const ESTIMATE: u32 = 1 << 6;
 
-pub(super) trait Sample: Real + Into<f64> {
+pub(super) trait Sample: KernelFloat {
     const BITS: usize;
     unsafe fn alloc(bytes: usize) -> *mut c_void;
     unsafe fn free(buffer: *mut c_void);

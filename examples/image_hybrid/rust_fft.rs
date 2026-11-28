@@ -1,9 +1,6 @@
 //! Two real rows share one complex forward transform; columns use the same leaf.
-use super::{
-    Backend, Grid,
-    fft::{Complex, Fft},
-    newton::Newton,
-};
+use super::{Backend, Grid};
+use fft_research::kernels::{Algorithm, Complex, Cpu, Plan, Variant};
 
 type C = Complex<f32>;
 
@@ -54,15 +51,43 @@ impl Grid for HalfPlane {
 }
 
 pub(super) struct Rust2d {
-    fft: Fft<f32>,
-    leaf: Option<Box<Newton<8, f32>>>,
+    fft: Plan<f32>,
+    reference_temp: usize,
+    column_scratch: Vec<f32>,
+    strip: Vec<C>,
     row: Vec<C>,
 }
 impl Rust2d {
     pub(super) fn new(side: usize, hybrid: bool) -> Self {
+        Self::optimized(side, hybrid, Variant::Reference, false, false)
+    }
+    pub(super) fn optimized(
+        side: usize,
+        hybrid: bool,
+        variant: Variant,
+        across_columns: bool,
+        strip_columns: bool,
+    ) -> Self {
+        let alg = if hybrid {
+            Algorithm::Newton8
+        } else {
+            Algorithm::Classical
+        };
+        let fft = Plan::new(side, alg, variant, Cpu::Auto).unwrap();
+        let column_scratch = if across_columns {
+            vec![0.; fft.column_scratch_len()]
+        } else {
+            Vec::new()
+        };
         Self {
-            fft: Fft::new(side),
-            leaf: hybrid.then(|| Box::new(Newton::new())),
+            fft,
+            reference_temp: if hybrid && variant == Variant::Reference {
+                16 * size_of::<C>()
+            } else {
+                0
+            },
+            column_scratch,
+            strip: vec![C::default(); if strip_columns { side * 8 } else { 0 }],
             row: vec![C::default(); side],
         }
     }
@@ -88,7 +113,7 @@ impl Rust2d {
                         };
                     }
                 }
-                self.fft.apply(&mut self.row, true);
+                self.fft.transform(&mut self.row, true);
                 for (j, t) in self.row.as_chunks::<2>().0.iter().enumerate() {
                     a[j] = C {
                         re: t[0].re,
@@ -110,8 +135,7 @@ impl Rust2d {
                         im: b[j].im,
                     };
                 }
-                self.fft
-                    .transform(&mut self.row, false, self.leaf.as_deref());
+                self.fft.transform(&mut self.row, false);
                 // A(k)=(Z(k)+conj(Z(-k)))/2; B(k)=(Z(k)-conj(Z(-k)))/(2i).
                 for k in 0..=h {
                     let (z, w) = (self.row[k], self.row[(n - k) % n]);
@@ -128,15 +152,37 @@ impl Rust2d {
         }
     }
     fn vertical(&mut self, p: &mut HalfPlane, inverse: bool) {
+        if !self.column_scratch.is_empty() {
+            self.fft
+                .transform_columns(&mut p.cells, p.stride, &mut self.column_scratch, inverse);
+            return;
+        }
+        if !self.strip.is_empty() {
+            let n = self.row.len();
+            for start in (0..p.stride).step_by(8) {
+                let width = 8.min(p.stride - start);
+                for (y, line) in p.cells.chunks_exact(p.stride).enumerate() {
+                    for (j, &v) in line[start..start + width].iter().enumerate() {
+                        self.strip[j * n + y] = v;
+                    }
+                }
+                self.fft.transform(&mut self.strip[..width * n], inverse);
+                for (y, line) in p.cells.chunks_exact_mut(p.stride).enumerate() {
+                    for (j, v) in line[start..start + width].iter_mut().enumerate() {
+                        *v = self.strip[j * n + y];
+                    }
+                }
+            }
+            return;
+        }
         for k in 0..p.stride {
             for (z, line) in self.row.iter_mut().zip(p.cells.chunks_exact(p.stride)) {
                 *z = line[k];
             }
             if inverse {
-                self.fft.apply(&mut self.row, true);
+                self.fft.transform(&mut self.row, true);
             } else {
-                self.fft
-                    .transform(&mut self.row, false, self.leaf.as_deref());
+                self.fft.transform(&mut self.row, false);
             }
             for (&z, line) in self.row.iter().zip(p.cells.chunks_exact_mut(p.stride)) {
                 line[k] = z;
@@ -188,15 +234,12 @@ impl Backend for Rust2d {
         self.horizontal(p, true);
     }
     fn fixed_bytes(&self) -> usize {
-        size_of_val(self.fft.roots.as_slice())
+        self.fft.heap_bytes()
             + size_of_val(self.row.as_slice())
-            + self.leaf.as_deref().map_or(0, size_of_val)
+            + size_of_val(self.column_scratch.as_slice())
+            + size_of_val(self.strip.as_slice())
     }
     fn transient_bytes(&self) -> usize {
-        if self.leaf.is_some() {
-            16 * size_of::<C>()
-        } else {
-            0
-        }
+        self.reference_temp
     }
 }
