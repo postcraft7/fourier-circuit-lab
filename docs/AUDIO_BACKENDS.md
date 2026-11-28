@@ -53,7 +53,7 @@ For 32 channels, each observation covers **all channels on one thread**. Times b
 
 Across five fresh processes the binary64 vDSP p99 ranged from 0.283 to 0.325 ms at 32 channels. Across all 76,800 measured blocks there were zero deadline overruns. These were unpaced, serial compute-load tests. Device callbacks, competing workloads, energy use and the maximum sustainable number of channels remain open. Known numeric storage including I/O and per-channel history at binary64/32 channels was 1,650,968 B for vDSP, 1,683,736 B for radix-2 and 1,684,376 B for Newton-8. Apple's opaque FFT plan and private work buffers are excluded. RSS was sampled separately. [Per-process quantiles and storage](../results/derived/audio-backends.json)
 
-The predeclared adoption criterion required a 10% lower full-block median than the fastest eligible control, no p99 regression and zero observed misses. The hybrid missed the time criterion throughout the grid. This result supports keeping the production FFT and stopping the current hybrid's expansion to images.
+The predeclared adoption criterion required a 10% lower full-block median than the fastest eligible control, no p99 regression and zero observed misses. The hybrid missed the time criterion throughout the grid. The audio service favors the production FFT. A separate follow-up measures the Newton-8 hybrid on image rows and columns. [2D convolution results](IMAGE_HYBRID.md)
 
 ## When the product only needs a filtered waveform
 

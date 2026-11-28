@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-function buildFigures(audio, work, limits, raw) {
+function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
   const out={};
   const C={ink:"#172b41",muted:"#526477",grid:"#dce5ed",blue:"#4777b9",teal:"#087d79",orange:"#bb633d",light:"#edf3f8",pale:"#e1f3ef",warn:"#f8e7df",gray:"#8e9eb0"};
   const check=(condition,msg)=>{if(!condition)throw Error(msg)};
@@ -119,10 +119,10 @@ function buildFigures(audio, work, limits, raw) {
   const bound=Math.max(...b.map(Math.abs),...c.map(Math.abs));
   const gr=Array.from({length:16},(_,i)=>{const v=Math.round(i*255/15).toString(16).padStart(2,"0");return "#"+v+v+v});
   const diverge=["#20477a","#386293","#5480aa","#7399bf","#9ab4d1","#c2d2e3","#e4ebf2","#ffffff","#f8e2d6","#f0c1a6","#e79c75","#d9764a","#bf5534","#9e392a","#7a2424"];
-  function tile(values, palette, index, ox,oy){
+  function tile(values, palette, index, ox,oy,side=crop,scale=5){
     let paths=palette.map(()=>[]);
-    for(let i=0;i<values.length;i++){let x=i%crop,y=Math.floor(i/crop);paths[index(values[i])].push(`M${x} ${y}h1v1h-1z`)}
-    return `<g transform="translate(${ox} ${oy}) scale(5)" shape-rendering="crispEdges">${paths.map((p,i)=>p.length?`<path fill="${palette[i]}" d="${p.join("")}"/>`:"").join("")}</g>`;
+    for(let i=0;i<values.length;i++){let x=i%side,y=Math.floor(i/side);paths[index(values[i])].push(`M${x} ${y}h1v1h-1z`)}
+    return `<g transform="translate(${ox} ${oy}) scale(${scale})" shape-rendering="crispEdges">${paths.map((p,i)=>p.length?`<path fill="${palette[i]}" d="${p.join("")}"/>`:"").join("")}</g>`;
   }
   const panels=[tile(a,gr,v=>Math.round(v*15/255),30,106),tile(b,diverge,v=>Math.round((v/bound+1)*7),360,106),tile(c,diverge,v=>Math.round((v/bound+1)*7),690,106)];
   for(const ja of [false,true]){
@@ -134,6 +134,84 @@ function buildFigures(audio, work, limits, raw) {
     p.push(t(sx-8,382,`−${fmt(bound,3)}`,16,500,C.muted,"end"),t(sx+15*12+8,382,`+${fmt(bound,3)}`,16,500,C.muted),t(sx+90,405,"0",16,500,C.muted,"middle"));
     p.push(t(30,432,L("Output colors share a signed scale; visual quantization is for display only.","出力2枚は共通の符号付き色尺度。表示用の色量子化のみ。"),17,500,C.muted),t(30,457,L("Regenerated spatial reference; not saved vDSP/vImage output or a new timing.","再生成した空間直接和の参照。vDSP/vImageの保存出力・新規計測ではない。"),17,400,C.muted));
     put("image-fixture",ja,svg(478,title,L("The seeded random input and two reference convolutions, visualized with a common diverging output scale.","固定seedの入力と2つの参照畳み込みを、共通の発散色尺度で表示。"),p));
+  }
+  const imageRows = imageStudy.measurements.filter(row => row.side === 1024);
+  const widths = [...new Set(imageRows.map(row => row.kernel))].sort((a,b) => a-b);
+  const atTile = method => widths.map(k =>
+    one(imageRows, r => r.kernel === k && r.method === method && r.fft_side === 256).reuse_ns / 1e6);
+  const spatialTimes = widths.map(k => Math.min(...imageRows
+    .filter(r => r.kernel === k && ["spatial","vimage"].includes(r.method)).map(r => r.reuse_ns)) / 1e6);
+  const series = [
+    {en:"Best spatial", ja:"速い方の空間法", color:C.muted, times:spatialTimes},
+    {en:"vDSP real", ja:"vDSP実数FFT", color:C.teal, times:atTile("vdsp_real")},
+    {en:"Radix-2", ja:"通常radix-2", color:C.blue, times:atTile("radix2")},
+    {en:"Newton-8", ja:"Newton8混成", color:C.orange, times:atTile("newton8")}
+  ];
+  const times = series.flatMap(s => s.times);
+  const low = 2*Math.floor(Math.log2(Math.min(...times))/2);
+  const high = 2*Math.ceil(Math.log2(Math.max(...times))/2);
+  const px = k => 96 + 805*(k-widths[0])/(widths.at(-1)-widths[0]);
+  const py = ms => 335 - 205*(Math.log2(ms)-low)/(high-low);
+  const cropRecord = one(imageRaw,r => r.kind === "crop").samples[0];
+  const decoder = new DataView(new ArrayBuffer(4));
+  const actual = cropRecord.hybrid_f32_bits.map(bits => {
+    decoder.setUint32(0,bits,true);
+    return decoder.getFloat32(0,true);
+  });
+  const difference = actual.map((v,i) => v-cropRecord.reference_units[i]/65536);
+  const amplitude = Math.max(...actual.map(Math.abs));
+  const error = Math.max(...difference.map(Math.abs));
+  check(actual.length === 32*32 && amplitude>0 && error>0, "invalid native image crop");
+  const ramps = [
+    tile(cropRecord.input_u8,gr,v=>Math.round(v*15/255),30,108,32,7.5),
+    tile(actual,diverge,v=>Math.round((v/amplitude+1)*7),360,108,32,7.5),
+    tile(difference,diverge,v=>Math.round((v/error+1)*7),690,108,32,7.5)
+  ];
+  for (const ja of [false,true]) {
+    const L = (en,jp) => ja ? jp : en;
+    const title = L("Image convolution as the kernel grows","カーネルを大きくすると画像処理時間はどう変わるか");
+    const chart = [t(30,41,title,29,750),t(30,71,L(
+      "1,024² · binary32 · reused kernel · 256² FFT tiles · M4 Pro, one thread",
+      "1,024四方・単精度・カーネル再利用・FFTタイル256四方・M4 Pro 1スレッド"),18,400,C.muted)];
+    series.forEach((s,i) => {
+      const x=52+i*223;
+      chart.push(rect(x,91,20,5,s.color,1),t(x+27,101,ja?s.ja:s.en,18,600));
+    });
+    for (let exponent=low;exponent<=high;exponent+=2) {
+      const tick=2**exponent, y=py(tick);
+      chart.push(line(92,y,910,y),t(84,y+5,String(tick),15,500,C.muted,"end"));
+    }
+    widths.forEach(k=>chart.push(t(px(k),357,String(k),15,500,C.muted,"middle")));
+    for (const s of series) {
+      const coords=s.times.map((ms,i)=>[px(widths[i]),py(ms)]);
+      chart.push('<polyline fill="none" stroke="'+s.color+'" stroke-width="2.2" points="'+
+        coords.map(p=>p.map(v=>v.toFixed(2)).join(",")).join(" ")+'"/>');
+      coords.forEach(([x,y])=>chart.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+
+        '" r="3.8" fill="'+s.color+'"/>'));
+    }
+    chart.push(t(488,384,L("Kernel side (pixels)","カーネル辺長（画素）"),18,550,C.ink,"middle"),
+      t(30,414,L("Vertical axis: median ms/image on a logarithmic scale. Lower is faster.",
+                 "縦軸は1枚あたりの中央値（ms、対数目盛）。下ほど高速。"),17,450,C.muted),
+      t(30,438,L("Each marker is a measured width. Spatial takes the faster of the loop and vImage.",
+                 "点は実測した幅。空間法は自作ループとvImageのうち速い方。"),17,450,C.muted));
+    put("image-hybrid-crossover",ja,svg(457,title,L("End-to-end timing for four algorithms at thirteen measured filter widths.",
+      "実測した13種類のカーネル幅における4方式の処理全体の時間。"),chart));
+
+    const outputTitle=L("The hybrid's actual image output","ハイブリッドで実際に計算した画像");
+    const panels=[t(30,40,outputTitle,30,750),t(30,70,L(
+      "128² input · 63² asymmetric kernel · 32² crop crossing the boundary of four tiles",
+      "128四方の入力・63四方の非対称カーネル・4タイルの境界をまたぐ32四方の切り出し"),18,400,C.muted),...ramps];
+    [L("Input","入力"),L("Newton-8 output","Newton8出力"),L("Hybrid minus exact","混成と厳密解の差")].forEach((v,i)=>
+      panels.push(t(150+i*330,97,v,19,650,C.ink,"middle")));
+    panels.push(t(150,375,L("Grayscale, 0 to 1","グレー、0～1"),16,500,C.muted,"middle"),
+      t(480,375,"±"+amplitude.toFixed(3),16,500,C.muted,"middle"),
+      t(810,375,"±"+error.toExponential(2),16,500,C.muted,"middle"));
+    panels.push(t(30,411,L("Blue is negative and orange is positive. The error panel has its own magnified scale.",
+      "青は負、橙は正。誤差だけ独立した拡大尺度で表示。"),17,500,C.muted),
+      t(30,435,L("Output colors use stored binary32 pixels. The reference uses exact integer spatial convolution.",
+      "出力の色は実際に保存した単精度の画素値。参照は整数の空間畳み込み。"),17,450,C.muted));
+    put("image-hybrid-output",ja,svg(454,outputTitle,L("Native Newton real image crop and signed error against exact convolution.",
+      "Newton混成の実出力と整数直接和との差を示す。"),panels));
   }
   return out;
 }
@@ -149,7 +227,9 @@ const figures=buildFigures(
   JSON.parse(read("results/derived/audio-backends.json")),
   JSON.parse(read("results/derived/workload-study.json")),
   JSON.parse(read("results/raw/audio-limits.json")),
-  read("results/raw/workload-study.jsonl").trim().split("\n").map(JSON.parse)
+  read("results/raw/workload-study.jsonl").trim().split("\n").map(JSON.parse),
+  JSON.parse(read("results/derived/image-hybrid.json")),
+  read("results/raw/image-hybrid.jsonl").trim().split("\n").map(JSON.parse)
 );
 for(const [path,content] of Object.entries(figures)){
   const target=join(root,path);

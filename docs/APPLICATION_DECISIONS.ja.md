@@ -1,7 +1,7 @@
 # 実用分野で何を選び、次に何を確かめるか
 
 
-> **履歴資料（PR #2時点）:** 以下の未計測・未実施の記述は当初の状態です。現在の実験結果と図は [README](../README.ja.md)、[音声](AUDIO_BACKENDS.ja.md)、[画像・フラグ・再帰](WORKLOAD_STUDY.ja.md) を参照してください。
+> **履歴資料（PR #2時点）:** 以下の未計測・未実施の記述は当初の状態です。現在の実験結果と図は [README](../README.ja.md)、[音声](AUDIO_BACKENDS.ja.md)、[画像・フラグ・再帰](WORKLOAD_STUDY.ja.md)、[2D混成と逆転条件](IMAGE_HYBRID.ja.md) を参照してください。
 
 [English](APPLICATION_DECISIONS.md) · 日本語 · [プロジェクト](../README.ja.md)
 

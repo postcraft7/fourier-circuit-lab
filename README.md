@@ -6,7 +6,7 @@ English · [日本語](README.ja.md)
 
 Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro · exact arithmetic and floating-point tests.
 
-**Current result:** the tested paper-derived kernels do not beat established alternatives. The experiments identify where ordinary FFT/WHT, spatial convolution, or direct counting are preferable. They do not implement the full asymptotic construction or disprove its practical potential.
+**Current result.** On this M4 Pro, conventional transforms were fastest for the tested dense WHT and audio workloads. The 2D Newton hybrid beat spatial convolution for wide filters, while a conventional FFT with the same tiling was faster and used less numerical storage. The experiments cover fixed components of the paper’s construction.
 
 [Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce)
 
@@ -26,15 +26,15 @@ For a separate waveform-only contract (same 513-tap FIR), vDSP overlap-save took
 
 ## 2. Images — choose by kernel size and memory budget
 
-![Image convolution timings and buffer tradeoffs for 7×7 and 63×63 kernels](docs/figures/adoption-image.svg)
+![Whole-image convolution time as the filter grows, with each FFT using 256-square tiles](docs/figures/image-hybrid-crossover.svg)
 
-The same 1,024² image contract changes its fastest implementation from vImage at 7×7 to vDSP FFT at 63×63. All pixels were checked against spatial convolution. The 63×63 FFT is about 7.27× faster than the spatial loop with a reused kernel, but needs more explicit buffer space. The crossover between the two tested widths is not measured.
+The Newton-8 hybrid now processes **both image axes**. For a 1,024² image and a reused 63² filter, the spatial loop took **194.79 ms/image**, the hybrid **27.92 ms**, matched Rust radix-2 **19.60 ms**, and packed-real vDSP **7.88 ms**. All three FFT times use 256² tiles. Comparing the best tested layouts over thirteen widths, vDSP overtook the faster spatial method from 7 to 9 pixels, and the hybrid from 19 to 21. The matched radix-2 remained faster than the hybrid in all 64 layouts and used 320 fewer bytes.
 
-![Seeded 128×128 image fixture crop and independently regenerated reference convolutions](docs/figures/image-fixture.svg)
+![Actual Newton-8 output and amplified error against exact spatial convolution across four tiles](docs/figures/image-hybrid-output.svg)
 
-This is a crop of the seeded synthetic benchmark input and its regenerated **spatial reference**, with signed output colors on a shared scale. It is not an aesthetic image filter or a saved FFT output. The image study compares conventional methods; Newton-8 was **not** ported to 2D after failing the audio adoption gate.
+Padding can reverse a deployment choice. At 963² with a 63² filter, the tiled hybrid took **19.37 ms and 7.598 MiB** of numerical data, versus **26.87 ms and 71.090 MiB** for whole-image, full-complex vDSP. Applying the same tiling to packed-real vDSP reduced this to **5.59 ms and 7.590 MiB**.
 
-[Full size grid, first-use cost, accuracy and memory](docs/WORKLOAD_STUDY.md#image-convolution)
+[Hybrid measurements, memory limits and crossover conditions](docs/IMAGE_HYBRID.md) · [Original spatial and whole-image benchmarks](docs/WORKLOAD_STUDY.md#image-convolution)
 
 <a name="flags"></a>
 
@@ -55,7 +55,7 @@ The preprint gives an asymptotic upper bound of $O_\varepsilon(n(\log n)^{1/2+\v
 | Construction | Demonstrated | Not demonstrated |
 |---|---|---|
 | Finite-field WHT | 131,072 exact fixture outputs; 24 → 8 axes/row; scratch ~1 MiB → 1 KiB between experimental schedules | Fewer than the classical 8 axes; a saving recursion; classical-memory advantage |
-| Complex cyclic DFT | Geometric Newton factorization in 8-point leaves inside ordinary FFT | Full faster circuit or stable larger leaves at practical precision |
+| Complex cyclic DFT | Geometric Newton factorization in 8-point forward leaves for audio and both axes of 2D image convolution | Full faster circuit or stable larger leaves at practical precision |
 | Exact cyclic DFT | All 256 basis vectors matched in eight bounded packing candidates | Fewer gates than classical radix-2 or a CPU-time gain |
 
 ![Axis calls and time before and after routing cancellation, compared with classical WHT](docs/figures/phase4.svg)
