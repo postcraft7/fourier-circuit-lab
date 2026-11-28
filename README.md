@@ -6,7 +6,17 @@ English · [日本語](README.ja.md)
 
 An independent, unofficial reproduction and experimental check inspired by OpenAI's November 24, 2026 [preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf). We use NextFFTlab v0.2.0 as a reference and implement finite-field Walsh–Hadamard transforms (WHT) in Rust and C++20. This is not an official OpenAI implementation or endorsement.
 
-## Key results
+## Application decisions
+
+| Workload | What the recorded results support |
+|---|---|
+| Audio processing | The hybrid produced the same PCM16 effect output in **1.46× the time**. Keep the conventional path; a production FFT backend comparison is still needed. |
+| Finite-field WHT | Path cancellation took **1.55× (Rust) / 1.67× (C++)** the classical time, with the same scratch requirement plus a plan. Choose classical WHT for this workload. |
+| Image processing | No 2D application has been measured yet. |
+
+**[Practical value, adoption criteria and next experiments](docs/APPLICATION_DECISIONS.md)** · [Recomputed application metrics](results/derived/application-evidence.json)
+
+## Circuit results
 
 | Correctness | Circuit reduction | Extra scratch |
 | :--- | :--- | :--- |
@@ -49,7 +59,7 @@ In a separate 256-point cyclic DFT experiment over a finite field, the outputs m
 
 ![Spectrogram of a synthetic 48 kHz signal with a frequency change at 0.5 seconds](docs/audio-stft.svg)
 
-An FFT using the paper-derived geometric Newton factorization in 8-point leaves detects the same peaks as classical FFT. For 90 frames, medians were 1.007 ms and 1.921 ms, respectively. Standalone factorization at 64 points reached 5.76% relative error.
+An FFT using the paper-derived geometric Newton factorization in 8-point leaves detects the same peaks as classical FFT. For 90 frames, the classical median was **1.007 ms** and the hybrid median was **1.921 ms**. Standalone factorization at 64 points reached 5.76% relative error.
 
 **Finite-field WHT is not a drop-in replacement for complex FFT:** their bases differ. General complex FFT acceleration and stability remain unverified.
 
@@ -70,7 +80,7 @@ The latter uses synthetic observations (512 groups × 2,048 observations). Packi
 
 ## 4. Run the checks
 
-From the repository root, with Rust/Cargo, a C++20 compiler and Python 3. No upstream checkout, external Rust crates or Python packages required.
+From the repository root, with Rust/Cargo, `clang++` with C++20 support and Python 3. The runner invokes `clang++`; the recorded Rust version is 1.100.0. No upstream checkout, external Rust crates or Python packages required.
 
 ```sh
 python3 scripts/matched_cpp_rust.py --check
@@ -79,6 +89,12 @@ cargo test --locked --offline --release --all-targets
 ```
 
 Exact output equality is the correctness criterion, not reproducing a particular CPU timing.
+
+To check the derived application metrics against the saved samples, using only Python:
+
+```sh
+python3 scripts/application_evidence.py --check
+```
 
 <a name="有限体上の新しいフーリエ変換の再現研究"></a>
 <a name="phase-4-の追試"></a>
