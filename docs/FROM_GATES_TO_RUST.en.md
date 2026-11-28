@@ -2,6 +2,9 @@
 
 English · [日本語の原文](FROM_GATES_TO_RUST.md) · [Project](../README.md)
 
+![Circuit contraction measurements](figures/phase4.svg)
+
+
 OpenAI’s result bounds the number of binary linear gates for $J$ Fourier transforms of size $N$. One gate forms $au+bv$ from two available wires with arbitrary field constants. The upper bound is $O_\varepsilon(JN(1+\log N)^{1/2+\varepsilon})$ for every fixed $\varepsilon>0$, under the theorem’s root-of-unity and invertibility hypotheses. Translating a circuit into a program introduces coefficient preparation, modular arithmetic, indexing and data movement. Each has its own cost. [Pinned paper and scope (Japanese)](PAPER_ANALYSIS.md)
 
 | Circuit component | What Rust and C++ execute |

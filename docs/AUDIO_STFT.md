@@ -6,6 +6,9 @@ A 48 kHz synthetic signal contains a steady 375 Hz tone and a second tone that c
 
 ![Spectrogram showing a steady 375 Hz tone and a step from 1000 to 1500 Hz](audio-stft.svg)
 
+
+![Audio STFT runtime and standalone Newton errors](figures/audio.svg)
+
 ## What the audio analysis shows
 
 The input is one second of mono, generated from sinusoids of amplitudes 0.60 and 0.32. The short-time Fourier transform uses a periodic Hann window, 2,048 samples per frame (42.667 ms) and a 512-sample hop (10.667 ms). We process 90 complete frames, with no padding, and measure frequency change over time. The bin spacing is $48{,}000/2048=23.4375$ Hz. Hann spreads a tone across several bins, so bin spacing is distinct from the minimum spacing at which two nearby tones can be resolved. The CSV and SVG show the hybrid’s bins through 2.4 kHz, while the timing includes all 1,025 one-sided magnitude bins per frame. Magnitudes account for the Hann coherent gain and use a full-scale peak of 1 as the dBFS reference.

@@ -8,6 +8,9 @@ Both implementations compute the exact, unnormalized WHT in $\mathbb F_{99824435
 
 Times in microseconds per batch, pooled medians of 31 samples across each of three rounds (93 per case). The language order alternated across rounds. Reused-transform quartiles use sorted ranks 24 and 70.
 
+
+![Matched transform timing](figures/matched.svg)
+
 | Implementation | Reused transform (Q1–Q3) | Fresh preparation | Preparation + transform |
 |---|---:|---:|---:|
 | Rust classical | 189.417 (187.375–193.625) | 2.667 | 183.958 |
