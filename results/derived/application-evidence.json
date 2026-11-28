@@ -1,0 +1,724 @@
+{
+  "schema": "fourier-circuit-lab/application-evidence/v1",
+  "source_snapshot_commit": "7852867836c7cc6e7c01312e939d4611dfc5bc32",
+  "generation_scope": "Deterministic arithmetic over checked-in recorded measurements; no new benchmark, correctness test or hardware measurement is run",
+  "source_files": [
+    {
+      "path": "results/raw/audio-stft.json",
+      "sha256": "036ef51f7f8b768664b6c103e3e48b0cf69b228755a8df47412d3733ed0584dd"
+    },
+    {
+      "path": "results/raw/audio-effect.json",
+      "sha256": "2655daf4f89be92f1faed6e2d4b5c292df6a91876c3c222e886df22dff9ba878"
+    },
+    {
+      "path": "results/raw/matched-cpp-rust.csv",
+      "sha256": "ecc5ce95996c2780e6850509eb891b0daf056242c229164761f44b5322a37a3f"
+    },
+    {
+      "path": "results/raw/use-cases.csv",
+      "sha256": "38eeb10c50bf84a339172bd01d5922ec0ee65cb259de852305ea035b1bf8f2cd"
+    },
+    {
+      "path": "docs/CPP_BENCHMARK.md",
+      "sha256": "ef810799a3159f58a3f38f021cf033a306124cfc82d4ee34158bdc8b887deaa6"
+    },
+    {
+      "path": "docs/USE_CASES.md",
+      "sha256": "99069144cddb1634b18be0f113f082314ca0536ad318de85827052db6f32fcfa"
+    },
+    {
+      "path": "examples/audio_stft/effect_demo.rs",
+      "sha256": "986f3968840c057823f972bdb919334ade69b772588da0af2cb48fa13d936798"
+    }
+  ],
+  "metric_definitions": {
+    "candidate_time_over_baseline": "Candidate median / baseline median; unitless; higher than 1 means slower (worse)",
+    "processing_time_added_ns": "max(candidate median - baseline median, 0); nanoseconds per measured batch",
+    "processing_time_saved_ns": "max(baseline median - candidate median, 0); nanoseconds per measured batch",
+    "processing_time_change_percent": "100 * (candidate median - baseline median) / baseline median; positive means slower",
+    "quartiles": "Sorted sample indices floor(n/4) and floor(3n/4), matching the recorded benchmark convention",
+    "error_metrics": "Copied recorded correctness observations, not recomputed from signal data by this script"
+  },
+  "audio_stft": {
+    "source": "results/raw/audio-stft.json",
+    "arithmetic": "complex f64, cyclic DFT",
+    "baseline": "radix2",
+    "candidate": "newton8_hybrid",
+    "candidate_scope": "8-point Newton leaves inside ordinary radix-2 FFT; not the general saving circuit",
+    "input_audio_duration_seconds": 1.0,
+    "frames_per_timed_batch": 90,
+    "signal_parameters": {
+      "sample_rate_hz": 48000,
+      "fft_size_samples": 2048,
+      "hop_samples": 512,
+      "window_span_ms": 42.666666666666664,
+      "hop_interval_ms": 10.666666666666666,
+      "frequency_bin_spacing_hz": 23.4375,
+      "interpretation": "Signal geometry, separate from CPU execution time; bin spacing is not two-tone resolution"
+    },
+    "timings": {
+      "radix2": {
+        "sample_count": 21,
+        "q1_ns": 926042,
+        "median_ns": 1006708,
+        "q3_ns": 1103375,
+        "amortized_batch_ns_per_frame": 11185.644444444444
+      },
+      "newton8_hybrid": {
+        "sample_count": 21,
+        "q1_ns": 1794000,
+        "median_ns": 1920833,
+        "q3_ns": 2013083,
+        "amortized_batch_ns_per_frame": 21342.588888888888
+      }
+    },
+    "comparison": {
+      "baseline_median_ns": 1006708,
+      "candidate_median_ns": 1920833,
+      "candidate_time_over_baseline": 1.9080339085415037,
+      "processing_time_added_ns": 914125,
+      "processing_time_saved_ns": 0,
+      "processing_time_change_percent": 90.80339085415036
+    },
+    "saved_summary_checks": "All saved median and quartile values match recomputed sorted samples",
+    "amortized_time_scope": "Batch median divided by frame count; NOT measured callback latency or channel capacity",
+    "timed_scope": "90 complete frames: windowing, forward FFT and one-sided magnitude extraction; setup, inverse checks and I/O excluded",
+    "covered_samples": 47616,
+    "reconstruction_samples_checked": 46837,
+    "correctness_scope": "Synthetic signal; reconstruction excludes small overlap weights and the unprocessed tail",
+    "recorded_error": {
+      "hybrid_vs_radix2_relative_l2": 2.3892199441151393e-15,
+      "hybrid_vs_radix2_max_absolute": 2.779599751299953e-13,
+      "hybrid_overlap_add_max_absolute": 6.328271240363392e-15,
+      "standalone_newton_relative_l2_by_size": {
+        "8": 2.4331180870887415e-15,
+        "16": 1.5026192410682294e-13,
+        "32": 8.293111126864093e-10,
+        "64": 0.05755599066729621
+      }
+    }
+  },
+  "audio_effect": {
+    "source": "results/raw/audio-effect.json",
+    "arithmetic": "complex f64, cyclic DFT",
+    "baseline": "radix2",
+    "candidate": "newton8_hybrid",
+    "candidate_scope": "8-point Newton leaves inside ordinary radix-2 FFT; not the general saving circuit",
+    "input_audio_duration_seconds": 8.0,
+    "frames_per_timed_batch": 753,
+    "signal_parameters": {
+      "sample_rate_hz": 48000,
+      "fft_size_samples": 2048,
+      "hop_samples": 512,
+      "window_span_ms": 42.666666666666664,
+      "hop_interval_ms": 10.666666666666666,
+      "frequency_bin_spacing_hz": 23.4375,
+      "interpretation": "Signal geometry, separate from CPU execution time; bin spacing is not two-tone resolution"
+    },
+    "timings": {
+      "radix2": {
+        "sample_count": 21,
+        "q1_ns": 15146583,
+        "median_ns": 15260000,
+        "q3_ns": 15362875,
+        "amortized_batch_ns_per_frame": 20265.604249667995,
+        "real_time_factor_processing_seconds_over_audio_seconds": 0.0019075
+      },
+      "newton8_hybrid": {
+        "sample_count": 21,
+        "q1_ns": 22137292,
+        "median_ns": 22333708,
+        "q3_ns": 22405750,
+        "amortized_batch_ns_per_frame": 29659.63877822045,
+        "real_time_factor_processing_seconds_over_audio_seconds": 0.0027917135
+      }
+    },
+    "comparison": {
+      "baseline_median_ns": 15260000,
+      "candidate_median_ns": 22333708,
+      "candidate_time_over_baseline": 1.463545740498034,
+      "processing_time_added_ns": 7073708,
+      "processing_time_saved_ns": 0,
+      "processing_time_change_percent": 46.35457404980341
+    },
+    "saved_summary_checks": "All saved median and quartile values match recomputed sorted samples",
+    "amortized_time_scope": "Batch median divided by frame count; NOT measured callback latency or channel capacity",
+    "timed_scope": "Entire synthetic clip: windowing, forward FFT, band-pass, ordinary inverse FFT and overlap-add; synthesis, setup and encoding/I/O excluded",
+    "real_time_factor_scope": "Offline processing-time/audio-duration ratio; lower is better, not a streaming deadline guarantee",
+    "recorded_error": {
+      "hybrid_vs_radix2_relative_l2": 4.951167389371386e-16,
+      "hybrid_vs_radix2_max_absolute": 4.440892098500626e-16,
+      "pcm16_different_samples": 0
+    },
+    "memory_bytes": {
+      "classical_processor_explicit_buffers_including_input_output": 6230016,
+      "hybrid_processor_additional_coefficients_and_scratch": 640,
+      "separate_benchmark_verification_reference_clone": 3072000,
+      "reference_clone_source": "examples/audio_stft/effect_demo.rs: reference = output.clone()",
+      "scope": "Processor array accounting excludes the separate retained verification clone; neither number is whole-process RSS"
+    }
+  },
+  "matched_finite_field_wht": {
+    "source": "results/raw/matched-cpp-rust.csv",
+    "summary_and_memory_source": "docs/CPP_BENCHMARK.md",
+    "workload": "512 independent 256-point unnormalized WHTs over F_998244353",
+    "recorded_environment": "Apple M4 Pro; one thread; recorded Rust and Apple Clang builds",
+    "timing_unit": "nanoseconds per complete 512-row batch",
+    "cases": {
+      "rust_classical": {
+        "transform": {
+          "sample_count": 93,
+          "q1_ns": 187375,
+          "median_ns": 189417,
+          "q3_ns": 193625
+        },
+        "prepare": {
+          "sample_count": 93,
+          "q1_ns": 2625,
+          "median_ns": 2667,
+          "q3_ns": 2792
+        },
+        "total": {
+          "sample_count": 93,
+          "q1_ns": 181792,
+          "median_ns": 183958,
+          "q3_ns": 187834
+        }
+      },
+      "rust_contracted": {
+        "transform": {
+          "sample_count": 93,
+          "q1_ns": 291375,
+          "median_ns": 294334,
+          "q3_ns": 298541
+        },
+        "prepare": {
+          "sample_count": 93,
+          "q1_ns": 3292,
+          "median_ns": 3417,
+          "q3_ns": 4125
+        },
+        "total": {
+          "sample_count": 93,
+          "q1_ns": 290750,
+          "median_ns": 297125,
+          "q3_ns": 300333
+        }
+      },
+      "cpp_classical": {
+        "transform": {
+          "sample_count": 93,
+          "q1_ns": 132208,
+          "median_ns": 132500,
+          "q3_ns": 135125
+        },
+        "prepare": {
+          "sample_count": 93,
+          "q1_ns": 2166,
+          "median_ns": 2167,
+          "q3_ns": 2250
+        },
+        "total": {
+          "sample_count": 93,
+          "q1_ns": 135417,
+          "median_ns": 135500,
+          "q3_ns": 138250
+        }
+      },
+      "cpp_contracted": {
+        "transform": {
+          "sample_count": 93,
+          "q1_ns": 217792,
+          "median_ns": 220792,
+          "q3_ns": 226584
+        },
+        "prepare": {
+          "sample_count": 93,
+          "q1_ns": 2167,
+          "median_ns": 2209,
+          "q3_ns": 2250
+        },
+        "total": {
+          "sample_count": 93,
+          "q1_ns": 220166,
+          "median_ns": 223833,
+          "q3_ns": 227958
+        }
+      }
+    },
+    "within_language_comparisons": {
+      "rust": {
+        "baseline_median_ns": 189417,
+        "candidate_median_ns": 294334,
+        "candidate_time_over_baseline": 1.5538943178278612,
+        "processing_time_added_ns": 104917,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 55.389431782786126
+      },
+      "cpp": {
+        "baseline_median_ns": 132500,
+        "candidate_median_ns": 220792,
+        "candidate_time_over_baseline": 1.6663547169811321,
+        "processing_time_added_ns": 88292,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 66.63547169811321
+      }
+    },
+    "saved_summary_checks": "All four published median/Q1/Q3 transform values and prepare/total medians match pooled samples",
+    "memory": {
+      "rust_classical": {
+        "input_bytes": 524288,
+        "output_bytes": 524288,
+        "reusable_scratch_bytes": 1024,
+        "extra_plan_bytes": 0,
+        "total_explicit_working_data_bytes": 1049600
+      },
+      "rust_contracted": {
+        "input_bytes": 524288,
+        "output_bytes": 524288,
+        "reusable_scratch_bytes": 1024,
+        "extra_plan_bytes": 1024,
+        "total_explicit_working_data_bytes": 1050624
+      },
+      "cpp_classical": {
+        "input_bytes": 524288,
+        "output_bytes": 524288,
+        "reusable_scratch_bytes": 1024,
+        "extra_plan_bytes": 0,
+        "total_explicit_working_data_bytes": 1049600
+      },
+      "cpp_contracted": {
+        "input_bytes": 524288,
+        "output_bytes": 524288,
+        "reusable_scratch_bytes": 1024,
+        "extra_plan_bytes": 256,
+        "total_explicit_working_data_bytes": 1049856
+      }
+    },
+    "evidence_scope": "Both methods use the same 1 KiB scratch. Counts are explicit arrays and plan payload, not RSS. This is not a general language comparison or complex FFT benchmark.",
+    "phase_timing_scope": "Transform, preparation and total are separately timed invocations; their medians must not be added or subtracted to infer phase costs"
+  },
+  "input_representation": {
+    "source": "results/raw/use-cases.csv",
+    "scope_source": "docs/USE_CASES.md",
+    "timing_unit": "nanoseconds per complete 512-group batch",
+    "cases": [
+      {
+        "input": "dense_field",
+        "events_per_row": 0,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 176208,
+        "median_ns": 177500,
+        "q3_ns": 179375
+      },
+      {
+        "input": "dense_field",
+        "events_per_row": 0,
+        "method": "classical_staged",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 185875,
+        "median_ns": 188208,
+        "q3_ns": 189291
+      },
+      {
+        "input": "dense_field",
+        "events_per_row": 0,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 293583,
+        "median_ns": 295875,
+        "q3_ns": 299042
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 32,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 51333,
+        "median_ns": 51500,
+        "q3_ns": 52917
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 32,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 60583,
+        "median_ns": 60666,
+        "q3_ns": 61542
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 32,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 56750,
+        "median_ns": 57292,
+        "q3_ns": 59042
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 32,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 66458,
+        "median_ns": 68000,
+        "q3_ns": 69000
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 32,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 69000,
+        "median_ns": 70125,
+        "q3_ns": 75250
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 32,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 77750,
+        "median_ns": 79125,
+        "q3_ns": 79875
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 32,
+        "method": "pack_only",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 8000,
+        "median_ns": 8000,
+        "q3_ns": 8000
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 256,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 49875,
+        "median_ns": 50000,
+        "q3_ns": 50084
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 256,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 58584,
+        "median_ns": 58667,
+        "q3_ns": 58791
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 256,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 80583,
+        "median_ns": 81583,
+        "q3_ns": 85291
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 256,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 98875,
+        "median_ns": 100709,
+        "q3_ns": 103292
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 256,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 168375,
+        "median_ns": 173917,
+        "q3_ns": 177417
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 256,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 171750,
+        "median_ns": 181041,
+        "q3_ns": 191959
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 256,
+        "method": "pack_only",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 64667,
+        "median_ns": 68666,
+        "q3_ns": 76334
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 2048,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 49875,
+        "median_ns": 50041,
+        "q3_ns": 50667
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 2048,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 58541,
+        "median_ns": 59209,
+        "q3_ns": 60083
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 2048,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 263584,
+        "median_ns": 266500,
+        "q3_ns": 269375
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 2048,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 364375,
+        "median_ns": 369000,
+        "q3_ns": 373375
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 2048,
+        "method": "classical",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 1007333,
+        "median_ns": 1015958,
+        "q3_ns": 1028250
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 2048,
+        "method": "contracted",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 1028042,
+        "median_ns": 1045458,
+        "q3_ns": 1062542
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 2048,
+        "method": "pack_only",
+        "rows_per_batch": 512,
+        "sample_count": 21,
+        "q1_ns": 505209,
+        "median_ns": 505958,
+        "q3_ns": 509792
+      }
+    ],
+    "within_input_algorithm_comparisons": [
+      {
+        "input": "dense_field",
+        "events_per_row": 0,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 177500,
+        "candidate_median_ns": 295875,
+        "candidate_time_over_baseline": 1.6669014084507043,
+        "processing_time_added_ns": 118375,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 66.69014084507042
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 32,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 51500,
+        "candidate_median_ns": 60666,
+        "candidate_time_over_baseline": 1.1779805825242717,
+        "processing_time_added_ns": 9166,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 17.798058252427186
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 32,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 57292,
+        "candidate_median_ns": 68000,
+        "candidate_time_over_baseline": 1.1869021852963764,
+        "processing_time_added_ns": 10708,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 18.690218529637647
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 32,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 70125,
+        "candidate_median_ns": 79125,
+        "candidate_time_over_baseline": 1.1283422459893049,
+        "processing_time_added_ns": 9000,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 12.834224598930481
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 256,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 50000,
+        "candidate_median_ns": 58667,
+        "candidate_time_over_baseline": 1.17334,
+        "processing_time_added_ns": 8667,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 17.334
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 256,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 81583,
+        "candidate_median_ns": 100709,
+        "candidate_time_over_baseline": 1.2344360957552432,
+        "processing_time_added_ns": 19126,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 23.443609575524313
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 256,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 173917,
+        "candidate_median_ns": 181041,
+        "candidate_time_over_baseline": 1.0409620681129503,
+        "processing_time_added_ns": 7124,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 4.096206811295043
+      },
+      {
+        "input": "histogram",
+        "events_per_row": 2048,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 50041,
+        "candidate_median_ns": 59209,
+        "candidate_time_over_baseline": 1.183209767990248,
+        "processing_time_added_ns": 9168,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 18.3209767990248
+      },
+      {
+        "input": "packed_u8",
+        "events_per_row": 2048,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 266500,
+        "candidate_median_ns": 369000,
+        "candidate_time_over_baseline": 1.3846153846153846,
+        "processing_time_added_ns": 102500,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 38.46153846153846
+      },
+      {
+        "input": "unpacked_8xu8",
+        "events_per_row": 2048,
+        "baseline": "classical",
+        "candidate": "contracted",
+        "baseline_median_ns": 1015958,
+        "candidate_median_ns": 1045458,
+        "candidate_time_over_baseline": 1.0290366334041368,
+        "processing_time_added_ns": 29500,
+        "processing_time_saved_ns": 0,
+        "processing_time_change_percent": 2.9036633404136785
+      }
+    ],
+    "native_input_representation_comparisons": [
+      {
+        "events_per_row": 32,
+        "transform_method_for_both": "classical",
+        "baseline_input": "unpacked_8xu8",
+        "candidate_input": "native_packed_u8",
+        "baseline_median_ns": 70125,
+        "candidate_median_ns": 57292,
+        "candidate_time_over_baseline": 0.8169982174688057,
+        "processing_time_added_ns": 0,
+        "processing_time_saved_ns": 12833,
+        "processing_time_change_percent": -18.30017825311943,
+        "attribution": "Input representation, ingestion and aggregation; NOT a gain from the new Fourier theory"
+      },
+      {
+        "events_per_row": 256,
+        "transform_method_for_both": "classical",
+        "baseline_input": "unpacked_8xu8",
+        "candidate_input": "native_packed_u8",
+        "baseline_median_ns": 173917,
+        "candidate_median_ns": 81583,
+        "candidate_time_over_baseline": 0.4690915781665967,
+        "processing_time_added_ns": 0,
+        "processing_time_saved_ns": 92334,
+        "processing_time_change_percent": -53.09084218334033,
+        "attribution": "Input representation, ingestion and aggregation; NOT a gain from the new Fourier theory"
+      },
+      {
+        "events_per_row": 2048,
+        "transform_method_for_both": "classical",
+        "baseline_input": "unpacked_8xu8",
+        "candidate_input": "native_packed_u8",
+        "baseline_median_ns": 1015958,
+        "candidate_median_ns": 266500,
+        "candidate_time_over_baseline": 0.26231399329499844,
+        "processing_time_added_ns": 0,
+        "processing_time_saved_ns": 749458,
+        "processing_time_change_percent": -73.76860067050016,
+        "attribution": "Input representation, ingestion and aggregation; NOT a gain from the new Fourier theory"
+      }
+    ],
+    "saved_summary_checks": "All saved median and quartile values match recomputed samples",
+    "evidence_scope": "Synthetic observations; packed/unpacked paths include aggregation and all 256 coefficients. Histogram timings start after aggregation. Dense finite-field rows are a separate workload.",
+    "packing_scope": "Native packed input assumes masks already exist. pack_only is a separately measured conversion; do not add medians to invent an end-to-end converted-input measurement."
+  },
+  "missing_evidence": [
+    "Same-contract comparisons against mature FFT libraries at required precision",
+    "Streaming callback latency tails, deadline misses and measured concurrent-channel capacity",
+    "General complex-DFT stability across sizes, adversarial inputs and floating-point precisions",
+    "Image-processing pipeline measurements with matched padding, boundaries and appropriate direct/separable baselines",
+    "Application end-to-end profiles including input/output, actual data and setup amortization",
+    "Multi-platform results, energy measurements and complete process-memory accounting",
+    "An all-width saving recursive circuit with repair and padding costs included"
+  ]
+}

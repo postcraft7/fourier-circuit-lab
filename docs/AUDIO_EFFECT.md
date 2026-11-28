@@ -26,10 +26,13 @@ plan setup and encoding/file I/O are excluded.
 |---|---:|---:|
 | Whole clip, median | 15.260 ms | 22.334 ms |
 | Q1–Q3 | 15.147–15.363 ms | 22.137–22.406 ms |
-| Explicit buffers, including input and output | 6,230,016 B | +640 B |
+| Processing buffers, including input and output | 6,230,016 B | +640 B |
 
 Buffers are explicitly accounted allocations and kernel work arrays, not process
 RSS. The 640 B comprises 384 B of Newton coefficients and 256 B of leaf scratch.
+The benchmark also retains a 3,072,000-byte reference waveform for validation
+during measurement. That copy is excluded from the processing-buffer figure
+above. [Reference lifetime and buffer accounting](../examples/audio_stft/effect_demo.rs)
 The maximum absolute floating-point output difference was 4.44e-16, and all
 384,000 PCM16 samples matched. A bypass reproduced the input including the edges
 to 3.33e-16 maximum absolute difference. The 750 Hz probe was unchanged to within

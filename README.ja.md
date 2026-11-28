@@ -6,7 +6,17 @@
 
 OpenAIの2026年11月24日公開の[論文](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)に着想を得た、独立した非公式の自作・再現研究です。NextFFTlab v0.2.0を参照し、有限体上のウォルシュ・アダマール変換（WHT）をRust/C++20で検証しました。OpenAIの公式実装ではありません。
 
-## 何が分かったか
+## 実用分野では何を選ぶか
+
+| 用途 | 現在の実測から判断できること |
+|---|---|
+| 音声処理 | 混成版は同じPCM16エフェクト出力に **1.46倍の時間**を要した。通常版を基準にし、製品向けFFTとの比較を追加する。 |
+| 有限体WHT | 経路相殺は通常版の **1.55倍（Rust）／1.67倍（C++）**の時間。同じ作業領域に計画表が加わるため、この条件では通常WHTを選ぶ。 |
+| 画像処理 | 2Dアプリケーションは未計測。 |
+
+**[実利・採用条件・次に必要な実験](docs/APPLICATION_DECISIONS.ja.md)** · [既存データから再計算した用途別指標](results/derived/application-evidence.json)
+
+## 回路の検証で分かったこと
 
 | 正確性 | 回路の削減 | 追加作業領域 |
 | :--- | :--- | :--- |
@@ -70,7 +80,7 @@ NextFFTlabを再現した回路は、1行あたり24回の軸変換を使いま�
 
 ## 4. 自分で確かめる
 
-リポジトリのルートで実行してください。Rust/Cargo、C++20コンパイラ、Python 3が必要です。上流リポジトリや外部crate・Pythonパッケージは不要です。
+リポジトリのルートで実行してください。Rust/Cargo、C++20対応の`clang++`、Python 3が必要です。実行スクリプトは`clang++`を呼び、記録されたRust版は1.100.0です。上流リポジトリや外部crate・Pythonパッケージは不要です。
 
 ```sh
 python3 scripts/matched_cpp_rust.py --check
@@ -79,6 +89,12 @@ cargo test --locked --offline --release --all-targets
 ```
 
 正しさの基準は実行時間ではなく、出力の厳密一致です。
+
+用途別の派生指標と保存済み標本の整合性は、Pythonだけで確認できます。
+
+```sh
+python3 scripts/application_evidence.py --check
+```
 
 <a name="phase-4-の追試"></a>
 <a name="rust-を再現する"></a>
