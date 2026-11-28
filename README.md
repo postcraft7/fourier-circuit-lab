@@ -4,11 +4,13 @@
 
 English · [日本語](README.ja.md)
 
-Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro · exact arithmetic and floating-point tests.
+Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro and AMD Ryzen 7 5825U · exact arithmetic and floating-point tests.
 
 **Current result:** the tested paper-derived kernels do not beat established alternatives. The experiments identify where ordinary FFT/WHT, spatial convolution, or direct counting are preferable. They do not implement the full asymptotic construction or disprove its practical potential.
 
 [Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce)
+
+[Native Windows benchmarks on Ryzen 7 5825U](docs/WINDOWS_BENCHMARK.md) cover FFTW audio, OpenCV image convolution, flag counts and the matched Rust/C++ WHT.
 
 <a name="audio"></a>
 
