@@ -2,7 +2,11 @@
 
 [概要](README.ja.md) · [English](REPRODUCE.md)
 
-**最新のM4 Proデータフロー最適化の再現:** [順変換・音声・画像・WHT・生標本の測定手順](docs/FFT_DATAFLOW.ja.md#再現)。初期実験・Phase 5とは区別してください。最新Windowsの実機計時は未実施です。
+今回版とPR #11の実数FFTをWindowsでもmacOSでも同一のスクリプトで測れます。任意長の測定、WHTの軸順序探索、M4 Proの実機カウンタも収録しています。[サイズ別測定の再現手順](docs/TRANSFORM_RANGE.ja.md#再現とwindows実測)
+
+Metalの一括変換をApple Siliconで再測定できます。保存した全標本の照合はWindowsを含む各OSでPythonから実行できます。[GPU測定と検証のコマンド](docs/METAL_STUDY.ja.md#再現)
+
+PR #11公開時の測定を再現するには、当時の手順を使います。[順変換・音声・画像・WHTの測定手順](docs/FFT_DATAFLOW.ja.md#再現)
 
 Windowsネイティブのビルド、ライブラリの準備、再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.ja.md#reproduce-on-windows)を参照してください。
 
@@ -37,6 +41,8 @@ python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp -
 
 ```sh
 node scripts/application_figures.mjs --check
+# Metalの保存済み計測値を検証（GPU不要）
+python3 scripts/metal_study.py verify
 # 図を再生成する場合
 node scripts/application_figures.mjs --write
 ```

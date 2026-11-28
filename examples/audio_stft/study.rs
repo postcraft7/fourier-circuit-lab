@@ -4,7 +4,7 @@ mod check;
 #[cfg(target_os = "macos")]
 #[path = "accelerate.rs"]
 mod native;
-#[cfg(windows)]
+#[cfg(all(windows, feature = "fftw"))]
 #[path = "fftw.rs"]
 mod native;
 use super::{
@@ -13,16 +13,23 @@ use super::{
     newton::Newton,
 };
 use fft_research::kernels::{Algorithm, Cpu, RealPlan};
-#[cfg(windows)]
+#[cfg(all(windows, feature = "fftw"))]
 use native::Fftw as NativeFft;
+#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
 use native::Sample;
+#[cfg(not(any(target_os = "macos", all(windows, feature = "fftw"))))]
+trait Sample: fft_research::kernels::KernelFloat {
+    const BITS: usize = size_of::<Self>() * u8::BITS as usize;
+}
+#[cfg(not(any(target_os = "macos", all(windows, feature = "fftw"))))]
+impl<T: fft_research::kernels::KernelFloat> Sample for T {}
 #[cfg(target_os = "macos")]
 use native::Vdsp as NativeFft;
 use std::{ffi::OsString, hint::black_box, io, path::Path, time::Instant};
 
 #[cfg(target_os = "macos")]
 const NATIVE_METHOD: &str = "vdsp";
-#[cfg(windows)]
+#[cfg(all(windows, feature = "fftw"))]
 const NATIVE_METHOD: &str = "fftw";
 
 #[derive(Clone, Copy)]
@@ -30,6 +37,7 @@ enum Method {
     Radix2,
     Newton8,
     Fast(Algorithm, bool),
+    #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
     Native,
 }
 impl Method {
@@ -41,6 +49,7 @@ impl Method {
             "p5-batch-newton8" => Ok(Self::Fast(Algorithm::Newton8, true)),
             "radix2" => Ok(Self::Radix2),
             "newton8" => Ok(Self::Newton8),
+            #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
             NATIVE_METHOD => Ok(Self::Native),
             _ => Err(invalid("unknown FFT backend")),
         }
@@ -52,6 +61,7 @@ enum Transform<T: Sample> {
         row: Vec<Complex<T>>,
         leaf: Option<Box<Newton<8, T>>>,
     },
+    #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
     Real(NativeFft<T>),
     Fast(Box<RealPlan<T>>),
 }
@@ -61,6 +71,7 @@ impl<T: Sample> Transform<T> {
             Method::Fast(alg, _) => {
                 Self::Fast(Box::new(RealPlan::new(n, 1, alg, Cpu::Auto).unwrap()))
             }
+            #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
             Method::Native => Self::Real(NativeFft::new(n)),
             _ => Self::Complex {
                 fft: Fft::new(n),
@@ -72,6 +83,7 @@ impl<T: Sample> Transform<T> {
     fn forward(&mut self, x: &[T], bins: &mut [Complex<T>]) {
         match self {
             Self::Fast(fft) => fft.forward(x, bins),
+            #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
             Self::Real(fft) => fft.forward(x, bins),
             Self::Complex { fft, row, leaf } => {
                 assert_eq!(x.len(), row.len());
@@ -93,6 +105,7 @@ impl<T: Sample> Transform<T> {
     fn inverse(&mut self, bins: &[Complex<T>], x: &mut [T]) {
         match self {
             Self::Fast(fft) => fft.inverse(bins, x),
+            #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
             Self::Real(fft) => fft.inverse(bins, x),
             Self::Complex { fft, row, .. } => {
                 let n = row.len();
@@ -113,14 +126,13 @@ impl<T: Sample> Transform<T> {
         }
     }
     // Numerical storage owned by the wrapper. Backend-private allocations are opaque.
-    fn bytes(&self, n: usize) -> (usize, usize) {
-        let scalar = size_of::<T>();
+    fn bytes(&self, _n: usize) -> (usize, usize) {
         match self {
             Self::Fast(plan) => (plan.heap_bytes(), 0),
             #[cfg(target_os = "macos")]
-            Self::Real(_) => (0, n * scalar),
-            #[cfg(windows)]
-            Self::Real(_) => (0, (2 * n + 2) * scalar),
+            Self::Real(_) => (0, _n * size_of::<T>()),
+            #[cfg(all(windows, feature = "fftw"))]
+            Self::Real(_) => (0, (2 * _n + 2) * size_of::<T>()),
             Self::Complex { fft, row, leaf } => {
                 let plan = std::mem::size_of_val(fft.roots.as_slice())
                     + leaf
@@ -385,6 +397,12 @@ fn bench<T: Sample>(method: Method, n: usize, channels: usize) {
     }
     let allocs = crate::allocations::calls() - before;
     let rss = crate::rss::peak();
+    // The portable RSS probe returns zero on hosts without a peak-RSS implementation.
+    let rss = if rss == 0 {
+        "null".to_owned()
+    } else {
+        rss.to_string()
+    };
     assert_eq!(allocs, 0);
     println!(
         r#"{{"rss_bytes":{rss},"alloc_calls":{allocs},"stream_plan_bytes":{stream_plan},"stream_fft_work_bytes":{stream_fft_work},"fft_plan_ns":{plan_ns},"stream_prepare_ns":{stream_setup_ns},"known_fft_plan_bytes":{known_fft_plan},"fft_workspace_bytes":{fft_work},"stream_and_io_bytes":{stream_bytes},"transform_batch":{BATCH},"forward_batches_ns":{forward_ns:?},"inverse_batches_ns":{inverse_ns:?},"blocks_ns":{samples:?}}}"#
@@ -399,8 +417,11 @@ fn execute<T: Sample>(mode: &str, method: Method, n: usize, arg: &str) -> io::Re
         "check" => check::fixture::<T>(method, n, Path::new(arg)),
         "bench" => {
             let channels = arg.parse().map_err(|_| invalid("invalid channel count"))?;
-            if ![1, 8, 32].contains(&channels) {
-                return Err(invalid("expected 1, 8 or 32 channels"));
+            let samples = n
+                .checked_mul(channels)
+                .ok_or_else(|| invalid("channel dimensions overflow"))?;
+            if channels == 0 || std::alloc::Layout::array::<Complex<T>>(samples).is_err() {
+                return Err(invalid("invalid channel dimensions"));
             }
             bench::<T>(method, n, channels);
             Ok(())
@@ -411,6 +432,7 @@ fn execute<T: Sample>(mode: &str, method: Method, n: usize, arg: &str) -> io::Re
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
     #[test]
     fn real_spectrum_packing_preserves_dc_and_nyquist() {
         fn verify<T: Sample>() {
@@ -473,7 +495,12 @@ mod tests {
         let n = 256;
         let h = n / 4;
         let x: Vec<f64> = (0..3 * h + 7).map(|i| (i as f64 * 0.17).sin()).collect();
-        for mode in [Method::Radix2, Method::Newton8, Method::Native] {
+        for mode in [
+            Method::Radix2,
+            Method::Newton8,
+            #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
+            Method::Native,
+        ] {
             let mut stream = Stream::new(n, Transform::new(n, mode));
             stream.gain.fill(1.);
             let mut active = Channel::new(n);
@@ -503,15 +530,22 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> io::Result<()> {
         .map(|v| v.into_string().map_err(|_| invalid("invalid UTF-8")))
         .collect::<Result<_, _>>()?;
     let [mode, backend, bits, n, arg] = args.as_slice() else {
-        return Err(invalid(&format!(
-            "--backend-study check|bench radix2|newton8|{NATIVE_METHOD} 32|64 256|1024|2048 FIXTURE|CHANNELS"
-        )));
+        return Err(invalid(
+            "--backend-study check|bench BACKEND 32|64 FRAME_LENGTH FIXTURE|CHANNELS",
+        ));
     };
-    let n = n.parse().map_err(|_| invalid("invalid FFT size"))?;
-    if ![256, 1024, 2048].contains(&n) {
-        return Err(invalid("unsupported FFT size"));
-    }
+    let n: usize = n.parse().map_err(|_| invalid("invalid FFT size"))?;
     let method = Method::parse(backend)?;
+    if n < 4 || !n.is_multiple_of(4) {
+        return Err(invalid(
+            "the four-hop overlap-add window needs a positive multiple of four",
+        ));
+    }
+    if !matches!(method, Method::Fast(..)) && (n < 8 || !n.is_power_of_two()) {
+        return Err(invalid(
+            "this backend adapter requires a power of two of at least eight",
+        ));
+    }
     match bits.as_str() {
         "32" => execute::<f32>(mode, method, n, arg),
         "64" => execute::<f64>(mode, method, n, arg),

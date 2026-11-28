@@ -1,4 +1,5 @@
-//! Single-threaded power-of-two complex FFT. Plans reuse all numerical storage.
+//! Single-threaded power-of-two complex FFTs and arbitrary-length real FFTs.
+//! Plans reuse all numerical storage.
 #[cfg(all(
     feature = "assembly-audit",
     any(target_arch = "aarch64", target_arch = "x86_64")
@@ -6,6 +7,7 @@
 mod audit;
 mod columns;
 mod engine;
+mod length;
 mod real;
 pub use real::RealPlan;
 mod lanes;
@@ -56,6 +58,7 @@ pub struct Dispatch<T: Real> {
     name: &'static str,
     width: usize,
     run: RowTransform<T>,
+    run_tiled: RowTransform<T>,
     bin_pairs: BinPairs<T>,
     columns: ColumnTransform<T>,
     packed: unsafe fn(&Core<T>, &mut [T], bool),
@@ -79,6 +82,16 @@ macro_rules! precision {
                 source: Option<&[Complex<$t>]>,
             ) {
                 engine::run::<$v>(core, x, inverse, source);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn run_tiled(
+                core: &mut Core<$t>,
+                x: &mut [Complex<$t>],
+                inverse: bool,
+                source: Option<&[Complex<$t>]>,
+            ) {
+                engine::run_tiled::<$v, { <$v as lanes::Lane>::WIDTH }>(core, x, inverse, source);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -124,6 +137,7 @@ macro_rules! precision {
                             name,
                             width: <lanes::arch::$v as lanes::Lane>::WIDTH,
                             run: $m::run,
+                            run_tiled: $m::run_tiled,
                             bin_pairs: $m::bin_pairs,
                             columns: $m::columns,
                             packed: $m::packed,
@@ -134,6 +148,7 @@ macro_rules! precision {
                     name: "scalar",
                     width: 1,
                     run: engine::run::<lanes::Scalar<Self>>,
+                    run_tiled: engine::run::<lanes::Scalar<Self>>,
                     bin_pairs: real::bin_pairs::<lanes::Scalar<Self>>,
                     columns: columns::transform::<lanes::Scalar<Self>>,
                     packed: engine::packed::<lanes::Scalar<Self>>,
@@ -222,11 +237,16 @@ impl<T: KernelFloat> Plan<T> {
         }
         let weights = (reference.is_none() && hybrid && variant != Variant::Fused)
             .then(|| Box::new(Weights::new()));
-        let dispatch = T::dispatch(if matches!(variant, Variant::Reference | Variant::Fixed) {
+        let mut dispatch = T::dispatch(if matches!(variant, Variant::Reference | Variant::Fixed) {
             Cpu::Scalar
         } else {
             cpu
         });
+        // A 128-point tile needs eight or more independent residue classes.
+        // Tiny transforms and scalar CPUs keep the contiguous-output 16-point leaf.
+        if variant == Variant::Fused && n >= 1024 && dispatch.width > 1 {
+            dispatch.run = dispatch.run_tiled;
+        }
         Ok(Self {
             core: Core {
                 algorithm: alg,

@@ -1,0 +1,717 @@
+{
+  "device": "Apple M4 Pro",
+  "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "macos_build": "25G83",
+  "start_utc": "2026-11-28T15:52:05.537016+00:00",
+  "cpu_git_commit": "fde40eaca84d1b372f2d5e184a304b242778b4a8",
+  "source_sha256": {
+    "benchmarks/metal/bench.mm": "70e9251bf393bd7b714ddf9db462628d966b5e9d40aaff802e4bc36c81d94ec0",
+    "benchmarks/metal/cpu.rs": "f770a5da12452480f6455083c5e40c488821d3819a43ef308b77bad455efc06e",
+    "benchmarks/metal/kernels.metal": "e0dcb95b81894a941d2aaa61911d0f12d92e595cda99cdbc41358acb1055b34b",
+    "benchmarks/metal/split.metal": "7902f243dc5252d81da0bae894a4579b58e5fc8f4fe4faef9b6b962c4c5d565c",
+    "scripts/metal_study.py": "03e76ff1aa84603bfaed4d70debbf7ad61aba4d55a39885e37880efa550d31ce",
+    "examples/audio_stft/accelerate.rs": "0f4ee429b52ed380555f1882cf6e28ced210f62421cecc22609fdf067245a6a7",
+    "Cargo.toml": "ccdd4a4fd4c9cc458b8bea962837779e261ad165ea9c6f61aa7ba7ececd156a1",
+    "Cargo.lock": "f34a92d7fb068753da47bb2be58318086de29fafc9cf004196c9b9c002bbe337",
+    "src/kernels/audit.rs": "daf1d8a669b79e45a972f45a1eae8305d56acb154e24bec3385a7ab59d367482",
+    "src/kernels/columns.rs": "a53a3becb5a80e7eed72b4ff75d95b3dee6649c516f170b6fb822603dffe2ae7",
+    "src/kernels/engine.rs": "463ef9cf466b7047c07a3e40059d5976738703170e6044449d4c82c32911caa0",
+    "src/kernels/lanes.rs": "328f6330bcf873b58f0632f2c0a9740d00b3dd9ddcaa59b8f2f3e3e3c9b69b27",
+    "src/kernels/leaf.rs": "63a6f21d3a88f0aaa769c3b6029dc208eea608fca00e0ffe3163a9e88f547508",
+    "src/kernels/length.rs": "4e97ba1bc89ec387f0130b9416574fe813feb3816fdffc5c241f547b4ea8ca4f",
+    "src/kernels/mod.rs": "d92d2fbca7b86ab3265fc0071471cd666d7cc0461dd38b7d851cbe4a03f7283d",
+    "src/kernels/real.rs": "b133104056dc29b02e47905a61376f0a546ae5dc98337574d2971fb1776c2da6",
+    "src/kernels/reference_fft.rs": "67f2004d9de502d6488f53dfdb16eb8eccc3cb29d6f07cf28fa3f115c57747b4",
+    "src/kernels/reference_newton.rs": "2a136aded50314c56256046d0f47d9f4b3ccd33df6216669d03587daf2efd2e2",
+    "src/lib.rs": "b902b3653a3faf39cbddb04aa25ae0e7bf4b7e5daa9ef7df7db049fd42af5833",
+    "src/main.rs": "f5745fe0dc3e21385a72f5eb5ec4989d230e85e5e39af925c6bbb05b35320421",
+    "src/square.rs": "f9977d54d699a1002fd4ccd7a0910f99053443b344cc4edd550d9cf56ebb9ab9",
+    "src/wht_kernel/fixed.rs": "be27770ccfb619727ac113a3eda7cf0c39c5a97c43ec8633c516affa2d5f5ce8",
+    "src/wht_kernel/schedule.rs": "fe561dd2239993c36ef0568f0f659439d7cb2ee1cbc3448ff469fcea18172f06",
+    "src/wht_kernel.rs": "f72544b635367474450b4d04fb05dedd4603c5fb93ab78a8ba8be1d646c4f8c0"
+  },
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.6",
+  "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "macos_sdk": "26.5",
+  "worker_sha256": "7d785ed7cc4e1a607a897d28eab6f9610c0e1710728ccdc85a0fe96c0ee09d80",
+  "units": "microseconds per batch",
+  "groups": [
+    {
+      "work": "rfft2048f32",
+      "rows": 1,
+      "max_gpu_relative_l2": 1.27775586422e-07,
+      "pr14_cpu_us": {
+        "median": 1.0986500000000001,
+        "per_process": [
+          1.1094,
+          1.0775,
+          1.0879,
+          1.1107
+        ]
+      },
+      "vdsp_cpu_us": {
+        "median": 1.15235,
+        "per_process": [
+          1.1992,
+          1.151,
+          1.1296,
+          1.1537
+        ]
+      },
+      "metal_wall_us": {
+        "median": 162.7495,
+        "per_process": [
+          163.416,
+          150.833,
+          162.083,
+          165.125
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 30.2917,
+        "per_process": [
+          30.125,
+          30.1667,
+          30.4167,
+          30.6666
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32",
+      "rows": 8,
+      "max_gpu_relative_l2": 1.28479812325e-07,
+      "pr14_cpu_us": {
+        "median": 8.6771,
+        "per_process": [
+          8.7865,
+          8.8516,
+          8.5234,
+          8.5677
+        ]
+      },
+      "vdsp_cpu_us": {
+        "median": 9.65235,
+        "per_process": [
+          9.6953,
+          9.9114,
+          9.6094,
+          9.5104
+        ]
+      },
+      "metal_wall_us": {
+        "median": 142.708,
+        "per_process": [
+          147.208,
+          154.0,
+          115.833,
+          138.208
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 19.14585,
+        "per_process": [
+          29.7083,
+          29.5417,
+          8.125,
+          8.75
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32",
+      "rows": 32,
+      "max_gpu_relative_l2": 1.30476964413e-07,
+      "pr14_cpu_us": {
+        "median": 35.416650000000004,
+        "per_process": [
+          34.1665,
+          36.5938,
+          34.3645,
+          36.4688
+        ]
+      },
+      "vdsp_cpu_us": {
+        "median": 38.869749999999996,
+        "per_process": [
+          38.8957,
+          40.5938,
+          38.8438,
+          38.802
+        ]
+      },
+      "metal_wall_us": {
+        "median": 135.0625,
+        "per_process": [
+          137.0,
+          118.333,
+          155.209,
+          133.125
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 11.6875,
+        "per_process": [
+          14.375,
+          8.875,
+          31.5,
+          9.0
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32",
+      "rows": 128,
+      "max_gpu_relative_l2": 1.32003730644e-07,
+      "pr14_cpu_us": {
+        "median": 164.25,
+        "per_process": [
+          166.0,
+          156.167,
+          165.5,
+          163.0
+        ]
+      },
+      "vdsp_cpu_us": {
+        "median": 157.437,
+        "per_process": [
+          156.333,
+          159.75,
+          158.541,
+          154.792
+        ]
+      },
+      "metal_wall_us": {
+        "median": 191.3125,
+        "per_process": [
+          200.875,
+          157.584,
+          181.75,
+          207.708
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 69.9375,
+        "per_process": [
+          70.25,
+          18.75,
+          69.6667,
+          70.2083
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32",
+      "rows": 512,
+      "max_gpu_relative_l2": 1.32791240876e-07,
+      "pr14_cpu_us": {
+        "median": 637.0419999999999,
+        "per_process": [
+          590.834,
+          597.625,
+          679.708,
+          676.459
+        ]
+      },
+      "vdsp_cpu_us": {
+        "median": 631.354,
+        "per_process": [
+          635.666,
+          637.0,
+          625.584,
+          627.042
+        ]
+      },
+      "metal_wall_us": {
+        "median": 399.938,
+        "per_process": [
+          406.083,
+          398.542,
+          390.792,
+          401.334
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 232.77085,
+        "per_process": [
+          232.875,
+          231.5833,
+          232.6667,
+          233.0417
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32",
+      "rows": 2048,
+      "max_gpu_relative_l2": 1.33230954093e-07,
+      "pr14_cpu_us": {
+        "median": 2815.9584999999997,
+        "per_process": [
+          2787.667,
+          2644.208,
+          2844.25,
+          2871.791
+        ]
+      },
+      "vdsp_cpu_us": {
+        "median": 2661.7295,
+        "per_process": [
+          2678.625,
+          2667.292,
+          2625.041,
+          2656.167
+        ]
+      },
+      "metal_wall_us": {
+        "median": 1310.5415,
+        "per_process": [
+          956.0,
+          1343.208,
+          1323.708,
+          1297.375
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 848.6875,
+        "per_process": [
+          468.625,
+          848.625,
+          849.0,
+          848.75
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32-fusion",
+      "rows": 1,
+      "max_gpu_relative_l2": 1.25122966795e-07,
+      "fused_wall_us": {
+        "median": 131.708,
+        "per_process": [
+          153.667,
+          130.458,
+          132.958,
+          128.75
+        ]
+      },
+      "split_wall_us": {
+        "median": 150.60399999999998,
+        "per_process": [
+          185.0,
+          153.541,
+          146.375,
+          147.667
+        ]
+      },
+      "fused_gpu_us": {
+        "median": 7.60415,
+        "per_process": [
+          29.0833,
+          7.375,
+          7.6666,
+          7.5417
+        ]
+      },
+      "split_gpu_us": {
+        "median": 18.4375,
+        "per_process": [
+          64.4167,
+          18.5,
+          18.375,
+          17.875
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32-fusion",
+      "rows": 32,
+      "max_gpu_relative_l2": 1.30462885203e-07,
+      "fused_wall_us": {
+        "median": 126.208,
+        "per_process": [
+          130.916,
+          121.708,
+          121.25,
+          130.708
+        ]
+      },
+      "split_wall_us": {
+        "median": 154.042,
+        "per_process": [
+          158.875,
+          139.875,
+          149.917,
+          158.167
+        ]
+      },
+      "fused_gpu_us": {
+        "median": 7.9167000000000005,
+        "per_process": [
+          8.0,
+          8.0417,
+          7.8334,
+          7.7917
+        ]
+      },
+      "split_gpu_us": {
+        "median": 29.7708,
+        "per_process": [
+          30.5,
+          28.8333,
+          29.1666,
+          30.375
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32-fusion",
+      "rows": 128,
+      "max_gpu_relative_l2": 1.31729240364e-07,
+      "fused_wall_us": {
+        "median": 134.667,
+        "per_process": [
+          134.834,
+          143.292,
+          133.834,
+          134.5
+        ]
+      },
+      "split_wall_us": {
+        "median": 203.02100000000002,
+        "per_process": [
+          197.791,
+          207.125,
+          198.917,
+          207.333
+        ]
+      },
+      "fused_gpu_us": {
+        "median": 16.083350000000003,
+        "per_process": [
+          16.0834,
+          16.0833,
+          16.25,
+          16.0
+        ]
+      },
+      "split_gpu_us": {
+        "median": 77.58335,
+        "per_process": [
+          78.0,
+          77.125,
+          78.1667,
+          77.1667
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32-fusion",
+      "rows": 512,
+      "max_gpu_relative_l2": 1.31334084887e-07,
+      "fused_wall_us": {
+        "median": 182.70850000000002,
+        "per_process": [
+          181.542,
+          183.875,
+          187.625,
+          181.083
+        ]
+      },
+      "split_wall_us": {
+        "median": 393.25,
+        "per_process": [
+          390.667,
+          395.833,
+          407.375,
+          386.625
+        ]
+      },
+      "fused_gpu_us": {
+        "median": 51.041650000000004,
+        "per_process": [
+          51.125,
+          50.7917,
+          50.9583,
+          54.4583
+        ]
+      },
+      "split_gpu_us": {
+        "median": 257.27085,
+        "per_process": [
+          256.875,
+          257.6667,
+          263.5833,
+          252.875
+        ]
+      }
+    },
+    {
+      "work": "rfft2048f32-fusion",
+      "rows": 2048,
+      "max_gpu_relative_l2": 1.33801967857e-07,
+      "fused_wall_us": {
+        "median": 333.02099999999996,
+        "per_process": [
+          329.125,
+          322.875,
+          336.917,
+          349.292
+        ]
+      },
+      "split_wall_us": {
+        "median": 1245.2495,
+        "per_process": [
+          1247.041,
+          1241.458,
+          1243.458,
+          1312.167
+        ]
+      },
+      "fused_gpu_us": {
+        "median": 186.9375,
+        "per_process": [
+          186.875,
+          186.625,
+          187.0,
+          189.0
+        ]
+      },
+      "split_gpu_us": {
+        "median": 1081.6458,
+        "per_process": [
+          1082.5833,
+          1076.375,
+          1080.7083,
+          1151.75
+        ]
+      }
+    },
+    {
+      "work": "wht256mod",
+      "rows": 1,
+      "max_gpu_relative_l2": 0,
+      "pr14_cpu_us": {
+        "median": 0.1901,
+        "per_process": [
+          0.1745,
+          0.1901,
+          0.1901,
+          0.1908
+        ]
+      },
+      "metal_wall_us": {
+        "median": 123.5625,
+        "per_process": [
+          128.958,
+          111.791,
+          118.167,
+          154.625
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 7.52085,
+        "per_process": [
+          11.375,
+          3.6667,
+          3.3333,
+          11.625
+        ]
+      }
+    },
+    {
+      "work": "wht256mod",
+      "rows": 8,
+      "max_gpu_relative_l2": 0,
+      "pr14_cpu_us": {
+        "median": 1.2669000000000001,
+        "per_process": [
+          1.3308,
+          1.2109,
+          1.1328,
+          1.3229
+        ]
+      },
+      "metal_wall_us": {
+        "median": 130.792,
+        "per_process": [
+          127.792,
+          137.625,
+          133.792,
+          123.5
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 11.56245,
+        "per_process": [
+          11.625,
+          11.5833,
+          11.5416,
+          3.1667
+        ]
+      }
+    },
+    {
+      "work": "wht256mod",
+      "rows": 32,
+      "max_gpu_relative_l2": 0,
+      "pr14_cpu_us": {
+        "median": 4.9584,
+        "per_process": [
+          5.0938,
+          4.823,
+          5.3125,
+          4.7395
+        ]
+      },
+      "metal_wall_us": {
+        "median": 136.0625,
+        "per_process": [
+          123.083,
+          142.042,
+          144.625,
+          130.083
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 11.645800000000001,
+        "per_process": [
+          11.5416,
+          11.5,
+          11.9584,
+          11.75
+        ]
+      }
+    },
+    {
+      "work": "wht256mod",
+      "rows": 128,
+      "max_gpu_relative_l2": 0,
+      "pr14_cpu_us": {
+        "median": 20.417,
+        "per_process": [
+          20.25,
+          20.584,
+          20.208,
+          22.25
+        ]
+      },
+      "metal_wall_us": {
+        "median": 131.208,
+        "per_process": [
+          125.416,
+          131.25,
+          131.166,
+          147.0
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 12.39585,
+        "per_process": [
+          3.7916,
+          13.8333,
+          12.25,
+          12.5417
+        ]
+      }
+    },
+    {
+      "work": "wht256mod",
+      "rows": 512,
+      "max_gpu_relative_l2": 0,
+      "pr14_cpu_us": {
+        "median": 78.0625,
+        "per_process": [
+          85.0,
+          80.125,
+          76.0,
+          75.458
+        ]
+      },
+      "metal_wall_us": {
+        "median": 158.208,
+        "per_process": [
+          174.5,
+          158.125,
+          158.291,
+          137.333
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 23.75,
+        "per_process": [
+          24.0416,
+          23.7917,
+          23.7083,
+          6.6667
+        ]
+      }
+    },
+    {
+      "work": "wht256mod",
+      "rows": 2048,
+      "max_gpu_relative_l2": 0,
+      "pr14_cpu_us": {
+        "median": 318.2915,
+        "per_process": [
+          322.666,
+          313.917,
+          324.792,
+          312.417
+        ]
+      },
+      "metal_wall_us": {
+        "median": 200.5205,
+        "per_process": [
+          186.916,
+          209.958,
+          205.458,
+          195.583
+        ]
+      },
+      "metal_gpu_us": {
+        "median": 65.54169999999999,
+        "per_process": [
+          35.875,
+          65.6667,
+          65.4584,
+          65.625
+        ]
+      }
+    }
+  ],
+  "raw": [
+    {
+      "file": "run-0.jsonl",
+      "sha256": "f59969048caaa3da05668e2a1dd04e4dd41073db4aaf460730759a9ef5c775ac"
+    },
+    {
+      "file": "run-1.jsonl",
+      "sha256": "5cbbef9f2384b634a2716b1f3d762d921c054d6e274e4eb4d507b6cae8eae490"
+    },
+    {
+      "file": "run-2.jsonl",
+      "sha256": "cfa50d75d91194eedcd2926ff985b53e2c48b9c082521a554c0b1e02f5c73268"
+    },
+    {
+      "file": "run-3.jsonl",
+      "sha256": "fe5af1883659049570583683921769563bf3a06713e683fd8a7df6255e587b48"
+    },
+    {
+      "file": "fusion-0.jsonl",
+      "sha256": "8b36c818ff0b8727623a47b46ed3bb57e56db266f54ec9b84b41d587a0f7bf65"
+    },
+    {
+      "file": "fusion-1.jsonl",
+      "sha256": "e9ffd8c0e8a99fff5b4117b00232573aad084b59bf16f69359e946e877cd51c8"
+    },
+    {
+      "file": "fusion-2.jsonl",
+      "sha256": "00ec8dc6cee2d495d8ee20fe5d0bf27a92c9f66c8e97adacc6e64b98e961ef9d"
+    },
+    {
+      "file": "fusion-3.jsonl",
+      "sha256": "dd0c33513417bc558fdc17df8983598f6120ad736c73537cf631f7c805553f10"
+    }
+  ]
+}

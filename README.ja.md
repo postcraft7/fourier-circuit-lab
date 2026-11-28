@@ -6,13 +6,17 @@
 
 高速な実数・複素FFT、厳密な有限体WHT、信号処理向けの再利用可能な計画を実装する、独立したRust研究プロジェクトです。依存crateなしのコア、NEON / AVX2+FMA / スカラー経路、公開した比較条件・精度検証・全測定標本を備えます。
 
-![M4 Proで2,048点倍精度実数FFTを2.073 µsで計算。vDSPは2.288 µs、RealFFTは2.576 µs。通常Rust版も2.067 µs](docs/figures/launch-fft.ja.svg)
+**実数FFTは任意長へ。M4 Proでは倍精度順変換15サイズ中13サイズでRealFFTとvDSPの両方を上回りました。** 最新の実測はMacとWindowsでそれぞれ32サイズ・2精度・順逆両方向。Apple Metalによる一括処理も別ベンチマークで検証しています。
 
-**2.81倍の自作実装高速化。vDSPより9.4%短い処理時間。** Apple M4 Pro、2,048点、倍精度実数順変換、1スレッド、計画再利用時の実測です。同じ読み取り専用入力・自然順の呼び出し側出力を返す条件で、独立4プロセスのすべての中央値がvDSPより小さくなりました。同等に最適化した通常Rust FFTも同水準です。
+![両CPUの最新FFT実測。Mac倍精度順13/15サイズで外部2方式より短時間。Ryzenの2,048点は旧版比3.27倍](docs/figures/range-overview.ja.svg)
+
+M4 Proで2,048点の倍精度実数順変換は **1.877 µs**（vDSP 2.350 µs、RealFFT 2.567 µs）、65,536点は **119.195 µs**（vDSP 194.479 µs、RealFFT 140.639 µs）。Ryzenでは自作版が大きく高速化しましたが、2冪の全60条件でRealFFTがNewton8より速い結果です。最新計時は同じ読み取り専用入力・呼び出し側出力・計画再利用の比較です。
+
+[CPU全測定](docs/TRANSFORM_RANGE.ja.md) · [Metal実測](docs/METAL_STUDY.ja.md)
 
 OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まり、NextFFTlab v0.2.0を実装の参照とした非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
 
-[すぐ試す](#quickstart) · [実測結果](#benchmarks) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [BTCで開発支援](#support)
+[すぐ試す](#quickstart) · [実測結果](#benchmarks) · [GPU](#gpu) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [BTCで開発支援](#support)
 
 <a name="quickstart"></a>
 
@@ -23,28 +27,31 @@ Rust/Cargo 1.100.0で記録しています。コアのビルド・テストは�
 ```sh
 git clone https://github.com/postcraft7/fourier-circuit-lab.git
 cd fourier-circuit-lab
+cargo test --locked --offline --release --test real_lengths
 cargo test --locked --offline --release --test phase5
 cargo run --locked --offline --release --example phase5 -- fft 64 2048 v4 newton8 aos
 ```
 
-最後のコマンドは倍精度の**複素FFT**カーネルのローカル計測で、上の実数FFT表とは異なる契約です。実数FFTと外部ライブラリの比較は[最新計測の再現手順](docs/FFT_DATAFLOW.ja.md#再現)を参照してください。
+最後のコマンドは倍精度の**複素FFT**カーネルのローカル計測で、上の実数FFT表とは異なる契約です。実数FFTは同じ計画・入出力条件で外部ライブラリと比較できます。[サイズ別計測の再現手順](docs/TRANSFORM_RANGE.ja.md#再現とwindows実測)
 
 ### コードから利用する
 
-クレート名は `fft_research`。リポジトリのチェックアウトをpath依存として利用できる研究APIです（crates.ioには未公開）。実数FFTは2のべき・16点以上、`N/2+1`個の非正規化片側ビンを返します。CPU判定は計画作成時、順逆変換で計画と領域を再利用します。
+クレート名は `fft_research`。リポジトリのチェックアウトをpath依存として利用できる研究APIです（crates.ioには未公開）。実数FFTは表現可能な正の長さNに対応し、各チャンネルにつき `floor(N/2)+1` 個の非正規化片側ビンを返します。Nyquistビンがあるのは偶数長です。CPU判定は計画作成時、順逆変換で計画と領域を再利用します。
 
 ```rust
 use fft_research::kernels::{Algorithm, Complex, Cpu, RealPlan};
 
 fn main() {
-    let n = 2048;
+    let n = 1009; // An odd prime length; no padding of the frequency grid.
     let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto)
         .expect("valid FFT size");
-    let input = vec![1.0_f64; n];
+    let input: Vec<f64> = (0..n).map(|i| (i as f64 * 0.03).sin()).collect();
     let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
+    let mut recovered = vec![0.0; n];
     plan.forward(&input, &mut bins);
-    // DC ... Nyquist; reuse plan and buffers for the next frame.
-    assert!((bins[0].re - n as f64).abs() < 1e-10);
+    plan.inverse(&bins, &mut recovered);
+    assert!(input.iter().zip(&recovered)
+        .all(|(a, b)| (a - b).abs() < 1e-10));
 }
 ```
 
@@ -54,19 +61,47 @@ fn main() {
 
 ## 最新の実測
 
-2026年11月28日・M4 Pro・計画再利用。数値は倍精度実数順変換の時間中央値（µs/変換）。4プロセス×24バッチ。短いほど高速です。
+### 実数FFT：長さ・精度・順逆変換
 
-| 実数点数 | 旧Newton8 | 最適化Newton由来 | 最適化通常FFT | RealFFT | vDSP |
+![両機種の15種類の2冪・2精度・順逆全条件の速度比](docs/figures/range-matrix.ja.svg)
+
+各セルは「外部最速の時間 ÷ 自作Newton8の時間」。1を超えれば自作が高速です。M4 Proの倍精度順変換では **13/15**、逆変換では **11/15** サイズで外部2方式を上回りました。単精度では順逆それぞれ1/15。WindowsはRealFFTとの比較であり、単精度・倍精度・順逆の2冪全60条件でRealFFTが先行しています。
+
+倍精度実数順変換の代表値（µs/変換、4プロセス中央値の中央値、8バッチ/プロセス）。
+
+| 点数 | Mac Newton8 | Mac RealFFT | Mac vDSP | Ryzen Newton8 | Ryzen RealFFT |
 |---:|---:|---:|---:|---:|---:|
-| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
-| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
-| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
+| 2,048 | 1.877 | 2.567 | 2.350 | 2.788 | 2.746 |
+| 8,192 | 9.777 | 12.702 | 10.861 | 17.291 | 14.119 |
+| 65,536 | 119.195 | 140.639 | 194.479 | 216.048 | 177.002 |
+| 1,048,576 | 3,021.031 | 2,879.365 | 4,388.989 | 6,966.400 | 6,200.600 |
 
-8,192点のNewton由来とvDSPは測定分布が重なり、優劣は確定していません。ライブラリ固有の入出力配置を保持する場合は別条件です。
+Macの非2冪では127、257、1,009、48,000、65,537点の5サイズで、2精度・両方向・各4プロセスすべてRealFFTより高速。480点、960点などでは負けています。Windowsでは非2冪68条件中2条件でNewton8が先行。複素数用の公開 `Plan` は引き続き2冪用です。
 
-![32ch音声全体、画像畳み込み、厳密WHTの最新比較](docs/figures/launch-apps.ja.svg)
+[全サイズの詳細と精度](docs/TRANSFORM_RANGE.ja.md) · [Windows結果](docs/TRANSFORM_RANGE.ja.md#windows-measurements) · [Mac生標本](results/raw/fft-range-powers.jsonl) · [Windows生標本](results/raw/fft-range-windows-powers.jsonl)
 
-[最新の数式・測定分布・精度・再現手順](docs/FFT_DATAFLOW.ja.md) · [順変換の生CSV](results/raw/fft-dataflow-forward.csv) · [実用処理生ログ](results/raw/fft-dataflow-apps.jsonl) · [追加反復ログ](results/raw/fft-dataflow-latency.jsonl)
+<a name="gpu"></a>
+
+### GPU：Apple Metalのバッチ実験
+
+![単精度2,048点FFTを1〜2,048本まとめたときのCPUとMetalの完了時間](docs/figures/range-metal.ja.svg)
+
+単精度2,048点のFFTでは1本ならCPUが圧倒的に速く、512本・2,048本をまとめた条件ではMetalが完了待ち込みでもCPUを上回りました。再測定の512本では自作CPU637.042 µs、vDSP631.354 µs、Metal399.938 µs。2,048本ではそれぞれ2,815.958、2,661.729、1,310.542 µsです。別のGPU対照実験では、12回のディスパッチを1回に融合し、512本の完了待ち込みを393.250 → 182.709 µsへ短縮しました。
+
+GPUは今回の単精度順変換・厳密256点WHTの実験用バックエンドであり、汎用GPUライブラリAPIではありません。GPU実行時間とCPUから見た完了時間を混同しません。入力・出力は共有メモリ上で、計画とバッファを再利用しています。
+
+[Metalの初回・再測定・WHT・再現手順](docs/METAL_STUDY.ja.md) · [GPU集計](results/raw/metal-m4-pro/repeat/measurements.json)
+
+<details>
+<summary>以前のPR #11の実測と図（別セッション）</summary>
+
+![PR #11の順変換比較](docs/figures/launch-fft.ja.svg)
+
+![PR #11の実用処理](docs/figures/launch-apps.ja.svg)
+
+[データフロー最適化の詳細](docs/FFT_DATAFLOW.ja.md) · [全実験の履歴](docs/EXPERIMENTS.ja.md)
+
+</details>
 
 <a name="applications"></a>
 
@@ -76,15 +111,15 @@ fn main() {
 
 ### 音声 — 複数チャンネル、低遅延DSP
 
-2,048点・48 kHz・512サンプルのホップで、32チャンネルを逐次処理する全パイプラインは **445.646 → 230.041 µs**（同条件vDSP 248.083 µs）。窓、FFT、振幅、EQ、逆変換、重畳加算までを含みます。履歴を3ホップのリングにしたことでコピーも削減しました。余った計算時間を他のエフェクトや解析へ割ける可能性がありますが、実デバイスの往復遅延・最大チャンネル数・消費電力は未計測です。追加の1ch実験ではp99はvDSPと同水準でした。
+48 kHz、2,048点・512サンプルホップの32ch倍精度ストリーム全体で、最新Mac版は **225.135 / 298.125 µs**（p50 / p99）、vDSPは247.292 / 332.000 µs。WindowsではNewton8 443.600 / 588.400 µs、FFTW 432.050 / 611.000 µsと中央値・p99の順位が異なりました。窓、FFT、振幅、EQ、逆変換、重畳加算を含み、計時中のRustヒープ確保は0回。480点や960点などの窓も計測しています。実デバイス往復遅延、最大チャンネル数、電力は未計測。
 
-[音声の初期比較](docs/AUDIO_BACKENDS.ja.md) · [音声デモを聴く](docs/media/fourier-radio-ab.mp3)
+[最新音声・精度](docs/TRANSFORM_RANGE.ja.md#音声ストリーム) · [Windows音声](docs/TRANSFORM_RANGE.ja.md#windows-measurements) · [音声デモ](docs/media/fourier-radio-ab.mp3)
 
 <a name="images"></a>
 
 ### 画像 — 広い非分離フィルターとメモリ予算
 
-1,024四方・63四方カーネル・256四方FFTタイルの最新Mac実測で、Newton由来の全処理は **16.607 → 8.428 ms**。通常Rust版8.336 ms、vDSP 7.942 ms、RealFFT 8.652 ms。自作版はRealFFTに近い水準まで到達しましたが、vDSPにはまだ届きません。再利用可能な領域は約242 KiB増えています。
+1,024四方・63四方カーネル・256四方FFTタイルのPR #11でのMac実測で、Newton由来の全処理は **16.607 → 8.428 ms**。通常Rust版8.336 ms、vDSP 7.942 ms、RealFFT 8.652 ms。自作版はRealFFTに近い水準まで到達しましたが、vDSPにはまだ届きません。再利用可能な領域は約242 KiB増えています。
 
 ![Macで保存したNewton混成の実出力と整数参照との差。誤差のみ独立に拡大表示](docs/figures/image-hybrid-output.ja.svg)
 
@@ -96,22 +131,30 @@ fn main() {
 
 ### 厳密WHT・フラグ集計 — 演算順序の探索
 
-256点×512行の有限体WHTでは、経路相殺由来の軸順の追加16プロセス対で15対が通常軸順より短い中央値（85.375対90.667 µs、p99は両者111.625 µs）。局所演算数が同じでもデータのアクセス順序が効く可能性を示します。全131,072出力は厳密一致しました。
+256点WHTの軸順序2,520通りを探索し、同じ計画を2軸に適用する65,536点WHTを実装しました。全係数の厳密一致を維持し、通常16段と同じ1,048,576回の法加減算で以下の結果です（µs/変換）。
 
-初期のフラグ集計では小規模は総当たり、疎な分布は疎集計、密な分布は通常WHTが有利でした。最新WHTカーネルでフラグ処理全体が逆転したかは別途検証が必要です。[フラグ実験](docs/WORKLOAD_STUDY.ja.md#flag-counts)
+| 方式 | M4 Pro | Ryzen 7 5825U |
+|---|---:|---:|
+| 通常16段 | 118.375 | 196.950 |
+| 探索した軸順 | 95.708 | 127.388 |
+| 固定反射順 | 97.057 | **118.563** |
+
+探索にはMacで7.259 ms、Ryzenで16.668 msを要し、再利用時の利点と準備費用は別です。Windowsでは固定反射順が最速で、探索が常に有利とは限りません。フラグ集計全体での最新カーネルの効果は別途検証が必要です。
+
+[軸順序・実測・精度](docs/TRANSFORM_RANGE.ja.md#whtの軸順序と65536点への合成) · [Windows](docs/TRANSFORM_RANGE.ja.md#windows-measurements) · [フラグ実験](docs/WORKLOAD_STUDY.ja.md#flag-counts)
 
 <a name="theory"></a>
 
 ## 何が高速化を生んだのか
 
-- 8点Newton葉の上下三角積を代数的に簡約し、既知のDIF FFT8に帰着。単体9.605 → 2.930 ns（通常葉も2.930 ns）。
-- 内部1,024点複素FFTの6段を2段へ融合し、その区間の論理的読み書き192 → 64 KiB。実数対称ビンで回転を共有。
-- 2,048点スカラー指定経路でも8.106 → 2.832 µs。明示SIMD以前の仕事量削減が効いています（コンパイラの自動ベクトル化は許可）。
-- NEON / AVX2+FMA、音声リング、画像の転置スペクトル共有、有限体WHTの符号・置換の吸収。
+- 128点の部分変換を完結させてから全配列へ書き込み、65,536点倍精度実数FFTで中間読み書き1 MiBを削減。Macの測定サイクルは578,126 → 470,448。これは論理配列の転送量であり、DRAM交通量の実測ではありません。
+- 短い奇数長の葉、radix-3/5、Rader、Bluesteinを計画で使い分け、元の周波数格子を保持。偶数長・奇数長の順逆変換を提供。
+- GPU実験では同じ段間演算をスレッドグループ内に保持し、ディスパッチと中間値の書き戻しを削減。
+- 以前の8点Newton葉は代数的に既知のDIF FFT8に帰着。通常FFT側も最適化しており、最新2,048点倍精度順の通常版は1.869 µs。
 
-原論文の厳密二入力線形ゲートの上界は $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$（任意の $\varepsilon>0$）。現在の実装は固定サイズの構成要素と従来FFTの混合基数最適化で、通常の $O(n\log n)$ のままです。厳密巡回DFTの詰め込み・再帰候補も、256点の範囲では通常回路より多いゲートを要しました。今回の性能は理論の漸近優位や新アルゴリズムの独占的効果ではありません。
+原論文の厳密二入力線形ゲートの上界は $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$（任意の $\varepsilon>0$）。現在の実装は既知のFFT・WHT構成とデータ移動の最適化で、通常の $O(n\log n)$ のままです。厳密巡回DFTの詰め込み・再帰候補も、256点では通常回路より多いゲートを要しました。今回の速度差は論文の漸近優位を実証したものではありません。
 
-[最新の導出](docs/FFT_DATAFLOW.ja.md) · [原論文とコードの対応](docs/PAPER_ANALYSIS.md) · [再帰の必要条件](docs/LEVEL4_GATE.md)
+[最新のサイズ別導出](docs/TRANSFORM_RANGE.ja.md) · [以前のデータフロー導出](docs/FFT_DATAFLOW.ja.md) · [論文分析](docs/PAPER_ANALYSIS.md) · [再帰の必要条件](docs/LEVEL4_GATE.md)
 
 <a name="roadmap"></a>
 
@@ -121,9 +164,9 @@ fn main() {
 
 | 研究テーマ | 実用上の可能性 |
 |---|---|
-| サイズ・精度・CPUごとの比較、Windows AVX2実機 | 速い条件を特定し、安全に方式を選ぶ |
-| 軸順序・混合基数・メモリ配置の探索 | キャッシュ負荷、転送、中間領域を減らす |
-| 音声・画像の前後工程との融合 | FFT単体でなく製品の処理時間・必要バッファを減らす |
+| 汎用FFT・IFFT単体の最適化、AVX2と単精度の弱点改善 | アプリケーションを問わず変換を高速化 |
+| 長さ・バッチ数・CPU/GPU別の比較、冷間費用 | 速い経路を選択し、準備・転送・領域の費用も削減 |
+| 専用融合API（汎用コアとは分離） | 必要な用途でのみ追加の高速化 |
 | 自動コード生成・より大きな厳密回路と再帰 | 論文由来の演算削減が実機利益になる条件を探る |
 
 これらは今後の研究目標であり、速度向上・省電力・実デバイス性能の保証ではありません。[詳しい研究計画と評価基準](docs/ROADMAP.ja.md)
@@ -132,11 +175,12 @@ fn main() {
 
 ## 再現可能性・研究への参加
 
-最新最適化版はM4 Proで実測。x86-64のAVX2+FMA経路はRosettaで統合テスト、Windows向けビルドは確認済みですが、最新のネイティブWindows計時はまだです。初期版はRyzen 7 5825Uで実機測定しています。37テスト、70桁参照による音声照合、65画像形状の全画素照合、有限体の厳密一致が最新PRで報告されています。
+サイズ別FFT、音声ストリーム、厳密WHTをM4 ProとRyzen 7 5825Uの両実機で計測しました。デバッグ・リリースでMacは各44テスト、Windowsは各42テストが通過しました。テストには各OS固有のバックエンドの検証が含まれます。 [Windowsの実測と再現手順](docs/TRANSFORM_RANGE.ja.md#windows-measurements)
 
 | 知りたいこと | 資料 |
 |---|---|
-| 最新実装とベンチマークの再現 | [FFT_DATAFLOW](docs/FFT_DATAFLOW.ja.md) |
+| サイズ別FFT・WHT軸順序・ハードウェアカウンタ | [測定結果とWindows再現手順](docs/TRANSFORM_RANGE.ja.md) |
+| M4 Pro GPUでの一括変換とFFTの段融合 | [Metalの実測と再現](docs/METAL_STUDY.ja.md) |
 | 最適化の各段階・過去の比較 | [Phase 5](docs/PHASE5.ja.md) · [実験一覧](docs/EXPERIMENTS.ja.md) |
 | Windowsでの従来版実測 | [Windows全体](docs/WINDOWS_BENCHMARK.ja.md) · [タイル画像](docs/IMAGE_HYBRID_WINDOWS.ja.md) |
 | 全実験の手順・保存値照合 | [REPRODUCE](REPRODUCE.ja.md) · [生データ](results/raw/) |

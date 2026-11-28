@@ -9,11 +9,28 @@ RATE = 48_000
 
 
 def root_table(n):
-    # Start with the exact negative half turn. Bisect its angle to get exp(-2πi/n).
-    cosine = D(-1)
-    for _ in range(n.bit_length() - 2):
-        cosine = ((1 + cosine) / 2).sqrt()
-    sine = -(1 - cosine*cosine).sqrt()
+    if n & (n - 1):
+        # Only one sin/cos pair per length. The argument is at most π/2 for WOLA.
+        pi = D("3.141592653589793238462643383279502884197169399375105820974944592307816406286208998628")
+        angle = -2*pi/n
+        squared = -angle*angle
+        cosine, sine = D(1), angle
+        c, s = cosine, sine
+        k = 2
+        while True:
+            c *= squared / (k*(k-1))
+            s *= squared / (k*(k+1))
+            old = cosine, sine
+            cosine, sine = cosine+c, sine+s
+            if old == (cosine, sine):
+                break
+            k += 2
+    else:
+        # Start with the exact negative half turn and bisect its angle.
+        cosine = D(-1)
+        for _ in range(n.bit_length() - 2):
+            cosine = ((1 + cosine) / 2).sqrt()
+        sine = -(1 - cosine*cosine).sqrt()
     roots = [(D(1), D(0))]
     for _ in range(1, n):
         a, b = roots[-1]
@@ -29,6 +46,17 @@ def fft(values, roots, inverse=False):
             return row
         h = len(row) // 2
         stride = len(roots) // len(row)
+        if len(row) % 2:
+            # Finish an odd subtransform by its definition, using the global roots.
+            result = []
+            for k in range(len(row)):
+                re, im = D(0), D(0)
+                for j, (a, b) in enumerate(row):
+                    w, v = roots[(-k if inverse else k)*j*stride % len(roots)]
+                    re += a*w - b*v
+                    im += a*v + b*w
+                result.append((re, im))
+            return result
         sums, differences = [], []
         for k in range(h):
             a, b = row[k]
@@ -64,6 +92,8 @@ def doubles(out, values):
 
 
 def write_fixture(path, n, bits):
+    if n < 4 or n % 4 or bits not in (32, 64):
+        raise ValueError("expected four equal hops and f32 or f64 precision")
     with localcontext() as ctx, path.open("wb") as out:
         ctx.prec = 70
         roots = root_table(n)

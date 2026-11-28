@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="723" viewBox="0 0 960 723" role="img" aria-labelledby="title desc"><title id="title">実数FFT：32サイズ・2種類のCPUで検証</title><desc id="desc">両CPUの代表値。最適化通常Rustと外部方式も比較。</desc><rect width="960" height="723" rx="10" fill="#fff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif"><text x="28" y="44" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">実数FFT：32サイズ・2種類のCPUで検証</text>
+<text x="28" y="75" font-size="18" font-weight="500" fill="#526477" text-anchor="start">実機結果・倍精度順変換・1スレッド・計画再利用</text>
+<rect x="28" y="91" width="292" height="84" rx="6" fill="#e1f3ef"/>
+<text x="42" y="132" font-size="30" font-weight="750" fill="#087d79" text-anchor="start">13/15</text>
+<text x="42" y="157" font-size="16" font-weight="550" fill="#526477" text-anchor="start">Mac：外部2方式の中央値に勝利</text>
+<rect x="338" y="91" width="292" height="84" rx="6" fill="#edf3f8"/>
+<text x="352" y="132" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">1.877 µs</text>
+<text x="352" y="157" font-size="16" font-weight="550" fill="#526477" text-anchor="start">Mac：2,048点FFT</text>
+<rect x="648" y="91" width="292" height="84" rx="6" fill="#edf3f8"/>
+<text x="662" y="132" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">3.27×</text>
+<text x="662" y="157" font-size="16" font-weight="550" fill="#526477" text-anchor="start">Ryzen：2,048点の旧自作版比</text>
+<text x="28" y="207" font-size="21" font-weight="750" fill="#172b41" text-anchor="start">65,536点の実数順FFT（µs/変換）</text>
+<line x1="245" y1="222" x2="245" y2="578" stroke="#dce5ed"/>
+<text x="245" y="599" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">0</text>
+<line x1="356" y1="222" x2="356" y2="578" stroke="#dce5ed"/>
+<text x="356" y="599" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">100</text>
+<line x1="467" y1="222" x2="467" y2="578" stroke="#dce5ed"/>
+<text x="467" y="599" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">200</text>
+<line x1="578" y1="222" x2="578" y2="578" stroke="#dce5ed"/>
+<text x="578" y="599" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">300</text>
+<line x1="689" y1="222" x2="689" y2="578" stroke="#dce5ed"/>
+<text x="689" y="599" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">400</text>
+<line x1="800" y1="222" x2="800" y2="578" stroke="#dce5ed"/>
+<text x="800" y="599" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">500</text>
+<text x="28" y="236" font-size="20" font-weight="750" fill="#172b41" text-anchor="start">M4 Pro</text>
+<text x="28" y="265" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">PR #11</text>
+<rect x="245" y="247" width="159.43746890625" height="21" rx="4" fill="#8e9eb0"/>
+<text x="412.43746890625" y="264" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">143.64</text>
+<text x="28" y="295" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">Rust Newton8</text>
+<rect x="245" y="277" width="132.30681421875" height="21" rx="4" fill="#bb633d"/>
+<text x="385.30681421875" y="294" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">119.20</text>
+<text x="28" y="325" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">Rust classical</text>
+<rect x="245" y="307" width="131.65638890625002" height="21" rx="4" fill="#087d79"/>
+<text x="384.65638890625" y="324" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">118.61</text>
+<text x="28" y="355" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">RealFFT</text>
+<rect x="245" y="337" width="156.10965421875" height="21" rx="4" fill="#8e9eb0"/>
+<text x="409.10965421875" y="354" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">140.64</text>
+<text x="28" y="385" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">vDSP</text>
+<rect x="245" y="367" width="215.8718634375" height="21" rx="4" fill="#8e9eb0"/>
+<text x="468.8718634375" y="384" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">194.48</text>
+<text x="28" y="419" font-size="20" font-weight="750" fill="#172b41" text-anchor="start">Ryzen 7 5825U</text>
+<text x="28" y="448" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">PR #11</text>
+<rect x="245" y="430" width="482.934984375" height="21" rx="4" fill="#8e9eb0"/>
+<text x="735.934984375" y="447" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">435.08</text>
+<text x="28" y="478" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">Rust Newton8</text>
+<rect x="245" y="460" width="239.813765625" height="21" rx="4" fill="#bb633d"/>
+<text x="492.813765625" y="477" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">216.05</text>
+<text x="28" y="508" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">Rust classical</text>
+<rect x="245" y="490" width="264.448828125" height="21" rx="4" fill="#4777b9"/>
+<text x="517.448828125" y="507" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">238.24</text>
+<text x="28" y="538" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">RealFFT</text>
+<rect x="245" y="520" width="196.471734375" height="21" rx="4" fill="#087d79"/>
+<text x="449.471734375" y="537" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">177.00</text>
+<line x1="28" y1="620" x2="932" y2="620" stroke="#dce5ed"/>
+<text x="28" y="646" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">Ryzen：2冪の全60条件中、Newton8がRealFFTより速いのは0条件。</text>
+<text x="28" y="673" font-size="17" font-weight="400" fill="#526477" text-anchor="start">同じ入出力契約。CPU単体の比較ではない。</text>
+<text x="28" y="699" font-size="17" font-weight="400" fill="#526477" text-anchor="start">既知のDIF FFT8葉。新しい漸近アルゴリズムではない。</text></g></svg>

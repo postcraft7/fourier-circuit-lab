@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { buildPlatformFigures } from "./platform_figures.mjs";
 import { buildTiledPlatformFigures } from "./tiled_platform_figures.mjs";
 import { buildLaunchFigures } from "./launch_figures.mjs";
+import { buildRangeFigures } from "./range_figures.mjs";
 
 function buildFigures(audio, work, limits, raw, imageStudy, imageRaw, windowsImageStudy) {
   const out={};
@@ -268,6 +269,13 @@ Object.assign(figures, buildLaunchFigures(
   read("results/raw/fft-dataflow-forward.csv"),
   read("results/raw/fft-dataflow-apps.jsonl"),
   read("results/raw/fft-dataflow-latency.jsonl")
+));
+Object.assign(figures, buildRangeFigures(
+  read("results/raw/fft-range-powers.jsonl"),
+  read("results/raw/fft-range-windows-powers.jsonl"),
+  read("results/raw/fft-range-other.jsonl"),
+  read("results/raw/fft-range-windows-other.jsonl"),
+  JSON.parse(read("results/raw/metal-m4-pro/repeat/measurements.json"))
 ));
 for(const [path,content] of Object.entries(figures)){
   const target=join(root,path);

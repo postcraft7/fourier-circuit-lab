@@ -6,13 +6,23 @@
 
 | 段階 | 主な成果と資料 |
 |---|---|
-| 最新データフロー最適化（#11） | [数式・実測・精度](FFT_DATAFLOW.ja.md) — M4 Pro。最新Windows実機計時は未実施 |
+| Apple MetalのFFT・WHT一括処理 | [CPUとの完了時間比較・段融合の対照・初回と再測定](METAL_STUDY.ja.md) |
+| サイズ別FFTとWHTの軸順序 | [M4 Proの時間と実機カウンタ](TRANSFORM_RANGE.ja.md) · [Windows Ryzen 7 5825U](TRANSFORM_RANGE.ja.md#windows-measurements) |
+| データフロー最適化（#11） | [M4 Proの数式・実測・精度](FFT_DATAFLOW.ja.md) · [Windowsでの#11との比較](TRANSFORM_RANGE.ja.md#windows-measurements) |
 | Phase 5（#10） | [固定長・SIMD・レイアウト・融合](PHASE5.ja.md) — M4 Pro |
 | 初期の両機種タイル実験（#5・#8） | [Mac](IMAGE_HYBRID.ja.md) · [Windows](IMAGE_HYBRID_WINDOWS.ja.md) · [同条件比較図](figures/platform-tiled-image.ja.svg) · [パディング](figures/platform-tiled-padding.ja.svg) |
 | 初期の音声・画像・フラグ・WHT（#3・#6） | [音声](AUDIO_BACKENDS.ja.md) · [Windows](WINDOWS_BENCHMARK.ja.md) · [画像・フラグ](WORKLOAD_STUDY.ja.md) · [WHT同条件](CPP_BENCHMARK.ja.md) |
 | 固定回路の検証 | [縮約](PHASE4_ROUTING.md) · [再帰条件](LEVEL4_GATE.md) · [厳密巡回DFT](CYCLIC_EXACT.ja.md) · [論文分析](PAPER_ANALYSIS.md) · [アーキテクチャ](ARCHITECTURE.md) · [ゲートからRust](FROM_GATES_TO_RUST.md) |
 | 初期の実用デモ | [STFT](AUDIO_STFT.ja.md) · [音声効果](AUDIO_EFFECT.ja.md) · [フラグ・精度](TWO_APPLICATIONS.ja.md) · [入力形式](USE_CASES.md) |
 | 当初の評価 | [採用レビュー（履歴）](APPLICATION_DECISIONS.ja.md) · [初期ベンチマーク](BENCHMARK_REPORT.md) |
+
+## 最新の図（#14）
+
+![代表値](figures/range-overview.ja.svg)
+
+![全条件](figures/range-matrix.ja.svg)
+
+![Metal](figures/range-metal.ja.svg)
 
 ## 過去の図
 
