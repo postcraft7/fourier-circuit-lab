@@ -19,4 +19,8 @@ material available for licensing. It does not replace any third-party terms.
   [separately attributed and licensed Apache-2.0](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/results/record-circuits/NOTICE.md).
   They are neither included in this distribution nor used by the fixed 256-point experiment.
 
+The optional `benchmarks/fft-libraries` comparator depends on RustFFT 6.4.1 (MIT or Apache-2.0) and realfft 3.5.0 (MIT); its Cargo.lock pins the transitive dependencies. The root Rust library has no external dependencies. See the [RustFFT license](https://docs.rs/crate/rustfft/6.4.1/source/LICENSE-MIT) and [realfft license declaration](https://docs.rs/crate/realfft/3.5.0/source/Cargo.toml).
+
+Image comparisons call Apple Accelerate on macOS and the separately installed FFTW 3 library (GPL-2.0-or-later, separate commercial licensing available). The repository ships benchmark adapters and measurements. Users supply the SDK and FFTW binaries. [Apple Accelerate](https://developer.apple.com/accelerate/) · [FFTW license](https://www.fftw.org/doc/License-and-Copyright.html).
+
 Project results and interpretations are not statements by the cited authors.

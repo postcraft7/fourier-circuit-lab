@@ -13,6 +13,10 @@ def main():
         "workload_study.py",
         "windows_benchmark.py",
         "image_hybrid_study.py",
+        "phase5_study.py",
+        "phase5_assembly.py",
+        "phase5_coverage.py",
+        "phase5_figures.py",
     )
     for script in scripts:
         subprocess.run([sys.executable, "-B", root/"scripts"/script, "--check"], cwd=root, check=True)
