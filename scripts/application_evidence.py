@@ -146,9 +146,7 @@ def audio_evidence(root, kind):
     return result
 
 
-def matched_evidence(root):
-    path = "results/raw/matched-cpp-rust.csv"
-    rows = read_csv(root, path)
+def matched_timings(rows):
     cases = {}
     for language in ("rust", "cpp"):
         for method in ("classical", "contracted"):
@@ -162,6 +160,12 @@ def matched_evidence(root):
                 for metric in ("transform_ns", "prepare_ns", "total_ns")
             }
     require(len(rows) == 4 * 93, "Unexpected matched CSV cases")
+    return cases
+
+
+def matched_evidence(root):
+    path = "results/raw/matched-cpp-rust.csv"
+    cases = matched_timings(read_csv(root, path))
 
     # The CSV stores samples; its published medians and quartiles are in this table.
     labels = {"Rust classical": "rust_classical", "Rust path cancellation": "rust_contracted",
