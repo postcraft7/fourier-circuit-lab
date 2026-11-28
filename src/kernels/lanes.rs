@@ -1,11 +1,29 @@
 //! Only the selected entry point may instantiate a hardware lane type.
-use super::Real;
+use super::{Complex, Real};
 pub(super) trait Lane: Copy {
     type S: Real;
     const WIDTH: usize;
     fn splat(x: Self::S) -> Self;
     fn gather(f: impl FnMut(usize) -> Self::S) -> Self;
     fn scatter(self, f: impl FnMut(usize, Self::S));
+    #[inline(always)]
+    fn load_complex(x: &[Complex<Self::S>]) -> Complex<Self> {
+        Complex {
+            re: Self::gather(|i| x[i].re),
+            im: Self::gather(|i| x[i].im),
+        }
+    }
+    #[inline(always)]
+    fn store_complex(x: &mut [Complex<Self::S>], z: Complex<Self>) {
+        z.re.scatter(|i, v| x[i].re = v);
+        z.im.scatter(|i, v| x[i].im = v);
+    }
+    #[inline(always)]
+    fn reversed(self) -> Self {
+        let mut a = [Self::S::default(); 8];
+        self.scatter(|i, v| a[i] = v);
+        Self::gather(|i| a[Self::WIDTH - 1 - i])
+    }
     fn add(self, x: Self) -> Self;
     fn sub(self, x: Self) -> Self;
     fn mul(self, x: Self) -> Self;
@@ -55,12 +73,26 @@ impl<T: Real> Lane for Scalar<T> {
 #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
 macro_rules! vector {
     ($name:ident,$raw:ty,$t:ty,$n:literal,$dup:ident,$load:ident,$store:ident,
-     $add:ident,$sub:ident,$mul:ident,$plus:expr,$minus:expr) => {
+     $add:ident,$sub:ident,$mul:ident,$plus:expr,$minus:expr $(,$load2:ident,$store2:ident,$pair:ident)?) => {
         #[derive(Clone, Copy)]
         pub(in crate::kernels) struct $name($raw);
         impl Lane for $name {
             type S = $t;
             const WIDTH: usize = $n;
+            $(
+            #[inline(always)]
+            fn load_complex(x: &[super::Complex<$t>]) -> super::Complex<Self> {
+                assert!(x.len() >= $n);
+                // repr(C) interleaved pairs, at least two full vector registers.
+                let v = unsafe { $load2(x.as_ptr().cast()) };
+                super::Complex { re: Self(v.0), im: Self(v.1) }
+            }
+            #[inline(always)]
+            fn store_complex(x: &mut [super::Complex<$t>], v: super::Complex<Self>) {
+                assert!(x.len() >= $n);
+                unsafe { $store2(x.as_mut_ptr().cast(), $pair(v.re.0, v.im.0)) };
+            }
+            )?
             #[inline(always)]
             fn splat(x: $t) -> Self {
                 Self(unsafe { $dup(x) })
@@ -117,7 +149,10 @@ pub(super) mod arch {
         vsubq_f32,
         vmulq_f32,
         vfmaq_f32,
-        vfmsq_f32
+        vfmsq_f32,
+        vld2q_f32,
+        vst2q_f32,
+        float32x4x2_t
     );
     vector!(
         F64,
@@ -131,7 +166,10 @@ pub(super) mod arch {
         vsubq_f64,
         vmulq_f64,
         vfmaq_f64,
-        vfmsq_f64
+        vfmsq_f64,
+        vld2q_f64,
+        vst2q_f64,
+        float64x2x2_t
     );
 }
 #[cfg(target_arch = "x86_64")]

@@ -155,6 +155,7 @@ struct Stream<T: Sample> {
     bins: Vec<Complex<T>>,
 }
 struct Channel<T: Sample> {
+    oldest: usize,
     history: Vec<T>,
     overlap: Vec<T>,
     amplitudes: Vec<T>,
@@ -163,8 +164,9 @@ struct Channel<T: Sample> {
 impl<T: Sample> Channel<T> {
     fn new(n: usize) -> Self {
         Self {
-            history: vec![T::default(); n],
-            overlap: vec![T::default(); n],
+            oldest: 0,
+            history: vec![T::default(); n - n / 4],
+            overlap: vec![T::default(); n - n / 4],
             amplitudes: vec![T::default(); n / 2 + 1],
             output: vec![T::default(); n / 4],
         }
@@ -215,11 +217,23 @@ impl<T: Sample> Stream<T> {
             .zip(inputs.chunks_exact(h))
             .zip(self.frame.chunks_exact_mut(n))
         {
-            channel.history.copy_within(h.., 0);
-            channel.history[n - h..].copy_from_slice(input);
-            for ((v, &x), &w) in frame.iter_mut().zip(&channel.history).zip(&self.win) {
+            // Three retained hops and the live input form the four-hop analysis window.
+            for k in 0..3 {
+                let slot = (channel.oldest + k) % 3 * h;
+                let at = k * h;
+                for ((v, &x), &w) in frame[at..at + h]
+                    .iter_mut()
+                    .zip(&channel.history[slot..slot + h])
+                    .zip(&self.win[at..at + h])
+                {
+                    *v = x * w;
+                }
+            }
+            for ((v, &x), &w) in frame[3 * h..].iter_mut().zip(input).zip(&self.win[3 * h..]) {
                 *v = x * w;
             }
+            let slot = channel.oldest * h;
+            channel.history[slot..slot + h].copy_from_slice(input);
         }
         self.fft.forward(&self.frame, &mut self.bins);
         let single = T::from_f64(4. / n as f64);
@@ -246,19 +260,25 @@ impl<T: Sample> Stream<T> {
         }
         self.fft.inverse(&self.bins, &mut self.frame);
         for (channel, frame) in channels.iter_mut().zip(self.frame.chunks_exact(n)) {
-            for ((d, &v), &w) in channel.overlap.iter_mut().zip(frame).zip(&self.win) {
-                *d += v * w;
+            // Finish the oldest overlap slot and reuse it for the newest contribution.
+            let slot = channel.oldest * h;
+            let oldest = &mut channel.overlap[slot..slot + h];
+            for i in 0..h {
+                channel.output[i] = (oldest[i] + frame[i] * self.win[i]) * self.weight[i];
+                oldest[i] = frame[3 * h + i] * self.win[3 * h + i];
             }
-            for ((y, &v), &norm) in channel
-                .output
-                .iter_mut()
-                .zip(&channel.overlap)
-                .zip(&self.weight)
-            {
-                *y = v * norm;
+            for k in 1..3 {
+                let slot = (channel.oldest + k) % 3 * h;
+                let at = k * h;
+                for ((d, &v), &w) in channel.overlap[slot..slot + h]
+                    .iter_mut()
+                    .zip(&frame[at..at + h])
+                    .zip(&self.win[at..at + h])
+                {
+                    *d += v * w;
+                }
             }
-            channel.overlap.copy_within(h.., 0);
-            channel.overlap[n - h..].fill(T::default());
+            channel.oldest = (channel.oldest + 1) % 3;
         }
     }
     fn known_stream_bytes(&self, channels: usize) -> usize {
@@ -270,7 +290,7 @@ impl<T: Sample> Stream<T> {
             + self.weight.len()
             + self.frame.len()
             + 2 * self.bins.len();
-        let per_channel = 2 * n + 2 * h + n / 2 + 1;
+        let per_channel = 2 * (n - h) + 2 * h + n / 2 + 1;
         (common + channels * per_channel) * size_of::<T>()
     }
 }

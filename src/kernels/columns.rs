@@ -28,11 +28,6 @@ fn group<V: Lane>(
     inverse: bool,
 ) {
     let n = core.n;
-    let weights = if inverse {
-        None
-    } else {
-        core.weights.as_deref()
-    };
     let bases: &[usize] = if n == 8 { &[0] } else { &core.offsets };
     for (g, &base) in bases.iter().enumerate() {
         let x = std::array::from_fn(|j| {
@@ -44,12 +39,54 @@ fn group<V: Lane>(
                 z
             })
         });
-        for (k, z) in leaf::leaf(x, weights).into_iter().enumerate() {
+        let values = leaf::fused_leaf(x, !inverse && core.algorithm == super::Algorithm::Newton8);
+        for (k, z) in values.into_iter().enumerate() {
             store(s, 8 * g + k, z);
         }
     }
     let mut half = 8;
     while half < n {
+        if half >= 16 && half <= n / 8 {
+            for block in (0..n).step_by(8 * half) {
+                for j in 0..half {
+                    let values = leaf::radix8(
+                        |i| load::<V>(s, block + i * half + j),
+                        |i| {
+                            let w = core.roots[i * half + j];
+                            C {
+                                re: V::splat(w.re),
+                                im: V::splat(w.im),
+                            }
+                        },
+                    );
+                    for (i, z) in values.into_iter().enumerate() {
+                        store(s, block + i * half + j, z);
+                    }
+                }
+            }
+            half *= 8;
+            continue;
+        }
+        if half >= 16 && half <= n / 4 {
+            for block in (0..n).step_by(4 * half) {
+                for j in 0..half {
+                    let indices = [0, 1, 2, 3].map(|q| block + j + q * half);
+                    let values = indices.map(|i| load::<V>(s, i));
+                    let weights = [1, 2, 3].map(|q| {
+                        let w = core.roots[q * half + j];
+                        C {
+                            re: V::splat(w.re),
+                            im: V::splat(w.im),
+                        }
+                    });
+                    for (i, z) in indices.into_iter().zip(leaf::radix4(values, weights)) {
+                        store(s, i, z);
+                    }
+                }
+            }
+            half *= 4;
+            continue;
+        }
         for block in (0..n).step_by(2 * half) {
             for j in 0..half {
                 let i = block + j;

@@ -34,11 +34,40 @@ fn mac<V: Lane>(s: C<V>, a: C<V>, b: C<V>) -> C<V> {
     }
 }
 #[inline(always)]
-fn minus_i<V: Lane>(z: C<V>) -> C<V> {
+pub(super) fn minus_i<V: Lane>(z: C<V>) -> C<V> {
     C {
         re: z.im,
         im: V::splat(V::S::default()).sub(z.re),
     }
+}
+#[inline(always)]
+pub(super) fn rotate_eighth<V: Lane>(z: C<V>, scale: V) -> C<V> {
+    C {
+        re: z.re.add(z.im).mul(scale),
+        im: z.im.sub(z.re).mul(scale),
+    }
+}
+/// Merge two binary stages without writing the intermediate butterflies.
+/// b is the even branch at residue 2, c and d are the odd branches 1 and 3.
+#[inline(always)]
+pub(super) fn radix4<V: Lane>([a, b, c, d]: [C<V>; 4], [w2, w1, w3]: [C<V>; 3]) -> [C<V>; 4] {
+    let b = mul(b, w2);
+    let c = mul(c, w1);
+    let d = mul(d, w3);
+    let (e, f) = (add(a, b), sub(a, b));
+    let (g, h) = (add(c, d), sub(c, d));
+    [
+        add(e, g),
+        C {
+            re: f.re.add(h.im),
+            im: f.im.sub(h.re),
+        },
+        sub(e, g),
+        C {
+            re: f.re.sub(h.im),
+            im: f.im.add(h.re),
+        },
+    ]
 }
 #[inline(always)]
 fn fft4<V: Lane>(a: C<V>, b: C<V>, c: C<V>, d: C<V>) -> [C<V>; 4] {
@@ -71,6 +100,25 @@ pub(super) fn classical<V: Lane>(x: [C<V>; 8]) -> [C<V>; 8] {
         sub(e[2], b[2]),
         sub(e[3], b[3]),
     ]
+}
+
+// Natural DFT8 inputs are branch indices 0,4,2,6,1,5,3,7 in the preceding stage.
+#[inline(always)]
+pub(super) fn radix8<V: Lane>(
+    load: impl Fn(usize) -> C<V>,
+    twiddle: impl Fn(usize) -> C<V>,
+) -> [C<V>; 8] {
+    let rotate = |i| mul(load(i), twiddle(i));
+    classical([
+        load(0),
+        rotate(4),
+        rotate(2),
+        rotate(6),
+        rotate(1),
+        rotate(5),
+        rotate(3),
+        rotate(7),
+    ])
 }
 
 // Column-major so the within-transform kernel can load adjacent output weights.
@@ -207,23 +255,66 @@ pub(super) fn scatter<V: Lane>(v: C<V>, mut f: impl FnMut(usize, C<V::S>)) {
     v.re.scatter(|j, x| re[j] = x);
     v.im.scatter(|j, im| f(j, C { re: re[j], im }));
 }
+#[derive(Clone, Copy)]
+pub(super) enum Leaf<'a, T> {
+    Classical,
+    Triangles(&'a Weights<T>),
+    Reduced,
+}
 #[inline(always)]
-pub(super) fn leaf<V: Lane>(x: [C<V>; 8], w: Option<&Weights<V::S>>) -> [C<V>; 8] {
-    match w {
-        Some(w) => newton(x, w),
-        None => classical(x),
+pub(super) fn leaf<V: Lane>(x: [C<V>; 8], method: Leaf<'_, V::S>) -> [C<V>; 8] {
+    match method {
+        Leaf::Classical => classical(x),
+        Leaf::Triangles(w) => newton(x, w),
+        Leaf::Reduced => fused_leaf(x, true),
     }
+}
+#[inline(always)]
+pub(super) fn fused_leaf<V: Lane>(x: [C<V>; 8], newton: bool) -> [C<V>; 8] {
+    if !newton {
+        return classical(x);
+    }
+    let s = V::splat(V::S::from_f64(FRAC_1_SQRT_2));
+    let q = |z| rotate_eighth(z, s);
+    let even = fft4(
+        add(x[0], x[4]),
+        add(x[1], x[5]),
+        add(x[2], x[6]),
+        add(x[3], x[7]),
+    );
+    let [d0, d1, d2, d3] = std::array::from_fn(|j| sub(x[j], x[j + 4]));
+    // At an odd eighth root t, t^4 = -1, so P(t) reduces to D(t) = sum d_j*t^j.
+    // U = (D(q)-D(1))/(q-1) = d1+d2+d3 + q*(d2+d3) + q^2*d3.
+    let d23 = add(d2, d3);
+    let d123 = add(d1, d23);
+    let u = add(d123, add(q(d23), minus_i(d3)));
+    let y1 = add(add(d0, d123), sub(q(u), u));
+    // Bins 1 and 5 have sum 2*(d0 - i*d2). The other odd pair uses q^3.
+    let e1 = add(d0, minus_i(d2));
+    let y5 = add(e1, sub(e1, y1));
+    let e3 = sub(d0, minus_i(d2));
+    let t = minus_i(q(sub(d1, minus_i(d3))));
+    [
+        even[0],
+        y1,
+        even[1],
+        add(e3, t),
+        even[2],
+        y5,
+        even[3],
+        sub(e3, t),
+    ]
 }
 /// One FFT per call. Newton lanes hold consecutive output frequencies.
 #[inline(always)]
-pub(super) fn single<V: Lane>(x: &mut [C<V::S>; 8], w: Option<&Weights<V::S>>) {
-    if V::WIDTH == 1 {
+pub(super) fn single<V: Lane>(x: &mut [C<V::S>; 8], method: Leaf<'_, V::S>) {
+    if V::WIDTH == 1 || matches!(method, Leaf::Reduced) {
         let result = leaf(
             x.map(|v| C {
                 re: Scalar(v.re),
                 im: Scalar(v.im),
             }),
-            w,
+            method,
         );
         *x = result.map(|z| C {
             re: z.re.0,
@@ -232,7 +323,7 @@ pub(super) fn single<V: Lane>(x: &mut [C<V::S>; 8], w: Option<&Weights<V::S>>) {
         return;
     }
     let zero = V::splat(V::S::default());
-    if let Some(w) = w {
+    if let Leaf::Triangles(w) = method {
         let mut u = [C::default(); 8];
         for i in (0..8).step_by(V::WIDTH) {
             let mut sum = C { re: zero, im: zero };

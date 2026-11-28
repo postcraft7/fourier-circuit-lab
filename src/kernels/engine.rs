@@ -1,7 +1,7 @@
 use super::{
     Complex as C, Core, Real, Variant,
     lanes::{Lane, Scalar},
-    leaf::{self, Weights},
+    leaf::{self, Leaf},
 };
 const REVERSE8: [usize; 8] = [0, 4, 2, 6, 1, 5, 3, 7];
 
@@ -17,10 +17,7 @@ fn split_group<V: Lane>(
         re: V::gather(|k| re[j * rows + base + k]),
         im: V::gather(|k| im[j * rows + base + k]),
     });
-    for (j, z) in leaf::leaf(x, core.weights.as_deref())
-        .into_iter()
-        .enumerate()
-    {
+    for (j, z) in leaf::leaf(x, core.leaf(false)).into_iter().enumerate() {
         z.re.scatter(|k, v| re[j * rows + base + k] = v);
         z.im.scatter(|k, v| im[j * rows + base + k] = v);
     }
@@ -45,7 +42,7 @@ pub(super) fn packed<V: Lane>(core: &Core<V::S>, x: &mut [V::S], split_planes: b
             re: V::gather(|k| tile[2 * j * w + k]),
             im: V::gather(|k| tile[(2 * j + 1) * w + k]),
         });
-        let z = leaf::leaf(a, core.weights.as_deref());
+        let z = leaf::leaf(a, core.leaf(false));
         for (j, z) in z.into_iter().enumerate() {
             z.re.scatter(|k, v| tile[2 * j * w + k] = v);
             z.im.scatter(|k, v| tile[(2 * j + 1) * w + k] = v);
@@ -54,12 +51,7 @@ pub(super) fn packed<V: Lane>(core: &Core<V::S>, x: &mut [V::S], split_planes: b
 }
 
 #[inline(always)]
-fn leaves<V: Lane>(
-    rows: &mut [C<V::S>],
-    weights: Option<&Weights<V::S>>,
-    natural: bool,
-    across: bool,
-) {
+fn leaves<V: Lane>(rows: &mut [C<V::S>], method: Leaf<'_, V::S>, natural: bool, across: bool) {
     let width = V::WIDTH;
     let mut start = 0;
     if across {
@@ -67,7 +59,7 @@ fn leaves<V: Lane>(
             let input = std::array::from_fn(|j| {
                 leaf::gather::<V>(|k| group[k * 8 + if natural { j } else { REVERSE8[j] }])
             });
-            let z = leaf::leaf(input, weights);
+            let z = leaf::leaf(input, method);
             for (j, v) in z.into_iter().enumerate() {
                 leaf::scatter(v, |k, t| group[k * 8 + j] = t);
             }
@@ -79,7 +71,7 @@ fn leaves<V: Lane>(
             row.swap(1, 4);
             row.swap(3, 6);
         }
-        leaf::single::<V>(row, weights);
+        leaf::single::<V>(row, method);
     }
 }
 
@@ -116,83 +108,194 @@ pub(super) fn sixteen<V: Lane>(
     out: &mut [C<V::S>],
     base: &[usize],
     roots: &[C<V::S>],
-    weights: Option<&Weights<V::S>>,
+    newton: bool,
     inverse: bool,
 ) {
-    let stride = input.len() / 8;
+    let stride = input.len() / 16;
+    let mut indices = [0; 8];
+    for (k, i) in indices[..V::WIDTH].iter_mut().enumerate() {
+        *i = base[2 * k];
+        assert!(*i < stride);
+    }
     let read = |side: usize| {
-        std::array::from_fn(|j| {
+        let at = |j: usize| {
             leaf::gather::<V>(|k| {
-                let mut z = input[base[2 * k + side] + j * stride];
+                // 2*j+side is in 0..16 and every lane offset was checked against stride.
+                let mut z = unsafe { *input.get_unchecked((2 * j + side) * stride + indices[k]) };
                 if inverse {
                     z.im = -z.im;
                 }
                 z
             })
-        })
+        };
+        [at(0), at(1), at(2), at(3), at(4), at(5), at(6), at(7)]
     };
-    let a = leaf::leaf(read(0), weights);
-    let b = leaf::leaf(read(1), weights);
-    for j in 0..8 {
+    let a = leaf::fused_leaf(read(0), newton);
+    let b = leaf::fused_leaf(read(1), newton);
+    let rotate = |j: usize| {
         let w = roots[8 + j];
-        let t = leaf::mul(
+        leaf::mul(
             b[j],
             C {
                 re: V::splat(w.re),
                 im: V::splat(w.im),
             },
-        );
-        leaf::scatter(leaf::add(a[j], t), |k, z| out[16 * k + j] = z);
-        leaf::scatter(leaf::sub(a[j], t), |k, z| out[16 * k + j + 8] = z);
+        )
+    };
+    let s = V::splat(V::S::from_f64(std::f64::consts::FRAC_1_SQRT_2));
+    let t = [
+        b[0],
+        rotate(1),
+        leaf::rotate_eighth(b[2], s),
+        rotate(3),
+        leaf::minus_i(b[4]),
+        rotate(5),
+        leaf::minus_i(leaf::rotate_eighth(b[6], s)),
+        rotate(7),
+    ];
+    let out = &mut out[..16 * V::WIDTH];
+    for j in 0..8 {
+        leaf::scatter(leaf::add(a[j], t[j]), |k, z| out[16 * k + j] = z);
+        leaf::scatter(leaf::sub(a[j], t[j]), |k, z| out[16 * k + j + 8] = z);
     }
 }
 
 #[inline(always)]
-pub(super) fn run<V: Lane>(core: &mut Core<V::S>, rows: &mut [C<V::S>], inverse: bool) {
+fn merge_stages<V: Lane>(x: &mut [C<V::S>], roots: &[C<V::S>]) {
+    let mut h = 16;
+    while h <= x.len() / 8 {
+        for block in x.chunks_exact_mut(8 * h) {
+            let mut rows = block.chunks_exact_mut(h);
+            let mut rows: [_; 8] = std::array::from_fn(|_| rows.next().unwrap());
+            for j in (0..h).step_by(V::WIDTH) {
+                let load = |i: usize| V::load_complex(&rows[i][j..j + V::WIDTH]);
+                let z = leaf::radix8(load, |i| {
+                    V::load_complex(&roots[i * h + j..i * h + j + V::WIDTH])
+                });
+                for (r, v) in rows.iter_mut().zip(z) {
+                    V::store_complex(&mut r[j..j + V::WIDTH], v);
+                }
+            }
+        }
+        h *= 8;
+    }
+    while h <= x.len() / 4 {
+        let (w2, rest) = roots[h..4 * h].split_at(h);
+        let (w1, w3) = rest.split_at(h);
+        for block in x.chunks_exact_mut(4 * h) {
+            let (ab, cd) = block.split_at_mut(2 * h);
+            let (a, b) = ab.split_at_mut(h);
+            let (c, d) = cd.split_at_mut(h);
+            let w = V::WIDTH;
+            for (j, (((a, b), c), d)) in a
+                .chunks_exact_mut(w)
+                .zip(b.chunks_exact_mut(w))
+                .zip(c.chunks_exact_mut(w))
+                .zip(d.chunks_exact_mut(w))
+                .enumerate()
+            {
+                let offset = j * w;
+                let weights = [w2, w1, w3].map(|s| V::load_complex(&s[offset..offset + w]));
+                let result = leaf::radix4(
+                    [
+                        V::load_complex(a),
+                        V::load_complex(b),
+                        V::load_complex(c),
+                        V::load_complex(d),
+                    ],
+                    weights,
+                );
+                for (dst, z) in [a, b, c, d].into_iter().zip(result) {
+                    V::store_complex(dst, z);
+                }
+            }
+        }
+        h *= 4;
+    }
+    if h < x.len() {
+        stages::<V>(x, roots, h, true);
+    }
+}
+
+#[inline(always)]
+fn fused<V: Lane>(
+    input: &[C<V::S>],
+    out: &mut [C<V::S>],
+    offsets: &[usize],
+    roots: &[C<V::S>],
+    newton: bool,
+    inverse: bool,
+) {
+    let pairs = input.len() / 16;
+    let full = pairs / V::WIDTH * V::WIDTH;
+    for pair in (0..full).step_by(V::WIDTH) {
+        sixteen::<V>(
+            input,
+            &mut out[16 * pair..],
+            &offsets[2 * pair..],
+            roots,
+            newton,
+            inverse,
+        );
+    }
+    for pair in full..pairs {
+        sixteen::<Scalar<V::S>>(
+            input,
+            &mut out[16 * pair..],
+            &offsets[2 * pair..],
+            roots,
+            newton,
+            inverse,
+        );
+    }
+    merge_stages::<V>(out, roots);
+}
+
+#[inline(always)]
+pub(super) fn run<V: Lane>(
+    core: &mut Core<V::S>,
+    rows: &mut [C<V::S>],
+    inverse: bool,
+    source: Option<&[C<V::S>]>,
+) {
     let n = core.n;
     let across = matches!(core.variant, Variant::Across | Variant::Fused);
-    let weights = if inverse {
-        None
-    } else {
-        core.weights.as_deref()
-    };
     if n == 8 {
+        if let Some(source) = source {
+            rows.copy_from_slice(source);
+        }
         if inverse {
             for z in &mut *rows {
                 z.im = -z.im;
             }
         }
-        leaves::<V>(rows, weights, true, across);
+        leaves::<V>(rows, core.leaf(inverse), true, across);
         if inverse {
             scale_inverse(rows, n);
         }
         return;
     }
+    if let Some(source) = source {
+        fused::<V>(
+            source,
+            rows,
+            &core.offsets,
+            &core.roots,
+            core.algorithm == super::Algorithm::Newton8,
+            false,
+        );
+        return;
+    }
     for x in rows.chunks_exact_mut(n) {
         if core.variant == Variant::Fused {
-            let w = V::WIDTH;
-            let full = (n / 16 / w) * w;
-            for pair in (0..full).step_by(w) {
-                sixteen::<V>(
-                    x,
-                    &mut core.work[16 * pair..],
-                    &core.offsets[2 * pair..],
-                    &core.roots,
-                    weights,
-                    inverse,
-                );
-            }
-            for pair in full..n / 16 {
-                sixteen::<Scalar<V::S>>(
-                    x,
-                    &mut core.work[16 * pair..],
-                    &core.offsets[2 * pair..],
-                    &core.roots,
-                    weights,
-                    inverse,
-                );
-            }
-            stages::<V>(&mut core.work, &core.roots, 16, true);
+            fused::<V>(
+                x,
+                &mut core.work,
+                &core.offsets,
+                &core.roots,
+                !inverse && core.algorithm == super::Algorithm::Newton8,
+                inverse,
+            );
             if inverse {
                 let r = V::S::from_f64(1. / n as f64);
                 for (d, z) in x.iter_mut().zip(&core.work) {
@@ -216,7 +319,7 @@ pub(super) fn run<V: Lane>(core: &mut Core<V::S>, rows: &mut [C<V::S>], inverse:
                     x.swap(i, j);
                 }
             }
-            leaves::<V>(x, weights, false, across);
+            leaves::<V>(x, core.leaf(inverse), false, across);
             stages::<V>(x, &core.roots, 8, across);
             if inverse {
                 scale_inverse(x, n);
