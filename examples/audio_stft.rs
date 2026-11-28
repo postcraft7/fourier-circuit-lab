@@ -1,5 +1,4 @@
 //! Dependency-free audio STFT demonstration using a conventional radix-2 FFT.
-#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
 #[path = "support/allocations.rs"]
 mod allocations;
 #[path = "audio_stft/effect_demo.rs"]
@@ -8,12 +7,10 @@ mod effect_demo;
 mod fft;
 #[path = "audio_stft/newton.rs"]
 mod newton;
-#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
 #[path = "support/rss.rs"]
 mod rss;
 use fft::{Complex, Fft};
 use newton::Newton;
-#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
 #[path = "audio_stft/study.rs"]
 mod study;
 
@@ -212,12 +209,7 @@ fn main() -> std::io::Result<()> {
         .next()
         .expect("usage: audio_stft OUTPUT_CSV | --effect-demo OUTPUT_DIR");
     if arg == "--backend-study" {
-        #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
         return study::run(args);
-        #[cfg(not(any(target_os = "macos", all(windows, feature = "fftw"))))]
-        return Err(std::io::Error::other(
-            "--backend-study requires macOS Accelerate or Windows with the fftw feature",
-        ));
     }
     if arg == "--effect-demo" {
         let dir = args.next().map(PathBuf::from).expect("missing OUTPUT_DIR");

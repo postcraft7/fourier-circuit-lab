@@ -15,10 +15,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--control", choices=("vdsp", "fftw", "none"),
+                        default="vdsp" if platform.system() == "Darwin" else "none",
+                        help="optional platform FFT for power-of-two audio (Windows FFTW needs --features fftw)")
     args = parser.parse_args()
     binary = args.binary.resolve()
     cases = [(32, 480, 2), (64, 960, 6), (64, 1000, 3), (64, 2048, 32)]
-    controls = {"Darwin": "vdsp", "Windows": "fftw"}
 
     def run(mode, method, bits, n, final):
         raw = subprocess.check_output(
@@ -38,8 +40,8 @@ def main():
             fixture = Path(temp) / f"audio-{bits}-{n}.bin"
             write_fixture(fixture, n, bits)
             methods = ["p5-batch-newton8", "p5-batch-radix2"]
-            if n & (n - 1) == 0:
-                methods.append(controls[platform.system()])
+            if n & (n - 1) == 0 and args.control != "none":
+                methods.append(args.control)
             for method in methods:
                 errors = run("check", method, bits, n, fixture)
                 if not check_accuracy(errors, bits):
