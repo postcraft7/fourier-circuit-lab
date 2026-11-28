@@ -4,6 +4,9 @@
 
 素数998,244,353を法とする有限体で、256点の独立した入力512本を変換しました。出力は正規化せず、各値を標準代表で表し、二進添字順に並べます。RustとC++20の通常WHT・8軸統合版は、同梱の照合データと直接計算に全131,072要素で一致しました。全256位置の基底を係数1・$p-1$で試し、全要素が $p-1$ の入力と全ゼロの入力でも確認しました。[C++実装](../cpp/matched.cpp) · [Rust計測入口](../examples/matched.rs) · [実行ログ](../results/raw/matched-cpp-rust-run.txt)
 
+
+![通常WHTと統合版の実行時間比較](figures/matched.ja.svg)
+
 | 実装 | 再利用時の変換中央値（Q1–Q3） | 新規準備中央値 | 準備＋変換中央値 |
 |---|---:|---:|---:|
 | Rust 通常 | 189.417 (187.375–193.625) | 2.667 | 183.958 |
@@ -15,7 +18,7 @@
 
 両言語とも作業用バッファは1,024 bytesで、入力と出力はそれぞれ524,288 bytesです。通常版は入力から作業用バッファへ、作業用バッファから出力へ、各行を2回コピーします。値が標準代表かどうかも行ごとに確認します。統合版はバッチ全体を検査し、読み込み時に符号を、書き出し時に符号・並べ替え・定数倍を適用します。C++の計画表は256 bytesです。Rustは別の方式で使う置換表も持つため、計画表が1,024 bytesになります。観測したプロセスの最大RSSは4,704 KiBでした。[実行ログ](../results/raw/matched-cpp-rust-run.txt)
 
-Apple M4 Pro、macOS 26.6.2 (25G83)、単一スレッド。Rust 1.100.0の標準release、Apple Clang 21.0.0 (`clang-2100.1.1.101`) の `-std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror`。このビルドではC++が対応するRust版より短く、両言語で通常WHTが最速だった。ループや入力検査の実装、コンパイラ、生成コードが異なるため、言語一般の性能差はこの比較から判断できない。C++の逆変換・上流の疎テンプレート・他環境は未検証。[環境記録](../results/raw/matched-cpp-rust-env.txt)
+Apple M4 Pro、macOS 26.6.2 (25G83)、単一スレッド。Rust 1.100.0の標準release、Apple Clang 21.0.0 (`clang-2100.1.1.101`) の `-std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror`。このビルドではC++が対応するRust版より短く、両言語で通常WHTが最速でした。ループや入力検査の実装、コンパイラ、生成コードが異なるため、言語一般の性能差はこの比較から判断できません。C++の逆変換・上流の疎テンプレート・他環境は未検証。[環境記録](../results/raw/matched-cpp-rust-env.txt)
 
 ```sh
 python3 scripts/matched_cpp_rust.py --check
@@ -23,4 +26,4 @@ python3 scripts/matched_cpp_rust.py > target/matched-cpp-rust.csv
 cargo test --locked --offline --release --all-targets
 ```
 
-リポジトリのルートから実行する。外部パッケージは不要。各ビルドと各実行は60秒上限。実験プロセスにRSS監視を適用する。[ビルドと監視の入口](../scripts/matched_cpp_rust.py)
+リポジトリのルートから実行してください。外部パッケージは不要です。各ビルドと各実行の上限は60秒です。実験プロセスにRSS監視を適用します。[ビルドと監視の入口](../scripts/matched_cpp_rust.py)

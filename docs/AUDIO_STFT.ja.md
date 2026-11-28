@@ -6,6 +6,9 @@
 
 ![375 Hzの定常音と0.5秒で1000 Hzから1500 Hzへ変わる音のスペクトログラム](audio-stft.svg)
 
+
+![音声STFTの実行時間とNewton分解の誤差](figures/audio.ja.svg)
+
 ## 周波数の変化を追う
 
 振幅0.60の375 Hz音と、振幅0.32で0.5秒に1,000 Hzから1,500 Hzへ切り替わる音を1秒間合成した。周期Hann窓2,048点（42.667 ms）と512点ホップ（10.667 ms）で、末尾をパディングせず90フレームを処理した。ビン間隔は **23.4375 Hz**。Hann窓では1音の成分が複数ビンに広がり、近い2音を識別できる間隔には窓の影響もある。
@@ -17,7 +20,7 @@
 
 ## 有限体WHTとの違い
 
-有限体版は $\mathbb F_{998244353}$ 上で、二進群 $(\mathbb Z/2)^8$ の指標 $(-1)^{\operatorname{popcount}(j\,\&\,k)}$ を計算する。音声FFTは複素数上の巡回群 $\mathbb Z/N$ の指標 $e^{-2\pi i jk/N}$ を使う。有限体を浮動小数点に置き換えてもWalsh係数のままで、音声の周波数ビンにはならない。[固定WHTの分析](PHASE4_ROUTING.md)
+有限体版は $\mathbb F_{998244353}$ 上で、二進群 $(\mathbb Z/2)^8$ の指標 $(-1)^{\operatorname{popcount}(j\,\&\,k)}$ を計算する。音声FFTは複素数上の巡回群 $\mathbb Z/N$ の指標 $e^{-2\pi i jk/N}$ を使います。有限体を浮動小数点に置き換えてもWalsh係数のままで、音声の周波数ビンにはならない。[固定WHTの分析](PHASE4_ROUTING.md)
 
 固定版論文の§§6–8と定理8.1は、幾何評価を通じて複素巡回DFTも含む。上界が数えるのは、任意の体係数を使う厳密な二入力線形ゲート $au+bv$。実WHTの安定性に関する命題は固有の仮定を持ち、一般の複素DFTで別途検証が必要になる。[固定版原論文](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)
 
