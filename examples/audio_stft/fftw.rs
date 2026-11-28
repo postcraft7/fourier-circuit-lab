@@ -1,9 +1,17 @@
 //! Windows FFTW real FFT. Application bins are unscaled one-sided complex values.
 use super::super::fft::Complex;
 use fft_research::kernels::KernelFloat;
-use std::{ffi::c_void, marker::PhantomData, ptr::NonNull, slice};
+use std::{
+    ffi::c_void,
+    marker::PhantomData,
+    ptr::NonNull,
+    slice,
+    sync::{Mutex, PoisonError},
+};
 
 const ESTIMATE: u32 = 1 << 6;
+// FFTW's planner and plan destruction share state. Transform execution is thread-safe.
+static PLANNER: Mutex<()> = Mutex::new(());
 
 pub(super) trait Sample: KernelFloat {
     const BITS: usize;
@@ -107,15 +115,17 @@ impl<T: Sample> Drop for Buffer<T> {
 
 struct Plan<T: Sample>(NonNull<c_void>, PhantomData<T>);
 impl<T: Sample> Plan<T> {
-    fn new(plan: *mut c_void) -> Self {
+    fn new(create: impl FnOnce() -> *mut c_void) -> Self {
+        let _guard = PLANNER.lock().unwrap_or_else(PoisonError::into_inner);
         Self(
-            NonNull::new(plan).expect("FFTW planning failed"),
+            NonNull::new(create()).expect("FFTW planning failed"),
             PhantomData,
         )
     }
 }
 impl<T: Sample> Drop for Plan<T> {
     fn drop(&mut self) {
+        let _guard = PLANNER.lock().unwrap_or_else(PoisonError::into_inner);
         unsafe { T::destroy(self.0.as_ptr()) }
     }
 }
@@ -135,10 +145,10 @@ impl<T: Sample> Fftw<T> {
         let freq = Buffer::<T>::new(n + 2);
         // FFTW complex is two adjacent scalars. Both buffers stay aligned and fixed
         // at these addresses until the plans are destroyed.
-        let forward = Plan::new(unsafe {
+        let forward = Plan::new(|| unsafe {
             T::plan_forward(length, time.ptr.as_ptr(), freq.ptr.as_ptr().cast())
         });
-        let inverse = Plan::new(unsafe {
+        let inverse = Plan::new(|| unsafe {
             T::plan_inverse(length, freq.ptr.as_ptr().cast(), time.ptr.as_ptr())
         });
         Self {
