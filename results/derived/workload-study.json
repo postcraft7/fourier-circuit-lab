@@ -1,0 +1,575 @@
+{
+  "raw_sha256": "b27fb8c80dcb963f45488c4c933e4cc01a0ca99c4a831bc1224d667db60a7b92",
+  "images": [
+    {
+      "side": 128,
+      "kernel": 7,
+      "method": "spatial",
+      "plan_ns": 4125,
+      "first_total_ns": 47541,
+      "reuse_ns": 45792,
+      "reuse_images_per_second": 21837.875611460517,
+      "explicit_bytes": 203288,
+      "process_max_rss_bytes": 5996544
+    },
+    {
+      "side": 128,
+      "kernel": 7,
+      "method": "vdsp2d",
+      "plan_ns": 174416,
+      "first_total_ns": 363208,
+      "reuse_ns": 191167,
+      "reuse_images_per_second": 5231.028367866839,
+      "explicit_bytes": 1179844,
+      "process_max_rss_bytes": 7061504
+    },
+    {
+      "side": 128,
+      "kernel": 7,
+      "method": "vimage",
+      "plan_ns": 833,
+      "first_total_ns": 49875,
+      "reuse_ns": 43083,
+      "reuse_images_per_second": 23211.011303762505,
+      "explicit_bytes": 131464,
+      "process_max_rss_bytes": 5947392
+    },
+    {
+      "side": 128,
+      "kernel": 63,
+      "method": "spatial",
+      "plan_ns": 9458,
+      "first_total_ns": 3389292,
+      "reuse_ns": 3374958,
+      "reuse_images_per_second": 296.2999835849809,
+      "explicit_bytes": 307224,
+      "process_max_rss_bytes": 6111232
+    },
+    {
+      "side": 128,
+      "kernel": 63,
+      "method": "vdsp2d",
+      "plan_ns": 178166,
+      "first_total_ns": 369666,
+      "reuse_ns": 193167,
+      "reuse_images_per_second": 5176.867684438854,
+      "explicit_bytes": 1195524,
+      "process_max_rss_bytes": 7077888
+    },
+    {
+      "side": 128,
+      "kernel": 63,
+      "method": "vimage",
+      "plan_ns": 1791,
+      "first_total_ns": 12963583,
+      "reuse_ns": 12584709,
+      "reuse_images_per_second": 79.46151158521027,
+      "explicit_bytes": 162824,
+      "process_max_rss_bytes": 5963776
+    },
+    {
+      "side": 512,
+      "kernel": 7,
+      "method": "spatial",
+      "plan_ns": 51250,
+      "first_total_ns": 758375,
+      "reuse_ns": 680917,
+      "reuse_images_per_second": 1468.6077745158368,
+      "explicit_bytes": 3170840,
+      "process_max_rss_bytes": 8962048
+    },
+    {
+      "side": 512,
+      "kernel": 7,
+      "method": "vdsp2d",
+      "plan_ns": 3871416,
+      "first_total_ns": 9896291,
+      "reuse_ns": 5521125,
+      "reuse_images_per_second": 181.12250673549323,
+      "explicit_bytes": 18874564,
+      "process_max_rss_bytes": 24985600
+    },
+    {
+      "side": 512,
+      "kernel": 7,
+      "method": "vimage",
+      "plan_ns": 959,
+      "first_total_ns": 565875,
+      "reuse_ns": 515875,
+      "reuse_images_per_second": 1938.454082868912,
+      "explicit_bytes": 2097544,
+      "process_max_rss_bytes": 7913472
+    },
+    {
+      "side": 512,
+      "kernel": 63,
+      "method": "spatial",
+      "plan_ns": 67667,
+      "first_total_ns": 49600125,
+      "reuse_ns": 49284625,
+      "reuse_images_per_second": 20.290303517577744,
+      "explicit_bytes": 3446808,
+      "process_max_rss_bytes": 9240576
+    },
+    {
+      "side": 512,
+      "kernel": 63,
+      "method": "vdsp2d",
+      "plan_ns": 3640708,
+      "first_total_ns": 9223083,
+      "reuse_ns": 5443458,
+      "reuse_images_per_second": 183.70675405229542,
+      "explicit_bytes": 18890244,
+      "process_max_rss_bytes": 25001984
+    },
+    {
+      "side": 512,
+      "kernel": 63,
+      "method": "vimage",
+      "plan_ns": 1958,
+      "first_total_ns": 85796041,
+      "reuse_ns": 82049458,
+      "reuse_images_per_second": 12.187770941765391,
+      "explicit_bytes": 2128904,
+      "process_max_rss_bytes": 7962624
+    },
+    {
+      "side": 1024,
+      "kernel": 7,
+      "method": "spatial",
+      "plan_ns": 223542,
+      "first_total_ns": 3160500,
+      "reuse_ns": 2731083,
+      "reuse_images_per_second": 366.1551113605848,
+      "explicit_bytes": 12632600,
+      "process_max_rss_bytes": 18481152
+    },
+    {
+      "side": 1024,
+      "kernel": 7,
+      "method": "vdsp2d",
+      "plan_ns": 17697417,
+      "first_total_ns": 45422125,
+      "reuse_ns": 26786083,
+      "reuse_images_per_second": 37.33281943462954,
+      "explicit_bytes": 75497668,
+      "process_max_rss_bytes": 81772544
+    },
+    {
+      "side": 1024,
+      "kernel": 7,
+      "method": "vimage",
+      "plan_ns": 1000,
+      "first_total_ns": 2245667,
+      "reuse_ns": 2159416,
+      "reuse_images_per_second": 463.08816828253566,
+      "explicit_bytes": 8389000,
+      "process_max_rss_bytes": 14254080
+    },
+    {
+      "side": 1024,
+      "kernel": 63,
+      "method": "spatial",
+      "plan_ns": 252667,
+      "first_total_ns": 196133291,
+      "reuse_ns": 195339541,
+      "reuse_images_per_second": 5.119291234538122,
+      "explicit_bytes": 13137944,
+      "process_max_rss_bytes": 19005440
+    },
+    {
+      "side": 1024,
+      "kernel": 63,
+      "method": "vdsp2d",
+      "plan_ns": 17549584,
+      "first_total_ns": 45154542,
+      "reuse_ns": 26877709,
+      "reuse_images_per_second": 37.2055520059392,
+      "explicit_bytes": 75513348,
+      "process_max_rss_bytes": 81788928
+    },
+    {
+      "side": 1024,
+      "kernel": 63,
+      "method": "vimage",
+      "plan_ns": 2000,
+      "first_total_ns": 236108042,
+      "reuse_ns": 232831709,
+      "reuse_images_per_second": 4.294947643922503,
+      "explicit_bytes": 8420360,
+      "process_max_rss_bytes": 14254080
+    }
+  ],
+  "flags": {
+    "setup_median_ns": {
+      "path_plan": 1333,
+      "sign_table": 4042
+    },
+    "groups": [
+      {
+        "case": [
+          "selected37",
+          32,
+          "byte",
+          "requested_only"
+        ],
+        "median_ns": 44.3125
+      },
+      {
+        "case": [
+          "selected37",
+          32,
+          "byte",
+          "wht_select"
+        ],
+        "median_ns": 231.8125
+      },
+      {
+        "case": [
+          "selected37",
+          32,
+          "fields",
+          "pack_then_wht_select"
+        ],
+        "median_ns": 221.375
+      },
+      {
+        "case": [
+          "selected37",
+          32,
+          "fields",
+          "requested_only"
+        ],
+        "median_ns": 65.0625
+      },
+      {
+        "case": [
+          "selected37",
+          32,
+          "fields",
+          "wht_select"
+        ],
+        "median_ns": 210.9375
+      },
+      {
+        "case": [
+          "selected37",
+          256,
+          "byte",
+          "requested_only"
+        ],
+        "median_ns": 294.3125
+      },
+      {
+        "case": [
+          "selected37",
+          256,
+          "byte",
+          "wht_select"
+        ],
+        "median_ns": 273.4375
+      },
+      {
+        "case": [
+          "selected37",
+          256,
+          "fields",
+          "pack_then_wht_select"
+        ],
+        "median_ns": 502.5625
+      },
+      {
+        "case": [
+          "selected37",
+          256,
+          "fields",
+          "requested_only"
+        ],
+        "median_ns": 356.8125
+      },
+      {
+        "case": [
+          "selected37",
+          256,
+          "fields",
+          "wht_select"
+        ],
+        "median_ns": 312.5
+      },
+      {
+        "case": [
+          "selected37",
+          2048,
+          "byte",
+          "requested_only"
+        ],
+        "median_ns": 2609.375
+      },
+      {
+        "case": [
+          "selected37",
+          2048,
+          "byte",
+          "wht_select"
+        ],
+        "median_ns": 716.125
+      },
+      {
+        "case": [
+          "selected37",
+          2048,
+          "fields",
+          "pack_then_wht_select"
+        ],
+        "median_ns": 2112.0
+      },
+      {
+        "case": [
+          "selected37",
+          2048,
+          "fields",
+          "requested_only"
+        ],
+        "median_ns": 2898.4375
+      },
+      {
+        "case": [
+          "selected37",
+          2048,
+          "fields",
+          "wht_select"
+        ],
+        "median_ns": 1276.0625
+      },
+      {
+        "case": [
+          "xor256",
+          "dense",
+          "pairs"
+        ],
+        "median_ns": 186125.0
+      },
+      {
+        "case": [
+          "xor256",
+          "dense",
+          "path_cancellation"
+        ],
+        "median_ns": 2145.8125
+      },
+      {
+        "case": [
+          "xor256",
+          "dense",
+          "support"
+        ],
+        "median_ns": 23981.75
+      },
+      {
+        "case": [
+          "xor256",
+          "dense",
+          "wht"
+        ],
+        "median_ns": 1960.9375
+      },
+      {
+        "case": [
+          "xor256",
+          "eight_masks",
+          "pairs"
+        ],
+        "median_ns": 419125.0
+      },
+      {
+        "case": [
+          "xor256",
+          "eight_masks",
+          "path_cancellation"
+        ],
+        "median_ns": 2692.6875
+      },
+      {
+        "case": [
+          "xor256",
+          "eight_masks",
+          "support"
+        ],
+        "median_ns": 1348.9375
+      },
+      {
+        "case": [
+          "xor256",
+          "eight_masks",
+          "wht"
+        ],
+        "median_ns": 2416.625
+      },
+      {
+        "case": [
+          "xor256",
+          "short_uniform",
+          "pairs"
+        ],
+        "median_ns": 388.0
+      },
+      {
+        "case": [
+          "xor256",
+          "short_uniform",
+          "path_cancellation"
+        ],
+        "median_ns": 1794.25
+      },
+      {
+        "case": [
+          "xor256",
+          "short_uniform",
+          "support"
+        ],
+        "median_ns": 1145.875
+      },
+      {
+        "case": [
+          "xor256",
+          "short_uniform",
+          "wht"
+        ],
+        "median_ns": 1726.5625
+      },
+      {
+        "case": [
+          "xor256",
+          "tiny",
+          "pairs"
+        ],
+        "median_ns": 59.9375
+      },
+      {
+        "case": [
+          "xor256",
+          "tiny",
+          "path_cancellation"
+        ],
+        "median_ns": 1815.125
+      },
+      {
+        "case": [
+          "xor256",
+          "tiny",
+          "support"
+        ],
+        "median_ns": 450.5
+      },
+      {
+        "case": [
+          "xor256",
+          "tiny",
+          "wht"
+        ],
+        "median_ns": 1627.625
+      }
+    ]
+  },
+  "recursion": [
+    {
+      "path": "classical",
+      "gates": 2048,
+      "setup_ops": 968,
+      "online_ops": 3586,
+      "cold_ops": 4554,
+      "ops_for_1000": 3586968,
+      "explicit_bytes": 46084,
+      "padding_slots": 0,
+      "auxiliary_calls": 0
+    },
+    {
+      "path": "outer-1-18-119",
+      "gates": 105534,
+      "setup_ops": 68316,
+      "online_ops": 214262,
+      "cold_ops": 282578,
+      "ops_for_1000": 214330316,
+      "explicit_bytes": 2117844,
+      "padding_slots": 7544,
+      "auxiliary_calls": 70
+    },
+    {
+      "path": "outer-1-18-119-inner-2-12-3",
+      "gates": 168128,
+      "setup_ops": 97100,
+      "online_ops": 324232,
+      "cold_ops": 421332,
+      "ops_for_1000": 324329100,
+      "explicit_bytes": 3369724,
+      "padding_slots": 37532,
+      "auxiliary_calls": 5544
+    },
+    {
+      "path": "outer-1-18-119-inner-2-13-3",
+      "gates": 163130,
+      "setup_ops": 91626,
+      "online_ops": 318044,
+      "cold_ops": 409670,
+      "ops_for_1000": 318135626,
+      "explicit_bytes": 3269764,
+      "padding_slots": 40388,
+      "auxiliary_calls": 6496
+    },
+    {
+      "path": "outer-1-18-119-inner-1-11-7",
+      "gates": 177886,
+      "setup_ops": 135978,
+      "online_ops": 362704,
+      "cold_ops": 498682,
+      "ops_for_1000": 362839978,
+      "explicit_bytes": 3564884,
+      "padding_slots": 39912,
+      "auxiliary_calls": 5544
+    },
+    {
+      "path": "outer-1-19-119",
+      "gates": 118414,
+      "setup_ops": 70470,
+      "online_ops": 240256,
+      "cold_ops": 310726,
+      "ops_for_1000": 240326470,
+      "explicit_bytes": 2375444,
+      "padding_slots": 8020,
+      "auxiliary_calls": 78
+    },
+    {
+      "path": "outer-1-19-119-inner-2-14-3",
+      "gates": 190766,
+      "setup_ops": 100444,
+      "online_ops": 368552,
+      "cold_ops": 468996,
+      "ops_for_1000": 368652444,
+      "explicit_bytes": 3822484,
+      "padding_slots": 43244,
+      "auxiliary_calls": 6504
+    },
+    {
+      "path": "outer-1-19-119-inner-2-15-3",
+      "gates": 186244,
+      "setup_ops": 94732,
+      "online_ops": 363792,
+      "cold_ops": 458524,
+      "ops_for_1000": 363886732,
+      "explicit_bytes": 3732044,
+      "padding_slots": 46100,
+      "auxiliary_calls": 7456
+    },
+    {
+      "path": "outer-1-19-119-inner-1-12-7",
+      "gates": 192908,
+      "setup_ops": 144810,
+      "online_ops": 393206,
+      "cold_ops": 538016,
+      "ops_for_1000": 393350810,
+      "explicit_bytes": 3865324,
+      "padding_slots": 43244,
+      "auxiliary_calls": 5552
+    }
+  ]
+}
