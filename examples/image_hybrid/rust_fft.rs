@@ -1,8 +1,16 @@
-//! Two real rows share one complex forward transform; columns use the same leaf.
+//! One-sided real image transforms and complex FFTs along the vertical axis.
 use super::{Backend, Grid};
-use fft_research::kernels::{Algorithm, Complex, Cpu, Plan, Variant};
+use fft_research::kernels::{Algorithm, Complex, Cpu, Plan, RealPlan, Variant};
 
 type C = Complex<f32>;
+
+// Complex<f32> is repr(C) and stores exactly two consecutive f32s.
+fn samples(row: &[C]) -> &[f32] {
+    unsafe { std::slice::from_raw_parts(row.as_ptr().cast(), 2 * row.len()) }
+}
+fn samples_mut(row: &mut [C]) -> &mut [f32] {
+    unsafe { std::slice::from_raw_parts_mut(row.as_mut_ptr().cast(), 2 * row.len()) }
+}
 
 pub(super) struct HalfPlane {
     stride: usize,
@@ -21,17 +29,11 @@ impl Grid for HalfPlane {
     }
     fn write_row(&mut self, y: usize, x: usize, input: &[f32]) {
         let row = &mut self.cells[y * self.stride..(y + 1) * self.stride];
-        // Complex<f32> is repr(C) with consecutive real/imaginary components.
-        let samples = unsafe {
-            std::slice::from_raw_parts_mut(row.as_mut_ptr().cast::<f32>(), 2 * row.len())
-        };
-        samples[x..x + input.len()].copy_from_slice(input);
+        samples_mut(row)[x..x + input.len()].copy_from_slice(input);
     }
     fn read_row(&self, y: usize, x: usize, out: &mut [f32]) {
         let row = &self.cells[y * self.stride..(y + 1) * self.stride];
-        let samples =
-            unsafe { std::slice::from_raw_parts(row.as_ptr().cast::<f32>(), 2 * row.len()) };
-        out.copy_from_slice(&samples[x..x + out.len()]);
+        out.copy_from_slice(&samples(row)[x..x + out.len()]);
     }
     fn multiply(&mut self, rhs: &Self) {
         for (z, w) in self.cells.iter_mut().zip(&rhs.cells) {
@@ -50,7 +52,7 @@ pub(super) struct Rust2d {
     fft: Plan<f32>,
     reference_temp: usize,
     column_scratch: Vec<f32>,
-    transposed: Vec<C>,
+    real_rows: Option<(RealPlan<f32>, Vec<C>)>,
     row: Vec<C>,
 }
 impl Rust2d {
@@ -75,6 +77,13 @@ impl Rust2d {
         } else {
             Vec::new()
         };
+        let real_rows = (transpose_columns && side >= 16).then(|| {
+            (
+                RealPlan::new(side, 1, alg, Cpu::Auto).unwrap(),
+                vec![C::default(); side * (side / 2 + 1)],
+            )
+        });
+        let row = vec![C::default(); if real_rows.is_some() { 0 } else { side }];
         Self {
             fft,
             reference_temp: if hybrid && variant == Variant::Reference {
@@ -83,15 +92,8 @@ impl Rust2d {
                 0
             },
             column_scratch,
-            transposed: vec![
-                C::default();
-                if transpose_columns {
-                    side * (side / 2 + 1)
-                } else {
-                    0
-                }
-            ],
-            row: vec![C::default(); side],
+            real_rows,
+            row,
         }
     }
     fn horizontal(&mut self, p: &mut HalfPlane, inverse: bool) {
@@ -184,48 +186,37 @@ impl Rust2d {
                 .transform_columns(&mut p.cells, p.stride, &mut self.column_scratch, inverse);
             return;
         }
-        if !self.transposed.is_empty() {
-            let n = self.row.len();
-            if inverse {
-                self.fft.transform(&mut p.cells, true);
-                transpose(&p.cells, &mut self.transposed, n, p.stride);
-            } else {
-                transpose(&p.cells, &mut self.transposed, p.stride, n);
-                self.fft.transform(&mut self.transposed, false);
-            }
-            // Both the image and its reusable kernel keep this ordering through multiply.
-            std::mem::swap(&mut p.cells, &mut self.transposed);
-            return;
-        }
         for k in 0..p.stride {
             for (z, line) in self.row.iter_mut().zip(p.cells.chunks_exact(p.stride)) {
                 *z = line[k];
             }
-            if inverse {
-                self.fft.transform(&mut self.row, true);
-            } else {
-                self.fft.transform(&mut self.row, false);
-            }
+            self.fft.transform(&mut self.row, inverse);
             for (&z, line) in self.row.iter().zip(p.cells.chunks_exact_mut(p.stride)) {
                 line[k] = z;
             }
         }
     }
 }
-// Transpose small tiles so the active segments of both planes fit in L1.
+// Read four nearby rows across a band, writing four consecutive values per column.
 fn transpose(src: &[C], dst: &mut [C], width: usize, height: usize) {
-    const TILE: usize = 16;
-    for y in (0..height).step_by(TILE) {
-        let rows = TILE.min(height - y);
-        for x in (0..width).step_by(TILE) {
-            let cols = TILE.min(width - x);
-            for (i, row) in src[y * width..(y + rows) * width]
-                .chunks_exact(width)
-                .enumerate()
+    const COLS: usize = 16;
+    let full_height = height / 4 * 4;
+    for x in (0..width).step_by(COLS) {
+        let end = width.min(x + COLS);
+        let columns = &mut dst[x * height..end * height];
+        for y in (0..full_height).step_by(4) {
+            let mut rows = src[y * width..(y + 4) * width].chunks_exact(width);
+            let [a, b, c, d]: [_; 4] = std::array::from_fn(|_| &rows.next().unwrap()[x..end]);
+            for (j, col) in columns.chunks_exact_mut(height).enumerate() {
+                col[y..y + 4].copy_from_slice(&[a[j], b[j], c[j], d[j]]);
+            }
+        }
+        for y in full_height..height {
+            for (col, &v) in columns
+                .chunks_exact_mut(height)
+                .zip(&src[y * width + x..y * width + end])
             {
-                for (j, &z) in row[x..x + cols].iter().enumerate() {
-                    dst[(x + j) * height + y + i] = z;
-                }
+                col[y] = v;
             }
         }
     }
@@ -279,18 +270,45 @@ pub(super) fn check_spectrum() {
 impl Backend for Rust2d {
     type Plane = HalfPlane;
     fn forward(&mut self, p: &mut HalfPlane) {
-        self.horizontal(p, false);
-        self.vertical(p, false);
+        if let Some((fft, rows)) = &mut self.real_rows {
+            let h = p.stride - 1;
+            for (x, y) in p
+                .cells
+                .chunks_exact(p.stride)
+                .zip(rows.chunks_exact_mut(p.stride))
+            {
+                fft.forward(samples(&x[..h]), y);
+            }
+            transpose(rows, &mut p.cells, p.stride, 2 * h);
+            self.fft.transform(&mut p.cells, false);
+        } else {
+            self.horizontal(p, false);
+            self.vertical(p, false);
+        }
     }
     fn inverse(&mut self, p: &mut HalfPlane) {
-        self.vertical(p, true);
-        self.horizontal(p, true);
+        if let Some((fft, rows)) = &mut self.real_rows {
+            let h = p.stride - 1;
+            self.fft.transform(&mut p.cells, true);
+            transpose(&p.cells, rows, 2 * h, p.stride);
+            for (y, x) in rows
+                .chunks_exact(p.stride)
+                .zip(p.cells.chunks_exact_mut(p.stride))
+            {
+                fft.inverse(y, samples_mut(&mut x[..h]));
+            }
+        } else {
+            self.vertical(p, true);
+            self.horizontal(p, true);
+        }
     }
     fn fixed_bytes(&self) -> usize {
         self.fft.heap_bytes()
             + size_of_val(self.row.as_slice())
             + size_of_val(self.column_scratch.as_slice())
-            + size_of_val(self.transposed.as_slice())
+            + self.real_rows.as_ref().map_or(0, |(fft, rows)| {
+                fft.heap_bytes() + size_of_val(rows.as_slice())
+            })
     }
     fn transient_bytes(&self) -> usize {
         self.reference_temp

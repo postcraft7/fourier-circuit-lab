@@ -145,6 +145,11 @@ macro_rules! precision {
 precision!(f32, F32, f32_native);
 precision!(f64, F64, f64_native);
 
+// When sixteen branches remain, two radix-4 passes avoid a wide radix-8
+// butterfly followed by a separate radix-2 pass on the largest block.
+fn use_radix8(n: usize, h: usize) -> bool {
+    h <= n / 8 && h != n / 16
+}
 struct Core<T: Real> {
     algorithm: Algorithm,
     n: usize,
@@ -186,7 +191,7 @@ impl<T: KernelFloat> Plan<T> {
             while h < n {
                 let powers: &[usize] = if variant != Variant::Fused || h == 8 {
                     &[1]
-                } else if h <= n / 8 {
+                } else if use_radix8(n, h) {
                     &[4, 2, 6, 1, 5, 3, 7]
                 } else if h <= n / 4 {
                     &[2, 1, 3]

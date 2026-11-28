@@ -160,10 +160,78 @@ pub(super) fn sixteen<V: Lane>(
     }
 }
 
+// Write the final stage straight back to an in-place caller. Normalize and
+// conjugate inverse results while the butterfly outputs are still in registers.
 #[inline(always)]
-fn merge_stages<V: Lane>(x: &mut [C<V::S>], roots: &[C<V::S>]) {
+fn finish<V: Lane, const R: usize>(
+    src: &[C<V::S>],
+    dst: &mut [C<V::S>],
+    roots: &[C<V::S>],
+    inverse: bool,
+) {
+    let h = src.len() / R;
+    let mut src_rows = src.chunks_exact(h);
+    let rows: [_; R] = std::array::from_fn(|_| src_rows.next().unwrap());
+    let mut dst_rows = dst.chunks_exact_mut(h);
+    let mut rows_out: [_; R] = std::array::from_fn(|_| dst_rows.next().unwrap());
+    let scale = V::splat(V::S::from_f64(1. / src.len() as f64));
+    let neg = V::splat(V::S::from_f64(-1. / src.len() as f64));
+    for j in (0..h).step_by(V::WIDTH) {
+        let load = |i: usize| V::load_complex(&rows[i][j..j + V::WIDTH]);
+        let root = |i: usize| V::load_complex(&roots[i * h + j..i * h + j + V::WIDTH]);
+        let mut write = |values: &[C<V>]| {
+            for (row, &z) in rows_out.iter_mut().zip(values) {
+                let result = if inverse {
+                    C {
+                        re: z.re.mul(scale),
+                        im: z.im.mul(neg),
+                    }
+                } else {
+                    z
+                };
+                V::store_complex(&mut row[j..j + V::WIDTH], result);
+            }
+        };
+        match R {
+            8 => write(&leaf::radix8(load, root)),
+            4 => write(&leaf::radix4(
+                [load(0), load(1), load(2), load(3)],
+                [root(1), root(2), root(3)],
+            )),
+            2 => {
+                let a = load(0);
+                let b = leaf::mul(load(1), root(1));
+                write(&[leaf::add(a, b), leaf::sub(a, b)]);
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[inline(always)]
+fn merge_stages<V: Lane>(
+    x: &mut [C<V::S>],
+    roots: &[C<V::S>],
+    last: Option<(&mut [C<V::S>], bool)>,
+) {
+    let n = x.len();
+    if n == 16 {
+        if let Some((dst, inverse)) = last {
+            if inverse {
+                scale_inverse(x, n);
+            }
+            dst.copy_from_slice(x);
+        }
+        return;
+    }
     let mut h = 16;
-    while h <= x.len() / 8 {
+    while super::use_radix8(x.len(), h) {
+        if h * 8 == n
+            && let Some((dst, inv)) = last
+        {
+            finish::<V, 8>(x, dst, roots, inv);
+            return;
+        }
         for block in x.chunks_exact_mut(8 * h) {
             let mut rows = block.chunks_exact_mut(h);
             let mut rows: [_; 8] = std::array::from_fn(|_| rows.next().unwrap());
@@ -180,6 +248,12 @@ fn merge_stages<V: Lane>(x: &mut [C<V::S>], roots: &[C<V::S>]) {
         h *= 8;
     }
     while h <= x.len() / 4 {
+        if h * 4 == n
+            && let Some((dst, inv)) = last
+        {
+            finish::<V, 4>(x, dst, roots, inv);
+            return;
+        }
         let (w2, rest) = roots[h..4 * h].split_at(h);
         let (w1, w3) = rest.split_at(h);
         for block in x.chunks_exact_mut(4 * h) {
@@ -213,12 +287,16 @@ fn merge_stages<V: Lane>(x: &mut [C<V::S>], roots: &[C<V::S>]) {
         h *= 4;
     }
     if h < x.len() {
+        if let Some((dst, inv)) = last {
+            finish::<V, 2>(x, dst, roots, inv);
+            return;
+        }
         stages::<V>(x, roots, h, true);
     }
 }
 
 #[inline(always)]
-fn fused<V: Lane>(
+fn gather_leaves16<V: Lane>(
     input: &[C<V::S>],
     out: &mut [C<V::S>],
     offsets: &[usize],
@@ -248,7 +326,6 @@ fn fused<V: Lane>(
             inverse,
         );
     }
-    merge_stages::<V>(out, roots);
 }
 
 #[inline(always)]
@@ -276,7 +353,7 @@ pub(super) fn run<V: Lane>(
         return;
     }
     if let Some(source) = source {
-        fused::<V>(
+        gather_leaves16::<V>(
             source,
             rows,
             &core.offsets,
@@ -284,11 +361,12 @@ pub(super) fn run<V: Lane>(
             core.algorithm == super::Algorithm::Newton8,
             false,
         );
+        merge_stages::<V>(rows, &core.roots, None);
         return;
     }
     for x in rows.chunks_exact_mut(n) {
         if core.variant == Variant::Fused {
-            fused::<V>(
+            gather_leaves16::<V>(
                 x,
                 &mut core.work,
                 &core.offsets,
@@ -296,17 +374,7 @@ pub(super) fn run<V: Lane>(
                 !inverse && core.algorithm == super::Algorithm::Newton8,
                 inverse,
             );
-            if inverse {
-                let r = V::S::from_f64(1. / n as f64);
-                for (d, z) in x.iter_mut().zip(&core.work) {
-                    *d = C {
-                        re: z.re * r,
-                        im: -z.im * r,
-                    };
-                }
-            } else {
-                x.copy_from_slice(&core.work);
-            }
+            merge_stages::<V>(&mut core.work, &core.roots, Some((x, inverse)));
         } else {
             if inverse {
                 for z in &mut *x {

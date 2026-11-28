@@ -46,7 +46,7 @@ fn group<V: Lane>(
     }
     let mut half = 8;
     while half < n {
-        if half >= 16 && half <= n / 8 {
+        if half >= 16 && super::use_radix8(n, half) {
             for block in (0..n).step_by(8 * half) {
                 for j in 0..half {
                     let values = leaf::radix8(

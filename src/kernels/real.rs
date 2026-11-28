@@ -1,6 +1,5 @@
 use super::{Algorithm, Complex as C, Cpu, KernelFloat, Plan, Variant};
 use super::{
-    Real,
     lanes::{Lane, Scalar},
     leaf,
 };
@@ -8,8 +7,8 @@ use std::f64::consts::TAU;
 
 type BinHalves<'a, T> = (&'a [C<T>], &'a [C<T>]);
 
-// With B = conj(high), E = (low+B)/2 and R = -i*W/2, the outputs
-// are E +/- R*(low-B), conjugating the high result. The inverse uses conj(R).
+// With B = conj(high), D = low-B, and S = (1-i*W)/2, the paired
+// outputs are B+S*D and conj(low-S*D). The inverse uses conj(S).
 #[inline(always)]
 fn pair_group<V: Lane>(
     lo: &mut [C<V::S>],
@@ -25,9 +24,6 @@ fn pair_group<V: Lane>(
         re: b.re.reversed(),
         im: b.im.reversed(),
     };
-    let half = V::splat(V::S::from_f64(0.5));
-    let er = a.re.add(b.re).mul(half);
-    let ei = a.im.sub(b.im).mul(half);
     let diff = C {
         re: a.re.sub(b.re),
         im: a.im.add(b.im),
@@ -40,15 +36,15 @@ fn pair_group<V: Lane>(
     V::store_complex(
         lo,
         C {
-            re: er.add(t.re),
-            im: ei.add(t.im),
+            re: b.re.add(t.re),
+            im: t.im.sub(b.im),
         },
     );
     V::store_complex(
         hi,
         C {
-            re: er.sub(t.re).reversed(),
-            im: t.im.sub(ei).reversed(),
+            re: a.re.sub(t.re).reversed(),
+            im: t.im.sub(a.im).reversed(),
         },
     );
 }
@@ -135,7 +131,7 @@ impl<T: KernelFloat> RealPlan<T> {
                 .map(|j| {
                     let (s, c) = (-TAU * j as f64 / n as f64).sin_cos();
                     C {
-                        re: T::from_f64(0.5 * s),
+                        re: T::from_f64(0.5 * (1. + s)),
                         im: T::from_f64(-0.5 * c),
                     }
                 })

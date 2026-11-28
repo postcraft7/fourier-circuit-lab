@@ -73,6 +73,7 @@ def main():
             print(json.dumps(row, separators=(",", ":")), file=g, flush=True)
         record(dict(platform=platform.platform(), rustc=run("rustc", "-Vv").strip(),
                     trials=4, baseline="65363b761d5baca5f10ccf53cce8d61e95fed92d",
+                    runner_commit=run("git", "rev-parse", "HEAD").strip(),
                     sha256={name: sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}))
         for trial in range(4):
             for position in range(len(jobs)):

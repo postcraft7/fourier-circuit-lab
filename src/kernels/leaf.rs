@@ -283,26 +283,22 @@ pub(super) fn fused_leaf<V: Lane>(x: [C<V>; 8], newton: bool) -> [C<V>; 8] {
         add(x[3], x[7]),
     );
     let [d0, d1, d2, d3] = std::array::from_fn(|j| sub(x[j], x[j + 4]));
-    // At an odd eighth root t, t^4 = -1, so P(t) reduces to D(t) = sum d_j*t^j.
-    // U = (D(q)-D(1))/(q-1) = d1+d2+d3 + q*(d2+d3) + q^2*d3.
-    let d23 = add(d2, d3);
-    let d123 = add(d1, d23);
-    let u = add(d123, add(q(d23), minus_i(d3)));
-    let y1 = add(add(d0, d123), sub(q(u), u));
-    // Bins 1 and 5 have sum 2*(d0 - i*d2). The other odd pair uses q^3.
+    // At odd roots, t^4 = -1 leaves the cubic D(t) = sum d_j*t^j.
+    // Expanding the Newton evaluation D(1)+(q-1)*D[1,q] and using q^2=-i
+    // gives (d0-i*d2)+q*(d1-i*d3). The opposite root reuses both terms.
     let e1 = add(d0, minus_i(d2));
-    let y5 = add(e1, sub(e1, y1));
+    let t1 = q(add(d1, minus_i(d3)));
     let e3 = sub(d0, minus_i(d2));
-    let t = minus_i(q(sub(d1, minus_i(d3))));
+    let t3 = minus_i(q(sub(d1, minus_i(d3))));
     [
         even[0],
-        y1,
+        add(e1, t1),
         even[1],
-        add(e3, t),
+        add(e3, t3),
         even[2],
-        y5,
+        sub(e1, t1),
         even[3],
-        sub(e3, t),
+        sub(e3, t3),
     ]
 }
 /// One FFT per call. Newton lanes hold consecutive output frequencies.
