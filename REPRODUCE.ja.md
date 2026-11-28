@@ -25,6 +25,14 @@ python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp -
 
 ## 用途別の採用判断を追試する
 
+保存済み結果から図を再生成・照合する場合は、任意でNode.js（npm依存なし）を使用します。画像fixtureは整数の直接和で再生成し、保存済みチェックサムに照合します。生データや性能値は更新しません。
+
+```sh
+node scripts/application_figures.mjs --check
+# 図を再生成する場合
+node scripts/application_figures.mjs --write
+```
+
 一括検査は `python3 scripts/check_application_results.py`。既存値と今回の標本をPython 3で照合する。次の3コマンドは今回の各実験を個別に検査し、精度判定・集計・測定元ソースのハッシュを確認する。macOSで `--check` を `--run` に変えると、付属SDKとオフラインRustで新しい標本を `target/` に出力する。各ネイティブ実行は60秒を上限とし、RSSを監視して900 MiBで停止する。[音声・精度の条件](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の条件](docs/WORKLOAD_STUDY.ja.md)
 
 ```sh

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="391" viewBox="0 0 960 391" role="img" aria-labelledby="title desc"><title id="title">再帰の有界探索：厳密一致しても演算は減らない</title><desc id="desc">詰め込み1段・2段の最小候補も通常回路よりゲート数が多い。</desc><rect width="960" height="391" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP',sans-serif"><text x="30" y="40" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">再帰の有界探索：厳密一致しても演算は減らない</text>
+<text x="30" y="70" font-size="19" font-weight="400" fill="#526477" text-anchor="start">有限体上の256点巡回DFT・詰め込み8候補と通常方式</text>
+<text x="30" y="134" font-size="20" font-weight="650" fill="#172b41" text-anchor="start">通常radix-2</text>
+<rect x="280" y="110" width="6.144" height="32" rx="4" fill="#087d79"/>
+<text x="298.144" y="134" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">2,048</text>
+<text x="30" y="197" font-size="20" font-weight="650" fill="#172b41" text-anchor="start">1段の最小</text>
+<rect x="280" y="173" width="316.602" height="32" rx="4" fill="#4777b9"/>
+<text x="608.602" y="197" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">105,534</text>
+<text x="30" y="260" font-size="20" font-weight="650" fill="#172b41" text-anchor="start">2段の最小</text>
+<rect x="280" y="236" width="489.39" height="32" rx="4" fill="#bb633d"/>
+<text x="781.39" y="260" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">163,130</text>
+<line x1="30" y1="304" x2="930" y2="304" stroke="#dce5ed" stroke-width="1"/>
+<text x="30" y="340" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">全回路で256基底に厳密一致。</text>
+<text x="30" y="368" font-size="18" font-weight="400" fill="#526477" text-anchor="start">ゲート数の比較であり、CPU時間や一般の下界ではない。</text></g></svg>

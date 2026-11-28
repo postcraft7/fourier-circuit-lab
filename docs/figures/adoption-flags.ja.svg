@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="447" viewBox="0 0 960 447" role="img" aria-labelledby="title desc"><title id="title">フラグ集計：件数と分布で方式を選ぶ</title><desc id="desc">極小・小規模では総当たり、密な入力では通常WHT、8マスクでは疎集計が最速。</desc><rect width="960" height="447" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP',sans-serif"><text x="30" y="40" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">フラグ集計：件数と分布で方式を選ぶ</text>
+<text x="30" y="70" font-size="19" font-weight="400" fill="#526477" text-anchor="start">厳密なXOR差分256セル・中央値 µs/回（短いほど良い）</text>
+<text x="327.5" y="111" font-size="19" font-weight="700" fill="#172b41" text-anchor="middle">4 × 5</text>
+<text x="327.5" y="134" font-size="17" font-weight="400" fill="#526477" text-anchor="middle">極小</text>
+<text x="498.5" y="111" font-size="19" font-weight="700" fill="#172b41" text-anchor="middle">32 × 48</text>
+<text x="498.5" y="134" font-size="17" font-weight="400" fill="#526477" text-anchor="middle">小規模</text>
+<text x="669.5" y="111" font-size="19" font-weight="700" fill="#172b41" text-anchor="middle">1,024 × 768</text>
+<text x="669.5" y="134" font-size="17" font-weight="400" fill="#526477" text-anchor="middle">密な分布</text>
+<text x="840.5" y="111" font-size="19" font-weight="700" fill="#172b41" text-anchor="middle">1,024 × 768</text>
+<text x="840.5" y="134" font-size="17" font-weight="400" fill="#526477" text-anchor="middle">各8マスク</text>
+<text x="30" y="181" font-size="20" font-weight="600" fill="#172b41" text-anchor="start">総当たり</text>
+<rect x="247" y="151" width="161" height="43" rx="5" fill="#e1f3ef"/>
+<text x="327.5" y="180" font-size="21" font-weight="750" fill="#087d79" text-anchor="middle">0.060</text>
+<rect x="418" y="151" width="161" height="43" rx="5" fill="#e1f3ef"/>
+<text x="498.5" y="180" font-size="21" font-weight="750" fill="#087d79" text-anchor="middle">0.388</text>
+<rect x="589" y="151" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="669.5" y="180" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">186.125</text>
+<rect x="760" y="151" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="840.5" y="180" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">419.125</text>
+<text x="30" y="234" font-size="20" font-weight="600" fill="#172b41" text-anchor="start">疎ヒストグラム</text>
+<rect x="247" y="204" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="327.5" y="233" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">0.451</text>
+<rect x="418" y="204" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="498.5" y="233" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">1.146</text>
+<rect x="589" y="204" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="669.5" y="233" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">23.982</text>
+<rect x="760" y="204" width="161" height="43" rx="5" fill="#e1f3ef"/>
+<text x="840.5" y="233" font-size="21" font-weight="750" fill="#087d79" text-anchor="middle">1.349</text>
+<text x="30" y="287" font-size="20" font-weight="600" fill="#172b41" text-anchor="start">通常WHT</text>
+<rect x="247" y="257" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="327.5" y="286" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">1.628</text>
+<rect x="418" y="257" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="498.5" y="286" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">1.727</text>
+<rect x="589" y="257" width="161" height="43" rx="5" fill="#e1f3ef"/>
+<text x="669.5" y="286" font-size="21" font-weight="750" fill="#087d79" text-anchor="middle">1.961</text>
+<rect x="760" y="257" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="840.5" y="286" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">2.417</text>
+<text x="30" y="340" font-size="20" font-weight="600" fill="#172b41" text-anchor="start">経路相殺</text>
+<rect x="247" y="310" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="327.5" y="339" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">1.815</text>
+<rect x="418" y="310" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="498.5" y="339" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">1.794</text>
+<rect x="589" y="310" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="669.5" y="339" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">2.146</text>
+<rect x="760" y="310" width="161" height="43" rx="5" fill="#edf3f8"/>
+<text x="840.5" y="339" font-size="21" font-weight="500" fill="#172b41" text-anchor="middle">2.693</text>
+<rect x="30" y="380" width="17" height="17" rx="4" fill="#e1f3ef"/>
+<text x="56" y="395" font-size="17" font-weight="550" fill="#526477" text-anchor="start">各列の最小中央値</text>
+<text x="30" y="425" font-size="18" font-weight="500" fill="#526477" text-anchor="start">同一出力でも最速方式は入力依存。新フーリエ理論の速度優位ではない。</text></g></svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="391" viewBox="0 0 960 391" role="img" aria-labelledby="title desc"><title id="title">Recursion screen: exact, but not cheaper</title><desc id="desc">The smallest one- and two-level packing candidates require more gates than the classical compiled circuit.</desc><rect width="960" height="391" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP',sans-serif"><text x="30" y="40" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">Recursion screen: exact, but not cheaper</text>
+<text x="30" y="70" font-size="19" font-weight="400" fill="#526477" text-anchor="start">256-point cyclic DFT over F₉₉₈₂₄₄₃₅₃ · 8 packing candidates + control</text>
+<text x="30" y="134" font-size="20" font-weight="650" fill="#172b41" text-anchor="start">Classical radix-2</text>
+<rect x="280" y="110" width="6.144" height="32" rx="4" fill="#087d79"/>
+<text x="298.144" y="134" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">2,048</text>
+<text x="30" y="197" font-size="20" font-weight="650" fill="#172b41" text-anchor="start">Best 1-level packing</text>
+<rect x="280" y="173" width="316.602" height="32" rx="4" fill="#4777b9"/>
+<text x="608.602" y="197" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">105,534</text>
+<text x="30" y="260" font-size="20" font-weight="650" fill="#172b41" text-anchor="start">Best 2-level packing</text>
+<rect x="280" y="236" width="489.39" height="32" rx="4" fill="#bb633d"/>
+<text x="781.39" y="260" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">163,130</text>
+<line x1="30" y1="304" x2="930" y2="304" stroke="#dce5ed" stroke-width="1"/>
+<text x="30" y="340" font-size="22" font-weight="700" fill="#172b41" text-anchor="start">All 256 basis vectors match for every circuit.</text>
+<text x="30" y="368" font-size="18" font-weight="400" fill="#526477" text-anchor="start">Gate counts, not wall time. This is not a general lower bound.</text></g></svg>

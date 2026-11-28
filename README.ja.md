@@ -1,118 +1,87 @@
 # Fourier Circuit Lab
 
-**新しいフーリエ変換の回路を、CPUで実行すると何が変わるのか？**
+**新しいフーリエ変換の理論は、実際のCPUと製品設計で何を変えるのか？**
 
 [English](README.md) · 日本語
 
-OpenAIの2026年11月24日公開の[論文](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)に着想を得た、独立した非公式の自作・再現研究です。NextFFTlab v0.2.0を参照し、有限体上のウォルシュ・アダマール変換（WHT）をRust/C++20で検証しました。OpenAIの公式実装ではありません。
+OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)に着想を得た独立・非公式の実験。NextFFTlab v0.2.0を参照し、Rust / C++20・Apple M4 Proで厳密演算と浮動小数点を検証しています。
 
-## 実用分野では何を選ぶか
+**現在の結論：** 試した論文由来の構成は既存手法を上回っていません。一方、用途と入力条件によって通常FFT/WHT・空間処理・直接集計の選択が変わることを実測しました。論文の漸近的な高速構成全体を実現したわけではなく、実用化の可能性を否定する結果でもありません。
 
-| 用途 | 現在の実測から判断できること |
-|---|---|
-| ストリーミング音声 | 今回のM4 ProではAccelerate/vDSPを選ぶ。2,048点・32チャンネル・倍精度で中央値 / p99は **0.235 / 0.302 ms**、Newton8混成は **0.998 / 1.197 ms**。どちらも精度基準に合格。 |
-| 有限体WHT | 経路相殺は通常版の **1.55倍（Rust）／1.67倍（C++）**の時間。同じ作業領域に計画表が加わるため、この条件では通常WHTを選ぶ。 |
-| フラグ集計 | 1,024×768件でマスクが密なら通常WHT、非ゼロが各8種類なら疎な直接集計が最速。4×5件では総当たりが最速。 |
-| 画像の畳み込み | 1,024四方で同じカーネルを再利用する場合、7×7はvImage **2.159 ms**、63×63は従来のvDSP 2D FFT **26.878 ms** が最速。 |
+[音声](#audio) · [画像](#images) · [フラグ集計](#flags) · [理論と限界](#theory) · [再現手順](#reproduce)
 
-[音声の精度・処理期限・波形専用FIR](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の採用判断](docs/WORKLOAD_STUDY.ja.md) · [当初の採用基準と根拠](docs/APPLICATION_DECISIONS.ja.md)
+<a name="audio"></a>
 
-## 回路の検証で分かったこと
+## 1. 音声 — 必要な出力で処理方式を選ぶ
 
-| 正確性 | 回路の削減 | 追加作業領域 |
-| :--- | :--- | :--- |
-| **131,072 / 131,072** 出力が厳密一致 | **24 → 8軸/行** | **約1 MiB → 1 KiB** |
-| Python参照版・直接計算と照合 | NextFFTlab参照回路と経路相殺方式を比較 | 共有変換（18軸）と経路相殺（8軸）の比較 |
+![2,048点・32チャンネル・倍精度の音声処理。3方式のブロック時間中央値とp99](docs/figures/adoption-audio.ja.svg)
 
-**新方式の冗長な計算は減らせました。しかし、実用速度では通常WHTが依然として優位です。** 論文の漸近的な回路上界を実現したわけではありません。
+スペクトルと処理後の波形を同時に返すなら、**今回の条件ではvDSPを選ぶ**。精度18条件はすべて合格し、図の条件でNewton8混成はvDSPの4.25倍の中央値でした。10.667 msはホップの処理期限であって、実機の往復遅延ではありません。音声機器を接続した試験と最大チャンネル数の計測は未実施です。
 
-## 1. 速度とRAM：どの実装を選ぶか
+波形だけを返す別の要件（同一513タップFIR）では、vDSPのFFT overlap-saveは0.917 µs/ホップ、時間領域直接FIRは6.417 µs/ホップ。FFT版の準備費用は大きくなります。
 
-![RustとC++20の通常WHT・経路相殺（8軸）の比較。両言語で通常WHTが速い](docs/figures/matched.ja.svg)
+[音声ベンチマーク・精度限界・FIR](docs/AUDIO_BACKENDS.ja.md) · [原音とラジオ風処理の聴き比べ](docs/media/fourier-radio-ab.mp3) · [初期のSTFTデモ](docs/AUDIO_STFT.ja.md)
 
-256点×512独立行、有限体の法は998,244,353。M4 Proの1スレッドで入出力コピーを含めて計測しました。
+<a name="images"></a>
 
-| メモリ内訳 | 通常WHT | 経路相殺（8軸） |
-|---|---:|---:|
-| 入力 / 出力 | 各512 KiB | 各512 KiB |
-| 再利用作業バッファ | 1 KiB | 1 KiB |
-| 追加計画表 | なし | Rust 1,024 B / C++ 256 B |
+## 2. 画像 — カーネルの大きさとメモリで選ぶ
 
-この条件では通常WHTを選ぶ方が速く、計画表も不要です。言語一般の優劣やプロセス全体のRAMを示す比較ではありません。
+![7×7と63×63の画像畳み込み時間およびメモリの交換条件](docs/figures/adoption-image.ja.svg)
 
-[速度・メモリの詳細](docs/CPP_BENCHMARK.ja.md) · [実測CSV](results/raw/matched-cpp-rust.csv)
+同じ1,024四方の画像でも、7×7ならvImage、63×63ならvDSP FFTが最速でした。全画素を空間直接和と照合しています。63×63のカーネル再利用時、FFTは空間ループより約7.27倍速い一方で、明示的な作業データが増えます。7〜63の間で逆転する正確な幅は未測定です。
 
-## 2. 回路をどう改善したか
+![固定seedの128四方画像の一部と、再生成した2種類の空間直接和による参照出力](docs/figures/image-fixture.ja.svg)
 
-![参照回路24軸、共有変換18軸、経路相殺8軸。変換時間と追加作業領域の比較](docs/figures/phase4.ja.svg)
+ベンチマークの合成画像と**空間直接和の参照出力**を同じ位置で切り出しました。出力2枚は共通の符号付き色尺度で、実際のFFT出力を保存した画像ではありません。画像の実験は従来方式同士の比較であり、音声の採用基準を満たさなかったNewton混成版の2D移植は行っていません。
 
-NextFFTlabを再現した回路は、1行あたり24回の軸変換を使います。複数の経路で途中結果を使い回す**共有変換（18軸）**に対し、**経路相殺（8軸）**では、符号が反対で打ち消し合う計算と重複する補助変換を実行前に取り除きます。この2方式を比べると、変換時間は0.894 → 0.296 ms、追加作業領域は1,050,624 → 1,024 Bでした。
+[全画像サイズ・初回費用・精度・メモリ](docs/WORKLOAD_STUDY.ja.md#非分離カーネルで画像を畳み込む)
 
-ただし、通常WHTと同じ8軸に留まり、節約再帰の必要条件（8軸未満）を満たせませんでした。固定サイズで無駄を減らした結果で、一般のサイズでの再帰は検証していません。
+<a name="flags"></a>
 
-[縮約の導出と実測](docs/PHASE4_ROUTING.md) · [再帰条件と限定的な下界](docs/LEVEL4_GATE.md) · [論文のゲートとCPUの違い](docs/FROM_GATES_TO_RUST.md)
+## 3. フラグ集計 — 件数・分布・必要な出力で選ぶ
 
-別の有限体上の256点巡回DFT実験でも、出力は厳密に一致しました。ゲート数は通常のradix-2が **2,048**、論文の詰め込み1段が **105,534**、追加探索で子積も再帰させた6方式の最小が **163,130** だった。[巡回DFTの検証結果](docs/CYCLIC_EXACT.ja.md) · [準備込み・反復時の費用](docs/WORKLOAD_STUDY.ja.md)
+![4種類の入力に対する厳密なXOR差分256セルの方式別時間](docs/figures/adoption-flags.ja.svg)
 
-## 3. どんな用途に使えるか
+小さい2群は総当たり、各8マスクの疎な分布は疎法、1,024×768件の密な分布は通常WHTが最速。経路相殺APIは以前の1,024行から有効3行だけに改善しましたが、密な条件でも通常WHTより高速にはなっていません。必要出力を37係数に限る場合、32件では直接集計、2,048件では通常WHTからの抽出が有利でした。
 
-### 音声の周波数分析（複素FFT）
+[フラグ集計・37係数・件数上限](docs/WORKLOAD_STUDY.ja.md#フラグ差分と必要な37係数)
 
-![48 kHz合成音のスペクトログラム。0.5秒で周波数が切り替わる](docs/audio-stft.svg)
+<a name="theory"></a>
 
-論文由来の幾何Newton分解を8点部分変換として組み込んだ複素FFTで、通常FFTと同じピークを検出できました。処理時間は通常1.007 ms、混成版1.921 ms（90フレーム）。単体分解は64点で相対誤差5.76%に達しました。
+## 4. 理論 — どこまで実装・検証したか
 
-**有限体WHTをそのまま音声FFTに適用したのではありません。** WHTと複素DFTは基底が異なります。一般の複素FFTでの高速化・安定性は未確認です。
+| 対象 | 確認済み | 未達・未検証 |
+|---|---|---|
+| 有限体WHT | 固定データ131,072出力の厳密一致、24→8軸/行、実験方式間で作業領域約1 MiB→1 KiB | 通常の8軸未満、節約再帰、通常WHTに対する省メモリ |
+| 複素巡回DFT | 通常FFTに幾何Newton分解の8点葉を組み込む | 漸近的高速構成全体、実用精度での大きな葉 |
+| 有限体巡回DFT | 詰め込み8候補で全256基底が厳密一致 | 通常radix-2より少ないゲート数、CPU速度優位 |
 
-[音声の精度・時間・メモリ](docs/AUDIO_STFT.ja.md)
+![再現回路の軸数・時間・作業領域と通常WHTの比較](docs/figures/phase4.ja.svg)
 
-[原音とラジオ風フィルターを聴き比べる（MP3）](docs/media/fourier-radio-ab.mp3) · [音声エフェクトの実験・ベンチマーク](docs/AUDIO_EFFECT.ja.md)
+24→8軸化は再現した回路から冗長な経路を取り除いた成果です。通常WHTも8軸であり、コピー条件を揃えたRust・C++測定でも経路相殺は遅く、同じ1 KiBの作業行に加えて計画表を要しました。
 
-### 8ビットフラグの差分・相互作用
+[同条件WHT比較](docs/CPP_BENCHMARK.ja.md) · [縮約の導出](docs/PHASE4_ROUTING.md) · [再帰条件](docs/LEVEL4_GATE.md) · [ゲートとCPUの違い](docs/FROM_GATES_TO_RUST.md) · [巡回DFTの有界探索](docs/WORKLOAD_STUDY.ja.md#再帰に進む費用が見合うか)
 
-| 用途 | 結果 |
-|---|---|
-| 2群のフラグのXOR差分 | 総当たりと全256セルが一致。有効行APIで順変換2行と逆変換1行だけを処理。 |
-| 全バイナリ特徴の相互作用 | 元から1バイトマスクなら、集計込み通常WHTは1.016 → 0.267 ms（8フィールド入力との比較） |
+<a name="reproduce"></a>
 
-後者は512グループ・各2,048件の合成入力。後からパックする費用は別途必要です。いずれも通常WHTに対する新方式の速度優位を示すものではありません。
+## 5. 自分で確かめる
 
-[音声とフラグ差分の2例](docs/TWO_APPLICATIONS.ja.md) · [入力形式別ベンチマーク](docs/USE_CASES.md)
-
-## 4. 自分で確かめる
-
-リポジトリのルートで実行してください。Rust/Cargo、C++20対応の`clang++`、Python 3が必要です。実行スクリプトは`clang++`を呼び、記録されたRust版は1.100.0です。上流リポジトリや外部crate・Pythonパッケージは不要です。
-
-```sh
-python3 scripts/matched_cpp_rust.py --check
-python3 scripts/matched_cpp_rust.py > target/matched-cpp-rust.csv
-cargo test --locked --offline --release --all-targets
-```
-
-正しさの基準は実行時間ではなく、出力の厳密一致です。
-
-用途別の派生指標と保存済み標本の整合性は、Pythonだけで確認できます。
+リポジトリのルートで実行します。保存値の照合はPython 3のみ、ビルドにはRust/CargoとC++20対応clang++が必要です。
 
 ```sh
 python3 scripts/check_application_results.py
+cargo test --locked --offline --release --all-targets
+python3 scripts/matched_cpp_rust.py --check
 ```
+
+図の照合・再生成は任意でNode.jsのみ（npm依存なし）：`node scripts/application_figures.mjs --check`（再生成は `--write`）。新しい実機ベンチマークは行いません。
+
+[全再現手順](REPRODUCE.ja.md) · [生データ](results/raw/) · [派生指標](results/derived/) · [実装アーキテクチャ](docs/ARCHITECTURE.md) · [初回の採用レビュー（履歴）](docs/APPLICATION_DECISIONS.ja.md) · [論文分析](docs/PAPER_ANALYSIS.md) · [初期ベンチマーク](docs/BENCHMARK_REPORT.md)
 
 <a name="phase-4-の追試"></a>
 <a name="rust-を再現する"></a>
 <a name="上流pythonの再現"></a>
 <a name="論文pdfの再取得"></a>
-
-**[全実験の再現手順・上流Python環境・固定版情報](REPRODUCE.ja.md)**
-
-## 5. 実測データと検証方法
-
-| 知りたいこと | 資料 |
-|---|---|
-| 速度と演算数の全記録 | [ベンチマーク](docs/BENCHMARK_REPORT.md) |
-| 論文・Leanとの対応と許諾 | [論文分析](docs/PAPER_ANALYSIS.md) |
-| 実装の構造 | [アーキテクチャ](docs/ARCHITECTURE.md) |
-| 生データ | [results/raw/](results/raw/) |
-
 <a name="ソースと成果物"></a>
 <a name="入出力形式と用途"></a>
 <a name="2行の混合による再帰条件の検証"></a>
