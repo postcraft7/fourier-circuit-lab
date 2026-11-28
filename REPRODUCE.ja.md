@@ -2,6 +2,8 @@
 
 [概要](README.ja.md) · [English](REPRODUCE.md)
 
+Windowsネイティブのビルド、ライブラリの準備、再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows)を参照してください。
+
 ## クイックスタート：ビルドとオフライン検証
 
 リポジトリのルートで実行。Apple SiliconのmacOS、Rust/Cargo 1.100.0（Rust 2024 edition）、Apple Clang 21（C++20）、Python 3で確認しました。上流のチェックアウトや外部crate、追加Pythonパッケージは不要です。

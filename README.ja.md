@@ -4,11 +4,13 @@
 
 [English](README.md) · 日本語
 
-OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)に着想を得た独立・非公式の実験。NextFFTlab v0.2.0を参照し、Rust / C++20・Apple M4 Proで厳密演算と浮動小数点を検証しています。
+OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)に着想を得た独立・非公式の実験。NextFFTlab v0.2.0を参照し、Rust / C++20で実装した厳密演算と浮動小数点の処理をApple M4 ProとAMD Ryzen 7 5825Uで検証しています。
 
 **現在の結論：** 試した論文由来の構成は既存手法を上回っていません。一方、用途と入力条件によって通常FFT/WHT・空間処理・直接集計の選択が変わることを実測しました。論文の漸近的な高速構成全体を実現したわけではなく、実用化の可能性を否定する結果でもありません。
 
 [音声](#audio) · [画像](#images) · [フラグ集計](#flags) · [理論と限界](#theory) · [再現手順](#reproduce)
+
+[Ryzen 7 5825UでのWindowsネイティブ計測](docs/WINDOWS_BENCHMARK.ja.md)には、FFTWによる音声処理、OpenCVによる画像畳み込み、フラグ集計、同一条件のRust/C++ WHTを掲載しています。
 
 <a name="audio"></a>
 

@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 from audio_reference import RATE, write_fixture
+from source_evidence import verify_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = ("radix2", "newton8", "vdsp")
@@ -106,6 +107,10 @@ def record():
         "quantiles": "nearest rank pooled by same method/precision/N/channels; process medians also retained",
         "adoption": "required accuracy, zero observed block budget overruns, median at least 10% lower than strongest comparable baseline and no p99 regression"
     }
+    return collect(manifest, worker, METHODS)
+
+
+def collect(manifest, run_worker, methods):
     records = [manifest]
     supported = set()
     with tempfile.TemporaryDirectory(dir=ROOT/"target") as tmp:
@@ -114,18 +119,18 @@ def record():
                 path = Path(tmp)/f"{n}-{bits}.bin"
                 write_fixture(path,n,bits)
                 manifest["fixture_sha256"][path.name] = digest(path)
-                for method in METHODS:
-                    rows, _ = worker("check",method,bits,n,path)
+                for method in methods:
+                    rows, _ = run_worker("check",method,bits,n,path)
                     passed = check_accuracy(rows,bits)
                     records.append(dict(kind="accuracy", n=n, bits=bits, method=method, cases=rows, passed=passed))
                     if passed:
                         supported.add((n,bits,method))
     for trial in range(TRIALS):
-        jobs = [(n,b,m,c) for n in SIZES for b in PRECISIONS for m in METHODS
+        jobs = [(n,b,m,c) for n in SIZES for b in PRECISIONS for m in methods
                 for c in channel_counts(n) if (n,b,m) in supported]
         random.Random(manifest["method_order_seed"]+trial).shuffle(jobs)
         for n,bits,method,channels in jobs:
-            rows,rss = worker("bench",method,bits,n,channels)
+            rows,rss = run_worker("bench",method,bits,n,channels)
             sample, = rows
             records.append(dict(kind="timing", n=n, bits=bits, method=method, channels=channels,
                                 trial=trial, sampled_peak_kib=rss, **sample))
@@ -137,7 +142,7 @@ def nearest(sorted_values, fraction):
     return sorted_values[math.ceil(len(sorted_values)*fraction)-1]
 
 
-def summarize(rows):
+def summarize(rows, methods=METHODS):
     manifest, *data = rows
     require(manifest["kind"] == "manifest" and manifest["schema"] == 1, "missing manifest")
     groups = defaultdict(list)
@@ -152,7 +157,7 @@ def summarize(rows):
             groups[(*key, row["channels"])].append(row)
         else:
             raise ValueError("unknown record type")
-    require(set(qualified)=={(n,b,m) for n in SIZES for b in PRECISIONS for m in METHODS}, "incomplete accuracy matrix")
+    require(set(qualified)=={(n,b,m) for n in SIZES for b in PRECISIONS for m in methods}, "incomplete accuracy matrix")
     expected = {(*key,c) for key,ok in qualified.items() if ok for c in channel_counts(key[0])}
     require(set(groups) == expected, "performance groups do not match accuracy gate")
     results = []
@@ -196,7 +201,8 @@ def main():
         rows = [json.loads(line) for line in RAW.read_text().splitlines()]
         expected = {"raw_sha256": digest(RAW), **summarize(rows)}
         require(expected == json.loads(SUMMARY.read_text()), "derived summary differs from raw data")
-        require(all(digest(ROOT/p)==v for p,v in rows[0]["source_sha256"].items()), "measured source has changed")
+        manifest = rows[0]
+        verify_sources(ROOT, manifest["checkout_commit"], manifest["source_sha256"])
         print(f"Verified {len(expected['statistics'])} timing groups and the accuracy matrix.")
     else:
         dest = args.out or ROOT/"target/audio-backends"

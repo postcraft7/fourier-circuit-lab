@@ -6,7 +6,8 @@ import sys
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    for script in ("application_evidence.py", "audio_backend_study.py", "audio_limits.py", "workload_study.py"):
+    for script in ("application_evidence.py", "audio_backend_study.py", "audio_limits.py",
+                   "workload_study.py", "windows_benchmark.py"):
         subprocess.run([sys.executable, "-B", root/"scripts"/script, "--check"], cwd=root, check=True)
 
 

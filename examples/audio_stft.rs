@@ -7,7 +7,7 @@ mod fft;
 mod newton;
 use fft::{Complex, Fft};
 use newton::Newton;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
 #[path = "audio_stft/study.rs"]
 mod study;
 
@@ -206,11 +206,11 @@ fn main() -> std::io::Result<()> {
         .next()
         .expect("usage: audio_stft OUTPUT_CSV | --effect-demo OUTPUT_DIR");
     if arg == "--backend-study" {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
         return study::run(args);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", all(windows, feature = "fftw"))))]
         return Err(std::io::Error::other(
-            "--backend-study requires macOS Accelerate",
+            "--backend-study requires macOS Accelerate or Windows with the fftw feature",
         ));
     }
     if arg == "--effect-demo" {

@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 from audio_reference import root_table, rounded
+from source_evidence import verify_sources
 from workload_study import ROOT, command, require, sha, worker
 
 WIDTHS = (8, 16, 32, 64, 128)
@@ -133,6 +134,10 @@ def summarize(data):
                                passed_inputs=sum(r["passed"] for r in cases),
                                nonfinite_bins=sum(r["nonfinite"] for r in cases),
                                worst_finite_relative_l2=max((r["relative_l2"] or 0) for r in cases)))
+    return {"widths": widths, "fir": fir_summary(data)}
+
+
+def fir_summary(data):
     checks = data["fir_check"]["samples"]
     require([r["method"] for r in checks] == list(METHODS) and
             all(r["max_pass_gain_error"] <= .02 and r["max_stop_gain"] <= .01 and
@@ -147,7 +152,7 @@ def summarize(data):
                            "p99_ns": ts[math.ceil(.99*len(ts))-1], "max_ns":ts[-1],
                            "over_budget": sum(t*48000>512*10**9 for t in ts),
                            "explicit_bytes": group[0]["explicit_bytes"]}
-    return {"widths":widths,"fir":timings}
+    return timings
 
 
 def main():
@@ -158,7 +163,8 @@ def main():
     args = parser.parse_args()
     if args.check:
         data = json.loads(RAW.read_text())
-        require(data["manifest"]["source_sha256"] == {p:sha(ROOT/p) for p in SOURCES}, "source digest mismatch")
+        manifest = data["manifest"]
+        verify_sources(ROOT, manifest["commit"], manifest["source_sha256"])
         require(data["summary"] == summarize(data), "summary differs from observations")
         print("Verified 180 standalone accuracy cases and 5,120 waveform-only block timings.")
     else:

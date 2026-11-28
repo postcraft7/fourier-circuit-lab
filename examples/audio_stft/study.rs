@@ -1,28 +1,41 @@
-//! Matched real audio contract for textbook FFT, Newton-8 and Apple vDSP.
-#[path = "accelerate.rs"]
-mod accelerate;
+//! Matched real audio contract for textbook FFT, Newton-8 and the platform library.
 #[path = "study_check.rs"]
 mod check;
+#[cfg(target_os = "macos")]
+#[path = "accelerate.rs"]
+mod native;
+#[cfg(windows)]
+#[path = "fftw.rs"]
+mod native;
 use super::{
     RATE, TAU,
     fft::{Complex, Fft},
     newton::Newton,
 };
-use accelerate::{Sample, Vdsp};
+#[cfg(windows)]
+use native::Fftw as NativeFft;
+use native::Sample;
+#[cfg(target_os = "macos")]
+use native::Vdsp as NativeFft;
 use std::{ffi::OsString, hint::black_box, io, path::Path, time::Instant};
+
+#[cfg(target_os = "macos")]
+const NATIVE_METHOD: &str = "vdsp";
+#[cfg(windows)]
+const NATIVE_METHOD: &str = "fftw";
 
 #[derive(Clone, Copy)]
 enum Method {
     Radix2,
     Newton8,
-    Vdsp,
+    Native,
 }
 impl Method {
     fn parse(s: &str) -> io::Result<Self> {
         match s {
             "radix2" => Ok(Self::Radix2),
             "newton8" => Ok(Self::Newton8),
-            "vdsp" => Ok(Self::Vdsp),
+            NATIVE_METHOD => Ok(Self::Native),
             _ => Err(invalid("unknown FFT backend")),
         }
     }
@@ -33,12 +46,12 @@ enum Transform<T: Sample> {
         row: Vec<Complex<T>>,
         leaf: Option<Box<Newton<8, T>>>,
     },
-    Real(Vdsp<T>),
+    Real(NativeFft<T>),
 }
 impl<T: Sample> Transform<T> {
     fn new(n: usize, method: Method) -> Self {
         match method {
-            Method::Vdsp => Self::Real(Vdsp::new(n)),
+            Method::Native => Self::Real(NativeFft::new(n)),
             _ => Self::Complex {
                 fft: Fft::new(n),
                 row: vec![Complex::default(); n],
@@ -87,11 +100,14 @@ impl<T: Sample> Transform<T> {
             }
         }
     }
-    // Known numerical storage. Apple's opaque setup and internal scratch are not exposed.
+    // Numerical storage owned by the wrapper. Backend-private allocations are opaque.
     fn bytes(&self, n: usize) -> (usize, usize) {
         let scalar = size_of::<T>();
         match self {
+            #[cfg(target_os = "macos")]
             Self::Real(_) => (0, n * scalar),
+            #[cfg(windows)]
+            Self::Real(_) => (0, (2 * n + 2) * scalar),
             Self::Complex { fft, row, leaf } => {
                 let plan = std::mem::size_of_val(fft.roots.as_slice())
                     + leaf
@@ -326,7 +342,7 @@ mod tests {
                 .collect();
             let mut bins = vec![Complex::default(); n / 2 + 1];
             let mut y = vec![T::default(); n];
-            let mut fft = Transform::new(n, Method::Vdsp);
+            let mut fft = Transform::new(n, Method::Native);
             fft.forward(&x, &mut bins);
             assert_eq!(bins[0].re.into(), 64.);
             assert_eq!(bins[n / 2].re.into(), 128.);
@@ -343,7 +359,7 @@ mod tests {
         let n = 256;
         let h = n / 4;
         let x: Vec<f64> = (0..3 * h + 7).map(|i| (i as f64 * 0.17).sin()).collect();
-        for mode in [Method::Radix2, Method::Newton8, Method::Vdsp] {
+        for mode in [Method::Radix2, Method::Newton8, Method::Native] {
             let mut stream = Stream::new(n, Transform::new(n, mode));
             stream.gain.fill(1.);
             let mut active = Channel::new(n);
@@ -373,9 +389,9 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> io::Result<()> {
         .map(|v| v.into_string().map_err(|_| invalid("invalid UTF-8")))
         .collect::<Result<_, _>>()?;
     let [mode, backend, bits, n, arg] = args.as_slice() else {
-        return Err(invalid(
-            "--backend-study check|bench radix2|newton8|vdsp 32|64 256|1024|2048 FIXTURE|CHANNELS",
-        ));
+        return Err(invalid(&format!(
+            "--backend-study check|bench radix2|newton8|{NATIVE_METHOD} 32|64 256|1024|2048 FIXTURE|CHANNELS"
+        )));
     };
     let n = n.parse().map_err(|_| invalid("invalid FFT size"))?;
     if ![256, 1024, 2048].contains(&n) {

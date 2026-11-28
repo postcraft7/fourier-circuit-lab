@@ -13,6 +13,8 @@ from statistics import median
 import subprocess
 import sys
 
+from source_evidence import verify_sources
+
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_SIZES = [(n, k) for n in (128, 512, 1024) for k in (7, 63)]
 IMAGE_METHODS = ("spatial", "vimage", "vdsp2d")
@@ -117,25 +119,25 @@ def image_checks(rows):
             require(all(v["max_abs"] == 0 for v in checks[2:4]), "nonzero output for zero input")
 
 
-def image_summary(rows):
+def image_summary(rows, methods=IMAGE_METHODS, memory_key="process_max_rss_bytes"):
     groups = defaultdict(list)
     for r in rows:
         sample, = r["samples"]
         groups[r["side"], r["kernel"], r["method"]].append((r["trial"], sample))
-    require(set(groups) == {(n,k,m) for n,k in IMAGE_SIZES for m in IMAGE_METHODS}, "image timing grid")
+    require(set(groups) == {(n,k,m) for n,k in IMAGE_SIZES for m in methods}, "image timing grid")
     out = []
     for (n,k,method), group in sorted(groups.items()):
         require(sorted(i for i,_ in group) == list(range(TRIALS)), "missing image trial")
         vals = [v for _,v in group]
         require(all(len(v["reuse_ns"]) == 5 and min(v["reuse_ns"]) > 0 and
-                    0 < v["plan_ns"] < v["first_total_ns"] and 0 < v["process_max_rss_bytes"] < 2**30
+                    0 < v["plan_ns"] < v["first_total_ns"] and 0 < v[memory_key] < 2**30
                     for v in vals), "invalid image timings or memory")
         require(len({v["explicit_bytes"] for v in vals}) == 1, "inconsistent explicit image storage")
         reused = median(t for v in vals for t in v["reuse_ns"])
         out.append(dict(side=n, kernel=k, method=method, plan_ns=median(v["plan_ns"] for v in vals),
                         first_total_ns=median(v["first_total_ns"] for v in vals), reuse_ns=reused,
                         reuse_images_per_second=1e9/reused, explicit_bytes=vals[0]["explicit_bytes"],
-                        process_max_rss_bytes=max(v["process_max_rss_bytes"] for v in vals)))
+                        **{memory_key: max(v[memory_key] for v in vals)}))
     return out
 
 
@@ -211,7 +213,8 @@ def main():
         summary = json.loads((ROOT/"results/derived/workload-study.json").read_text())
         require(summary == {"raw_sha256": sha(raw), **json.loads(json.dumps(derive(rows)))},
                 "derived data differ from raw samples")
-        require(rows[0]["source_sha256"] == {s: sha(ROOT/s) for s in SOURCES}, "source digest mismatch")
+        manifest = rows[0]
+        verify_sources(ROOT, manifest["checkout_commit"], manifest["source_sha256"])
         print("Verified 18 image groups, 31 flag groups and all nine circuit cost records.")
     else:
         out = args.out or ROOT/"target/workload-study"

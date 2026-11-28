@@ -2,6 +2,8 @@
 
 [Overview](README.md) · [日本語](REPRODUCE.ja.md)
 
+For native Windows builds, library setup and sample collection, see the [Windows reproduction commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows).
+
 ## Quick start: build and check offline
 
 Run from the repository root. Tested on Apple Silicon macOS with Rust/Cargo 1.100.0 (Rust 2024 edition), Apple Clang 21 (C++20), and Python 3. No upstream checkout, external Rust crates, or Python packages are needed for these checks.
