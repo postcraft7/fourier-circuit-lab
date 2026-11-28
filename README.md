@@ -34,7 +34,7 @@ The same 1,024² image contract changes its fastest implementation from vImage a
 
 This is a crop of the seeded synthetic benchmark input and its regenerated **spatial reference**, with signed output colors on a shared scale. It is not an aesthetic image filter or a saved FFT output. The image study compares conventional methods; Newton-8 was **not** ported to 2D after failing the audio adoption gate.
 
-[Full size grid, first-use cost, accuracy and memory](docs/WORKLOAD_STUDY.md#one-nonseparable-image-convolution)
+[Full size grid, first-use cost, accuracy and memory](docs/WORKLOAD_STUDY.md#image-convolution)
 
 <a name="flags"></a>
 
@@ -44,11 +44,13 @@ This is a crop of the seeded synthetic benchmark input and its regenerated **spa
 
 Direct pairs win for small cohorts, sparse counting for eight occupied masks, and classical WHT for the dense 1,024 × 768 fixture. The experimental API now executes just three active transform rows rather than 1,024 padded rows; it still does not beat classical WHT on the dense fixture. For only 37 interaction coefficients, selected direct computation can win at 32 observations while WHT wins at 2,048.
 
-[Flag workload, 37-output contract and count guard](docs/WORKLOAD_STUDY.md#count-flag-differences-or-request-37-interactions)
+[Flag workload, 37-output contract and count guard](docs/WORKLOAD_STUDY.md#flag-counts)
 
 <a name="theory"></a>
 
 ## 4. Theory — what has actually been implemented?
+
+The preprint gives an asymptotic upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$ on exact binary linear gates for Fourier transforms on finite abelian groups. Unlike the usual $O(n\log n)$ FFT/WHT count, this concerns a circuit model, not CPU instructions, memory traffic, floating-point error or end-to-end latency. The implementations below cover only bounded constructions.
 
 | Construction | Demonstrated | Not demonstrated |
 |---|---|---|
@@ -60,7 +62,7 @@ Direct pairs win for small cohorts, sparse counting for eight occupied masks, an
 
 The 24→8 reduction removes work in the reproduced schedule, not from classical WHT (also 8 axes). In the matched-copy benchmark, cancellation remained slower in Rust and C++ with the same 1 KiB scratch plus a plan.
 
-[Matched benchmark](docs/CPP_BENCHMARK.md) · [Derivation](docs/PHASE4_ROUTING.md) · [Recursion gate](docs/LEVEL4_GATE.md) · [Paper vs. CPU](docs/FROM_GATES_TO_RUST.en.md) · [Bounded cyclic gate screen](docs/WORKLOAD_STUDY.md#bounded-recursion-cost-screen)
+[Matched benchmark](docs/CPP_BENCHMARK.md) · [Derivation](docs/PHASE4_ROUTING.md) · [Recursion gate](docs/LEVEL4_GATE.md) · [Paper vs. CPU](docs/FROM_GATES_TO_RUST.en.md) · [Bounded cyclic gate screen](docs/WORKLOAD_STUDY.md#recursion-screen)
 
 <a name="reproduce"></a>
 

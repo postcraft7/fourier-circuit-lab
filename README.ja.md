@@ -34,7 +34,7 @@ OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/bl
 
 ベンチマークの合成画像と**空間直接和の参照出力**を同じ位置で切り出しました。出力2枚は共通の符号付き色尺度で、実際のFFT出力を保存した画像ではありません。画像の実験は従来方式同士の比較であり、音声の採用基準を満たさなかったNewton混成版の2D移植は行っていません。
 
-[全画像サイズ・初回費用・精度・メモリ](docs/WORKLOAD_STUDY.ja.md#非分離カーネルで画像を畳み込む)
+[全画像サイズ・初回費用・精度・メモリ](docs/WORKLOAD_STUDY.ja.md#image-convolution)
 
 <a name="flags"></a>
 
@@ -44,11 +44,13 @@ OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/bl
 
 小さい2群は総当たり、各8マスクの疎な分布は疎法、1,024×768件の密な分布は通常WHTが最速。経路相殺APIは以前の1,024行から有効3行だけに改善しましたが、密な条件でも通常WHTより高速にはなっていません。必要出力を37係数に限る場合、32件では直接集計、2,048件では通常WHTからの抽出が有利でした。
 
-[フラグ集計・37係数・件数上限](docs/WORKLOAD_STUDY.ja.md#フラグ差分と必要な37係数)
+[フラグ集計・37係数・件数上限](docs/WORKLOAD_STUDY.ja.md#flag-counts)
 
 <a name="theory"></a>
 
 ## 4. 理論 — どこまで実装・検証したか
+
+原論文が示すのは、有限アーベル群のフーリエ変換の厳密な二入力線形ゲート数について、任意の $\varepsilon>0$ で $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ という漸近上界です。通常のFFT/WHTの $O(n\log n)$ と異なりますが、ゲート数はCPU命令・メモリ転送・丸め誤差・製品の処理時間と同じ尺度ではありません。今回の実装は下表の限定された構成です。
 
 | 対象 | 確認済み | 未達・未検証 |
 |---|---|---|
@@ -60,7 +62,7 @@ OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/bl
 
 24→8軸化は再現した回路から冗長な経路を取り除いた成果です。通常WHTも8軸であり、コピー条件を揃えたRust・C++測定でも経路相殺は遅く、同じ1 KiBの作業行に加えて計画表を要しました。
 
-[同条件WHT比較](docs/CPP_BENCHMARK.ja.md) · [縮約の導出](docs/PHASE4_ROUTING.md) · [再帰条件](docs/LEVEL4_GATE.md) · [ゲートとCPUの違い](docs/FROM_GATES_TO_RUST.md) · [巡回DFTの有界探索](docs/WORKLOAD_STUDY.ja.md#再帰に進む費用が見合うか)
+[同条件WHT比較](docs/CPP_BENCHMARK.ja.md) · [縮約の導出](docs/PHASE4_ROUTING.md) · [再帰条件](docs/LEVEL4_GATE.md) · [ゲートとCPUの違い](docs/FROM_GATES_TO_RUST.md) · [巡回DFTの有界探索](docs/WORKLOAD_STUDY.ja.md#recursion-screen)
 
 <a name="reproduce"></a>
 
