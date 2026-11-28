@@ -3,6 +3,8 @@ use fft_research::{
     FIXED_ROW_LEN, FixedPlan, MODULUS, classical_in_place, inverse_classical_in_place,
 };
 use std::error::Error;
+#[path = "flag_xor/study.rs"]
+mod study;
 
 const N: usize = FIXED_ROW_LEN;
 type Histogram = [u64; N];
@@ -33,28 +35,27 @@ fn product(a: u32, b: u32) -> u32 {
     (u64::from(a) * u64::from(b) % u64::from(MODULUS)) as u32
 }
 
-fn convolution(a: &Histogram, b: &Histogram, contracted: bool) -> Result<Counts, Box<dyn Error>> {
+fn transform_pair(
+    a: &Histogram,
+    b: &Histogram,
+    plan: Option<&FixedPlan>,
+) -> Result<Counts, Box<dyn Error>> {
     if guarded_pair_count(a, b)? == 0 {
         return Ok([0; N]);
     }
     // Both sums are positive, so the bound on their product also bounds each cell.
     let mut a = a.map(|value| value as u32);
     let mut b = b.map(|value| value as u32);
-    if contracted {
-        let plan = FixedPlan::new()?;
-        let mut rows = vec![0; plan.len()];
-        let mut spectra = vec![0; plan.len()];
-        let mut scratch = vec![0; plan.contracted_scratch_len()];
-        rows[..N].copy_from_slice(&a);
-        rows[N..2 * N].copy_from_slice(&b);
-        plan.contracted(&rows, &mut spectra, &mut scratch)?;
-        let (first, second) = spectra[..2 * N].split_at_mut(N);
-        for (x, &y) in first.iter_mut().zip(second.iter()) {
+    if let Some(plan) = plan {
+        let mut first = [0; N];
+        let mut second = [0; N];
+        let mut scratch = [0; N];
+        plan.contracted_rows(&a, &mut first, &mut scratch)?;
+        plan.contracted_rows(&b, &mut second, &mut scratch)?;
+        for (x, y) in first.iter_mut().zip(second) {
             *x = product(*x, y);
         }
-        second.fill(0);
-        plan.contracted_inverse(&spectra, &mut rows, &mut scratch)?;
-        a.copy_from_slice(&rows[..N]);
+        plan.contracted_rows_inverse(&first, &mut a, &mut scratch)?;
     } else {
         classical_in_place(&mut a)?;
         classical_in_place(&mut b)?;
@@ -64,6 +65,11 @@ fn convolution(a: &Histogram, b: &Histogram, contracted: bool) -> Result<Counts,
         inverse_classical_in_place(&mut a)?;
     }
     Ok(a)
+}
+
+fn convolution(a: &Histogram, b: &Histogram, contracted: bool) -> Result<Counts, Box<dyn Error>> {
+    let plan = contracted.then(FixedPlan::new).transpose()?;
+    transform_pair(a, b, plan.as_ref())
 }
 
 fn direct(a: &[u8], b: &[u8]) -> Counts {
@@ -89,6 +95,12 @@ fn compare(a: &[u8], b: &[u8]) -> Result<Counts, Box<dyn Error>> {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
+        [] => {}
+        [arg] if arg == "--bench" => return study::bench(0),
+        [arg, rotation] if arg == "--bench" => return study::bench(rotation.parse()?),
+        _ => return Err("usage: flag_xor [--bench [rotation]]".into()),
+    }
     let counts = compare(&A, &B)?;
     let total: u32 = counts.iter().sum();
     println!(r#"{{"pair_count":{total},"verified_cells":{N},"counts":{counts:?}}}"#);
