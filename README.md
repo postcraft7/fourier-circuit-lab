@@ -1,132 +1,147 @@
 # Fourier Circuit Lab
 
-**From new Fourier circuit theory to engineering decisions: what actually improves on a CPU?**
+**Turning Fourier circuit ideas into fast, reproducible CPU transforms.**
 
 English · [日本語](README.ja.md)
 
-Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro and AMD Ryzen 7 5825U · exact arithmetic and floating-point tests.
+An independent Rust research library for fast real and complex FFTs, exact finite-field Walsh–Hadamard transforms, and reusable signal-processing plans. Dependency-free Rust core · NEON / AVX2+FMA / scalar paths · open benchmark protocols, accuracy checks and raw samples.
 
-**Latest M4 Pro measurements.** Reducing the eight-point Newton polynomial to a decimation-in-frequency FFT, sharing symmetric bins and fusing memory passes cut the 2,048-point float64 real forward transform from **5.818 to 2.073 µs**. With identical caller buffers, vDSP took **2.288 µs** and RealFFT **2.576 µs**. At 8,192 points the Newton-derived path and vDSP were tied within the observed spread. Image convolution at 1,024² fell from **16.607 to 8.428 ms**, with vDSP at **7.942 ms**. [Derivation, accuracy, raw samples and reproduction (Japanese)](docs/FFT_DATAFLOW.ja.md)
+![2,048-point real float64 FFT on M4 Pro: Newton-derived Rust 2.073 µs, classical Rust 2.067 µs, vDSP 2.288 µs, RealFFT 2.576 µs](docs/figures/launch-fft.svg)
 
-In the earlier macOS and Windows comparison, the conventional controls generally led the Newton-8 audio and image hybrids and path-cancellation WHT on reused processing. Real FFTs and tiling improved image runtime and memory use on both machines. The two-platform figures below describe those earlier implementations.
+**2.81× faster than our previous implementation; 9.4% less time than vDSP.** Measured on Apple M4 Pro for a 2,048-point float64 real forward transform, one thread, reused plans, identical read-only input and caller-owned natural-order output. The Newton-derived path led vDSP in all four independent process medians. Our equally optimized classical FFT is just as fast.
 
-**Phase 5 on M4 Pro.** Fixed 8-point kernels, NEON and stage fusion bring 1,024² image convolution with the Newton8 hybrid from **28.322 to 16.567 ms** (41.5% less time). The equally optimized classical FFT takes **15.828 ms**, realfft **8.507 ms**, and vDSP **7.607 ms** on the same 256² tiles. If a single padded transform is required, Newton8 beats that vDSP layout, while classical V4 and realfft are faster still. All 65 image geometries passed the original pixel-error gates. Windows Phase 5 timing is the post-merge experiment. [Results, speed and memory crossovers, and reproduction](docs/PHASE5.md)
+Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
-| Measured platform | Fastest audio backend in the earlier comparison | Image study coverage |
-|---|---|---|
-| macOS / Apple M4 Pro | Accelerate/vDSP | vImage, whole-image FFT, tiled real FFT, 2D Newton hybrid |
-| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop, tiled FFTW, 2D Newton hybrid |
+[Benchmarks](#benchmarks) · [Quick start](#quickstart) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce)
 
-Both runs use one thread. CPU, OS, compiler and libraries differ; these are complete implementation comparisons, not isolated CPU rankings.
+<a name="benchmarks"></a>
 
-[Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce) · [Full Windows results](docs/WINDOWS_BENCHMARK.md) · [Support](#support)
+## Latest measurements
+
+November 28, 2026 · M4 Pro · warm plans · float64 real forward FFT. Median µs/transform, four independent processes × 24 batches. Lower is better.
+
+| Real points | Earlier Newton-8 | Optimized Newton-derived | Optimized classical | RealFFT | vDSP |
+|---:|---:|---:|---:|---:|---:|
+| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
+| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
+| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
+
+At 8,192 points the Newton-derived and vDSP distributions overlap. Keeping a library's native buffer format between stages changes the contract and needs separate measurement.
+
+![Latest 32-channel audio, image convolution and repeated exact WHT comparisons](docs/figures/launch-apps.svg)
+
+[Full latest report](docs/FFT_DATAFLOW.md) · [Forward FFT raw CSV](results/raw/fft-dataflow-forward.csv) · [Application raw samples](results/raw/fft-dataflow-apps.jsonl) · [Independent latency follow-up](results/raw/fft-dataflow-latency.jsonl)
+
+<a name="quickstart"></a>
+
+## Quick start
+
+Recorded with Rust/Cargo 1.100.0. The core build and test need no external crates or FFTW (Git and a Rust toolchain are required).
+
+```sh
+git clone https://github.com/postcraft7/fourier-circuit-lab.git
+cd fourier-circuit-lab
+cargo test --locked --offline --release --test phase5
+cargo run --locked --offline --release --example phase5 -- fft 64 2048 v4 newton8 aos
+```
+
+The last command measures a **complex FFT** kernel locally, a different contract from the real FFT table above. See the [latest measurement protocol](docs/FFT_DATAFLOW.md#reproduce) to benchmark real FFTs against external libraries.
+
+### Use the Rust API
+
+The crate is named `fft_research`. Use a local checkout as a path dependency; it is not published to crates.io. The experimental real FFT takes power-of-two sizes N ≥ 16 and returns N/2+1 unnormalized one-sided bins. CPU dispatch happens when creating the plan. Reuse the plan and buffers for forward and inverse transforms.
+
+```rust
+use fft_research::kernels::{Algorithm, Complex, Cpu, RealPlan};
+
+let n = 2048;
+let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto).expect("valid FFT size");
+let input = vec![1.0_f64; n];
+let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
+plan.forward(&input, &mut bins); // DC ... Nyquist, natural order
+// Reuse plan and output storage for the next frame.
+```
+
+Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scalar` to disable explicit SIMD dispatch. See [RealPlan](src/kernels/real.rs), [complex FFT plans](src/kernels/mod.rs) and [exact WHT](src/wht_kernel.rs).
+
+<a name="applications"></a>
+
+## Why this matters
 
 <a name="audio"></a>
 
-## 1. Audio — choose a backend for the required output
+### Audio — multi-channel, low-latency DSP
 
-![Audio backends on macOS and Windows: median and p99](docs/figures/platform-audio.svg)
+At 48 kHz, 2,048 points and a 512-sample hop, the complete sequential 32-channel pipeline dropped from **445.646 to 230.041 µs** (matched vDSP: 248.083 µs). This includes windowing, FFT, magnitudes, EQ, inverse FFT and overlap-add. A three-hop ring also removes history shifts. The saved CPU time may leave more room for effects or analysis; device round-trip latency, maximum channel capacity and power are unmeasured. The additional one-channel study found p99 comparable to vDSP.
 
-**In the earlier study, vDSP on Mac and FFTW on Windows had the fastest medians for returning a spectrum and filtered waveform.** At 2,048 points, 32 channels and float64, Newton-8 took 4.25× / 4.57× the fastest median on each machine. All 18 accuracy configurations passed on each platform, with zero observed deadline misses in 76,800 blocks each. The 10.667 ms hop budget is not device round-trip latency; maximum channel capacity is unmeasured.
-
-For the separate waveform-only 513-tap FIR, FFT overlap-save won on reused processing: direct → FFT was 6.417 → 0.917 µs/hop on Mac and 21.100 → 2.100 µs/hop on Windows. FFT setup was more expensive on both.
-
-[Mac audio, accuracy and FIR](docs/AUDIO_BACKENDS.md) · [Windows audio and FIR](docs/WINDOWS_BENCHMARK.md#audio-with-fftw) · [Listen: dry vs. radio effect](docs/media/fourier-radio-ab.mp3) · [Earlier STFT](docs/AUDIO_STFT.md)
+[Earlier audio comparison](docs/AUDIO_BACKENDS.md) · [Listen to the radio-filter demo](docs/media/fourier-radio-ab.mp3)
 
 <a name="images"></a>
 
-## 2. Images — choose by kernel size and memory budget
+### Images — large nonseparable filters under a memory budget
 
-### Matched tiles: macOS and Windows
+At 1,024², a reused 63² kernel and matched 256² FFT tiles, the latest Mac Newton-derived pipeline dropped from **16.607 to 8.428 ms**. Classical Rust: 8.336 ms; vDSP: 7.942 ms; RealFFT: 8.652 ms. The Rust path is close to existing libraries, but vDSP still leads and the new path uses about 242 KiB more reusable numerical storage than its previous version.
 
-![Matched tiled 2D FFT warm times and first observed best-layout crossover on both platforms](docs/figures/platform-tiled-image.svg)
+![Saved Newton hybrid image output and error against the exact spatial reference, with a separate magnified error scale](docs/figures/image-hybrid-output.svg)
 
-Newton-8 runs in the **forward row and column transforms** of the image and prepared kernel. At 1,024² with a reused 63² kernel and matched 256² tiles, real vDSP wins on Mac and real FFTW on Windows. The hybrid took about 1.42× and 1.32× the matched Rust radix-2 warm median, respectively. It was slower in all 64 geometries on each platform. All three backends passed full-pixel checks in 65 image/kernel/tile accuracy geometries on each machine; the Windows integer reference checksums matched the Mac archive.
+Earlier matched native-real-FFT studies found that tiling a 963² image reduced time from 42.11 to 5.59 ms on Mac and 41.61 to 7.25 ms on Windows. Padding, memory layout and setup amortization matter as much as the transform itself.
 
-Across thirteen measured widths, using the best measured layout per method, the fastest implementation switched to a native real FFT between widths 7 and 9 on Mac and 11 and 13 on Windows. These intervals apply to the measured nonseparable kernels and machines. OpenCV `filter2D` can select a DFT internally for large kernels.
-
-[Mac width sweep](docs/figures/image-hybrid-crossover.svg) · [Windows width sweep](docs/figures/image-hybrid-crossover-windows.svg) · [Mac report](docs/IMAGE_HYBRID.md) · [Windows report](docs/IMAGE_HYBRID_WINDOWS.md)
-
-### Padding and the cost of a tile
-
-![Same native real FFT engine at 963²: whole-image versus tiled time and known data on both platforms](docs/figures/platform-tiled-padding.svg)
-
-For a 63² kernel, increasing the image side from 962 to 963 doubles the padded whole-image FFT side from 1,024 to 2,048. At 963², switching to 256² tiles reduces vDSP's warm median from 42.11 to 5.59 ms and FFTW's from 41.61 to 7.25 ms. This is a layout benefit within each native backend, not a Newton-factorization gain. Known numerical data includes caller I/O but excludes private library storage and is not process RSS.
-
-The decision tool ranks archived results under a numerical storage budget and a specified number of images sharing a kernel (no fresh timing required):
-
-```sh
-python scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16
-python scripts/image_choice.py --platform windows --side 1024 --kernel 63 --images 4 --memory-mib 16
-```
-
-<details>
-<summary>Actual output and numerical validation (saved Mac pixels)</summary>
-
-![Mac Newton-8 output and amplified error against exact spatial convolution across four tiles](docs/figures/image-hybrid-output.svg)
-
-The figure shows saved binary32 Mac output and amplified error against exact integer spatial convolution. On both platforms the maximum Newton-8 relative L2 error was 2.56e-6, below the 3e-5 limit.
-
-</details>
-
-<details>
-<summary>Earlier whole-image baseline (separate sessions)</summary>
-
-![Original whole-image convolution timings on both platforms](docs/figures/platform-image.svg)
-
-At 1,024²/63², the original whole-image vDSP FFT recorded 26.878 ms and Windows filter2D 25.335 ms. These are separate sessions from the later tiled study. Windows OpenCV and C++ controls include Python dispatch.
-
-[Original Mac study](docs/WORKLOAD_STUDY.md#image-convolution) · [Original Windows study](docs/WINDOWS_BENCHMARK.md#image-convolution-with-opencv)
-
-</details>
+[Mac tiling study](docs/IMAGE_HYBRID.md) · [Windows tiling study](docs/IMAGE_HYBRID_WINDOWS.md) · [Time and storage comparison](docs/figures/platform-tiled-padding.svg)
 
 <a name="flags"></a>
 
-## 3. Flags — choose by data distribution and requested output
+### Exact WHT and analytics — search for better schedules
 
-![Fastest XOR method in each fixture on both machines](docs/figures/platform-flags.svg)
+In a separate 16-process-pair repeat of the 256-point × 512-row finite-field WHT, the contraction-derived axis schedule had the lower process median in 15 pairs (pooled medians 85.375 vs 90.667 µs, both p99 111.625 µs). Local arithmetic counts are identical; axis order may affect data movement. All 131,072 fixture outputs match exactly.
 
-Both machines give the same choice: direct pairs for tiny or short cohorts, sparse counting for eight occupied masks, and classical WHT for the dense 1,024 × 768 fixture. The active-row API improved from 1,024 padded rows to three, but path cancellation still loses to classical WHT in the dense case. For 37 coefficients from native byte events, direct selection wins at 32 observations and WHT wins at 2,048 on both machines.
-
-[Mac all methods, 37 coefficients and count guard](docs/WORKLOAD_STUDY.md#flag-counts) · [Windows flags and WHT](docs/WINDOWS_BENCHMARK.md#exact-wht-and-flag-counts)
+Earlier flag-count experiments favored direct enumeration for small cohorts, sparse counts for sparse masks, and ordinary WHT for dense masks. The latest WHT kernel's impact on the whole flag pipeline remains to be measured. [Flag experiments](docs/WORKLOAD_STUDY.md#flag-counts)
 
 <a name="theory"></a>
 
-## 4. Theory — what has actually been implemented?
+## What actually made it faster?
 
-The preprint gives an asymptotic upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$ on exact binary linear gates for Fourier transforms on finite abelian groups. Unlike the usual $O(n\log n)$ FFT/WHT count, this concerns a circuit model, not CPU instructions, memory traffic, floating-point error or end-to-end latency. The implementations below cover only bounded constructions.
+- Algebraically reduce the 8-point Newton leaf to a known DIF FFT8: 9.605 → 2.930 ns per leaf; classical also 2.930 ns.
+- Fuse six passes into two in the internal 1,024-point complex FFT, reducing logical read/write traffic in that interval from 192 to 64 KiB; share real-spectrum rotations across reflected bins.
+- Even with explicit SIMD disabled, the 2,048-point scalar-dispatch path improves from 8.106 to 2.832 µs (compiler auto-vectorization allowed).
+- Use NEON / AVX2+FMA, a ring for audio history, persistent transposed image spectra, and fuse WHT signs and permutations.
 
-| Construction | Demonstrated | Not demonstrated |
-|---|---|---|
-| Finite-field WHT | 131,072 exact fixture outputs; 24 → 8 axes/row; scratch ~1 MiB → 1 KiB between experimental schedules | Fewer than the classical 8 axes; a saving recursion; classical-memory advantage |
-| Complex cyclic DFT | Geometric Newton factorization in 8-point forward leaves for audio and both axes of 2D image convolution | Full faster circuit or stable larger leaves at practical precision |
-| Exact cyclic DFT | All 256 basis vectors matched in eight bounded packing candidates | Fewer gates than classical radix-2 or a CPU-time gain |
+![Earlier fixed-circuit reduction, compared with classical WHT](docs/figures/phase4.svg)
 
-![Matched WHT on both platforms](docs/figures/platform-wht.svg)
+The preprint proves an exact binary-linear-gate upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$. Our fixed-component and mixed-radix implementation remains $O(n\log n)$. The bounded 256-point cyclic DFT packing/recursion candidates also used more gates than classical. The latest wins do not establish the theorem's practical asymptotic advantage or a uniquely new FFT algorithm.
 
-The 24→8 reduction removes work in the reproduced circuit, not from classical WHT (also 8 axes). Cancellation remains slower in both languages on both machines and needs a plan in addition to the same 1 KiB scratch. [Detailed routing and scratch figure](docs/figures/phase4.svg)
+[Latest derivation](docs/FFT_DATAFLOW.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Recursion gate (Japanese)](docs/LEVEL4_GATE.md)
 
-[Matched benchmark](docs/CPP_BENCHMARK.md) · [Derivation](docs/PHASE4_ROUTING.md) · [Recursion gate](docs/LEVEL4_GATE.md) · [Paper vs. CPU](docs/FROM_GATES_TO_RUST.en.md) · [Bounded cyclic gate screen](docs/WORKLOAD_STUDY.md#recursion-screen)
+<a name="roadmap"></a>
+
+## Where we want to go next
+
+The long-term goal is a **circuit-to-CPU optimization lab** that searches computation graphs, scheduling, layout and numerical precision together, not just another fixed FFT implementation.
+
+| Research direction | Potential engineering benefit |
+|---|---|
+| Size/precision/CPU sweeps; native Windows AVX2 validation | Find winning regions and select a safe backend |
+| Axis ordering, mixed radices and layout search | Reduce cache pressure, memory traffic and workspace |
+| Fuse transforms with surrounding audio/image stages | Reduce end-to-end compute and intermediate buffers |
+| Code generation, larger exact circuits and saving recursion | Test when the mathematical savings become CPU savings |
+
+These are research targets, not claims of delivered speed, energy savings or device latency. [Roadmap and acceptance criteria](docs/ROADMAP.md)
 
 <a name="reproduce"></a>
 
-## 5. Verify and reproduce
+## Reproduce, challenge, contribute
 
-**Audit archived evidence (both platforms)** — use a Git checkout with the recorded history and run from the repository root; no fresh timing is required.
+Latest optimized timings are on M4 Pro. x86-64 AVX2+FMA integration tests ran under Rosetta and the Windows target compiled; native Windows timings for the latest implementation are pending. Earlier versions were measured on Ryzen 7 5825U. The latest PR reports 37 passing tests, 70-digit audio references, full-pixel checks across 65 image geometries and exact WHT fixture equality.
 
-```sh
-python scripts/check_application_results.py
-node scripts/application_figures.mjs --check
-```
-
-On macOS, use `python3` if needed. Node.js is optional, only for verifying or regenerating figures (`--write`); no npm packages.
-
-| Fresh measurements | Instructions |
+| Find | Read |
 |---|---|
-| macOS / Accelerate | [Build and reproduce all Mac experiments](REPRODUCE.md) |
-| Windows / FFTW and OpenCV | [Library setup and PowerShell commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows) · [Tiled image study](docs/IMAGE_HYBRID_WINDOWS.md#reproduce-on-windows) |
+| Latest benchmarks and how to rerun them | [FFT_DATAFLOW](docs/FFT_DATAFLOW.md) |
+| Optimization stages and older comparisons | [Phase 5](docs/PHASE5.md) · [Experiment index](docs/EXPERIMENTS.md) |
+| Earlier Windows hardware results | [Windows benchmarks](docs/WINDOWS_BENCHMARK.md) · [Tiled images](docs/IMAGE_HYBRID_WINDOWS.md) |
+| Full reproduction instructions and archived evidence | [REPRODUCE](REPRODUCE.md) · [Raw samples](results/raw/) |
 
-[Raw samples](results/raw/) · [Derived metrics](results/derived/) · [Architecture (Japanese)](docs/ARCHITECTURE.md) · [Initial adoption review (historical)](docs/APPLICATION_DECISIONS.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Original benchmark report (Japanese)](docs/BENCHMARK_REPORT.md)
+Verify archived charts with `node scripts/application_figures.mjs --check` (Node.js, no npm packages). Latest figures are regenerated from raw samples; this is not a new hardware benchmark.
+
+**We welcome measurements on other CPUs, cases where this implementation loses, and counterexamples to correctness.** See [CONTRIBUTING](CONTRIBUTING.md) and share results in an [issue](https://github.com/postcraft7/fourier-circuit-lab/issues). If this project is useful or you want to follow the research, a GitHub star is appreciated.
 
 <a name="有限体上の新しいフーリエ変換の再現研究"></a>
 <a name="phase-4-の追試"></a>
@@ -141,7 +156,10 @@ On macOS, use `python3` if needed. Node.js is optional, only for verifying or re
 
 ## Support this project
 
-If this independent reproduction and benchmarking work is useful to you, optional contributions help support further implementation, experiments and development infrastructure. Source code and results remain available under the same license regardless of contributions.
+Stars, independent reproduction, issues and PRs are valuable. Financial support is optional and does not change access or license terms.
+
+<details>
+<summary>Support development and experiments with BTC (optional)</summary>
 
 **Bitcoin (BTC) — Bitcoin mainnet only**
 
@@ -152,6 +170,8 @@ If this independent reproduction and benchmarking work is useful to you, optiona
 <img src="docs/media/bitcoin-donation.svg" width="148" height="148" alt="QR code for the Bitcoin mainnet donation address above">
 
 Verify the network and address before sending. Do not send other assets or use another network.
+
+</details>
 
 ## Citation, acknowledgments and license
 

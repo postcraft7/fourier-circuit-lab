@@ -2,6 +2,8 @@
 
 [Overview](README.md) · [日本語](REPRODUCE.ja.md)
 
+**Latest M4 Pro dataflow reproduction:** see [the matched FFT, audio, image and WHT protocol](docs/FFT_DATAFLOW.md#reproduce). Keep earlier studies and Phase 5 separate. Native Windows timing of the latest version is pending.
+
 For native Windows builds, library setup and sample collection, see the [Windows reproduction commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows).
 
 <a name="quick-start-build-and-check-offline"></a>
