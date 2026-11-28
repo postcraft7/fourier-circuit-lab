@@ -1,20 +1,21 @@
 //! Geometric Newton evaluation via two direct triangular Toeplitz products.
 //! Formula: OpenAI math §6 and NextFFTlab v0.2.0, complex_geometric.py (MIT).
-use super::{Complex, TAU};
+use super::fft::{Complex, Real};
+use std::f64::consts::TAU;
 
-fn mul(a: Complex, b: Complex) -> Complex {
+fn mul<T: Real>(a: Complex<T>, b: Complex<T>) -> Complex<T> {
     Complex {
         re: a.re * b.re - a.im * b.im,
         im: a.re * b.im + a.im * b.re,
     }
 }
 
-fn accumulate(sum: &mut Complex, value: Complex) {
+fn accumulate<T: Real>(sum: &mut Complex<T>, value: Complex<T>) {
     sum.re += value.re;
     sum.im += value.im;
 }
 
-fn reciprocal(a: Complex) -> Complex {
+fn reciprocal<T: Real>(a: Complex<T>) -> Complex<T> {
     let norm = a.re * a.re + a.im * a.im;
     Complex {
         re: a.re / norm,
@@ -22,21 +23,24 @@ fn reciprocal(a: Complex) -> Complex {
     }
 }
 
-pub(super) struct Newton<const N: usize> {
-    h: [Complex; N],
-    kernel: [Complex; N],
-    diagonal: [Complex; N],
+pub(super) struct Newton<const N: usize, T: Real = f64> {
+    h: [Complex<T>; N],
+    kernel: [Complex<T>; N],
+    diagonal: [Complex<T>; N],
 }
 
-impl<const N: usize> Newton<N> {
+impl<const N: usize, T: Real> Newton<N, T> {
     pub(super) fn new() -> Self {
-        let one = Complex { re: 1.0, im: 0.0 };
+        let one = Complex {
+            re: T::from_f64(1.0),
+            im: T::default(),
+        };
         let mut h = [one; N];
         let mut diagonal = [one; N];
         let mut c = one;
         for i in 1..N {
-            let prev = Complex::cis(-TAU * (i - 1) as f64 / N as f64);
-            let node = Complex::cis(-TAU * i as f64 / N as f64);
+            let prev = Complex::<T>::cis(-TAU * (i - 1) as f64 / N as f64);
+            let node = Complex::<T>::cis(-TAU * i as f64 / N as f64);
             c = mul(
                 c,
                 Complex {
@@ -47,7 +51,7 @@ impl<const N: usize> Newton<N> {
             h[i] = mul(
                 h[i - 1],
                 Complex {
-                    re: 1.0 - node.re,
+                    re: T::from_f64(1.0) - node.re,
                     im: -node.im,
                 },
             );
@@ -60,7 +64,7 @@ impl<const N: usize> Newton<N> {
         }
     }
 
-    pub(super) fn apply(&self, row: &mut [Complex; N]) {
+    pub(super) fn apply(&self, row: &mut [Complex<T>; N]) {
         let scaled = std::array::from_fn::<_, N, _>(|i| mul(row[i], self.h[i]));
         let mut upper = [Complex::default(); N];
         for (i, cell) in upper.iter_mut().enumerate() {
