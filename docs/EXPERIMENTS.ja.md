@@ -27,6 +27,8 @@
 
 ![WHT](figures/platform-wht.ja.svg)
 
+![固定回路の縮約](figures/phase4.ja.svg)
+
 </details>
 
 [再現手順](../REPRODUCE.ja.md) · [生データ](../results/raw/) · [派生指標](../results/derived/) · [今後の研究](ROADMAP.ja.md)

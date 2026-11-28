@@ -10,27 +10,9 @@
 
 **2.81倍の自作実装高速化。vDSPより9.4%短い処理時間。** Apple M4 Pro、2,048点、倍精度実数順変換、1スレッド、計画再利用時の実測です。同じ読み取り専用入力・自然順の呼び出し側出力を返す条件で、独立4プロセスのすべての中央値がvDSPより小さくなりました。同等に最適化した通常Rust FFTも同水準です。
 
-OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まった、非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
+OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まり、NextFFTlab v0.2.0を実装の参照とした非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
 
-[実測結果](#benchmarks) · [すぐ試す](#quickstart) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce)
-
-<a name="benchmarks"></a>
-
-## 最新の実測
-
-2026年11月28日・M4 Pro・計画再利用。数値は倍精度実数順変換の時間中央値（µs/変換）。4プロセス×24バッチ。短いほど高速です。
-
-| 実数点数 | 旧Newton8 | 最適化Newton由来 | 最適化通常FFT | RealFFT | vDSP |
-|---:|---:|---:|---:|---:|---:|
-| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
-| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
-| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
-
-8,192点のNewton由来とvDSPは測定分布が重なり、優劣は確定していません。ライブラリ固有の入出力配置を保持する場合は別条件です。
-
-![32ch音声全体、画像畳み込み、厳密WHTの最新比較](docs/figures/launch-apps.ja.svg)
-
-[最新の数式・測定分布・精度・再現手順](docs/FFT_DATAFLOW.ja.md) · [順変換の生CSV](results/raw/fft-dataflow-forward.csv) · [実用処理生ログ](results/raw/fft-dataflow-apps.jsonl) · [追加反復ログ](results/raw/fft-dataflow-latency.jsonl)
+[すぐ試す](#quickstart) · [実測結果](#benchmarks) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [開発支援](#support)
 
 <a name="quickstart"></a>
 
@@ -54,15 +36,37 @@ cargo run --locked --offline --release --example phase5 -- fft 64 2048 v4 newton
 ```rust
 use fft_research::kernels::{Algorithm, Complex, Cpu, RealPlan};
 
-let n = 2048;
-let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto).expect("valid FFT size");
-let input = vec![1.0_f64; n];
-let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
-plan.forward(&input, &mut bins); // DC ... Nyquist, natural order
-// Reuse plan and output storage for the next frame.
+fn main() {
+    let n = 2048;
+    let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto)
+        .expect("valid FFT size");
+    let input = vec![1.0_f64; n];
+    let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
+    plan.forward(&input, &mut bins);
+    // DC ... Nyquist; reuse plan and buffers for the next frame.
+    assert!((bins[0].re - n as f64).abs() < 1e-10);
+}
 ```
 
 通常方式は `Algorithm::Classical`、明示的SIMDを無効にする場合は `Cpu::Scalar`。最新実装の入口は [RealPlan](src/kernels/real.rs)、[複素FFT計画](src/kernels/mod.rs)、[有限体WHT](src/wht_kernel.rs)です。
+
+<a name="benchmarks"></a>
+
+## 最新の実測
+
+2026年11月28日・M4 Pro・計画再利用。数値は倍精度実数順変換の時間中央値（µs/変換）。4プロセス×24バッチ。短いほど高速です。
+
+| 実数点数 | 旧Newton8 | 最適化Newton由来 | 最適化通常FFT | RealFFT | vDSP |
+|---:|---:|---:|---:|---:|---:|
+| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
+| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
+| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
+
+8,192点のNewton由来とvDSPは測定分布が重なり、優劣は確定していません。ライブラリ固有の入出力配置を保持する場合は別条件です。
+
+![32ch音声全体、画像畳み込み、厳密WHTの最新比較](docs/figures/launch-apps.ja.svg)
+
+[最新の数式・測定分布・精度・再現手順](docs/FFT_DATAFLOW.ja.md) · [順変換の生CSV](results/raw/fft-dataflow-forward.csv) · [実用処理生ログ](results/raw/fft-dataflow-apps.jsonl) · [追加反復ログ](results/raw/fft-dataflow-latency.jsonl)
 
 <a name="applications"></a>
 
@@ -104,8 +108,6 @@ plan.forward(&input, &mut bins); // DC ... Nyquist, natural order
 - 内部1,024点複素FFTの6段を2段へ融合し、その区間の論理的読み書き192 → 64 KiB。実数対称ビンで回転を共有。
 - 2,048点スカラー指定経路でも8.106 → 2.832 µs。明示SIMD以前の仕事量削減が効いています（コンパイラの自動ベクトル化は許可）。
 - NEON / AVX2+FMA、音声リング、画像の転置スペクトル共有、有限体WHTの符号・置換の吸収。
-
-![初期固定回路における演算削減と通常WHTの比較](docs/figures/phase4.ja.svg)
 
 原論文の厳密二入力線形ゲートの上界は $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$（任意の $\varepsilon>0$）。現在の実装は固定サイズの構成要素と従来FFTの混合基数最適化で、通常の $O(n\log n)$ のままです。厳密巡回DFTの詰め込み・再帰候補も、256点の範囲では通常回路より多いゲートを要しました。今回の性能は理論の漸近優位や新アルゴリズムの独占的効果ではありません。
 

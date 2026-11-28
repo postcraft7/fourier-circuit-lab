@@ -27,6 +27,8 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 
 ![WHT](figures/platform-wht.svg)
 
+![Fixed-circuit reduction](figures/phase4.svg)
+
 </details>
 
 [Reproduce](../REPRODUCE.md) · [Raw data](../results/raw/) · [Derived metrics](../results/derived/) · [Roadmap](ROADMAP.md)

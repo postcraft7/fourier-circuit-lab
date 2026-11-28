@@ -12,25 +12,7 @@ An independent Rust research library for fast real and complex FFTs, exact finit
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
-[Benchmarks](#benchmarks) · [Quick start](#quickstart) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce)
-
-<a name="benchmarks"></a>
-
-## Latest measurements
-
-November 28, 2026 · M4 Pro · warm plans · float64 real forward FFT. Median µs/transform, four independent processes × 24 batches. Lower is better.
-
-| Real points | Earlier Newton-8 | Optimized Newton-derived | Optimized classical | RealFFT | vDSP |
-|---:|---:|---:|---:|---:|---:|
-| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
-| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
-| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
-
-At 8,192 points the Newton-derived and vDSP distributions overlap. Keeping a library's native buffer format between stages changes the contract and needs separate measurement.
-
-![Latest 32-channel audio, image convolution and repeated exact WHT comparisons](docs/figures/launch-apps.svg)
-
-[Full latest report](docs/FFT_DATAFLOW.md) · [Forward FFT raw CSV](results/raw/fft-dataflow-forward.csv) · [Application raw samples](results/raw/fft-dataflow-apps.jsonl) · [Independent latency follow-up](results/raw/fft-dataflow-latency.jsonl)
+[Quick start](#quickstart) · [Benchmarks](#benchmarks) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support](#support)
 
 <a name="quickstart"></a>
 
@@ -54,15 +36,37 @@ The crate is named `fft_research`. Use a local checkout as a path dependency; it
 ```rust
 use fft_research::kernels::{Algorithm, Complex, Cpu, RealPlan};
 
-let n = 2048;
-let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto).expect("valid FFT size");
-let input = vec![1.0_f64; n];
-let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
-plan.forward(&input, &mut bins); // DC ... Nyquist, natural order
-// Reuse plan and output storage for the next frame.
+fn main() {
+    let n = 2048;
+    let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto)
+        .expect("valid FFT size");
+    let input = vec![1.0_f64; n];
+    let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
+    plan.forward(&input, &mut bins);
+    // DC ... Nyquist; reuse plan and buffers for the next frame.
+    assert!((bins[0].re - n as f64).abs() < 1e-10);
+}
 ```
 
 Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scalar` to disable explicit SIMD dispatch. See [RealPlan](src/kernels/real.rs), [complex FFT plans](src/kernels/mod.rs) and [exact WHT](src/wht_kernel.rs).
+
+<a name="benchmarks"></a>
+
+## Latest measurements
+
+November 28, 2026 · M4 Pro · warm plans · float64 real forward FFT. Median µs/transform, four independent processes × 24 batches. Lower is better.
+
+| Real points | Earlier Newton-8 | Optimized Newton-derived | Optimized classical | RealFFT | vDSP |
+|---:|---:|---:|---:|---:|---:|
+| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
+| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
+| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
+
+At 8,192 points the Newton-derived and vDSP distributions overlap. Keeping a library's native buffer format between stages changes the contract and needs separate measurement.
+
+![Latest 32-channel audio, image convolution and repeated exact WHT comparisons](docs/figures/launch-apps.svg)
+
+[Full latest report](docs/FFT_DATAFLOW.md) · [Forward FFT raw CSV](results/raw/fft-dataflow-forward.csv) · [Application raw samples](results/raw/fft-dataflow-apps.jsonl) · [Independent latency follow-up](results/raw/fft-dataflow-latency.jsonl)
 
 <a name="applications"></a>
 
@@ -104,8 +108,6 @@ Earlier flag-count experiments favored direct enumeration for small cohorts, spa
 - Fuse six passes into two in the internal 1,024-point complex FFT, reducing logical read/write traffic in that interval from 192 to 64 KiB; share real-spectrum rotations across reflected bins.
 - Even with explicit SIMD disabled, the 2,048-point scalar-dispatch path improves from 8.106 to 2.832 µs (compiler auto-vectorization allowed).
 - Use NEON / AVX2+FMA, a ring for audio history, persistent transposed image spectra, and fuse WHT signs and permutations.
-
-![Earlier fixed-circuit reduction, compared with classical WHT](docs/figures/phase4.svg)
 
 The preprint proves an exact binary-linear-gate upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$. Our fixed-component and mixed-radix implementation remains $O(n\log n)$. The bounded 256-point cyclic DFT packing/recursion candidates also used more gates than classical. The latest wins do not establish the theorem's practical asymptotic advantage or a uniquely new FFT algorithm.
 
