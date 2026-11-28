@@ -6,8 +6,40 @@ use super::{
 const REVERSE8: [usize; 8] = [0, 4, 2, 6, 1, 5, 3, 7];
 
 #[inline(always)]
-pub(super) fn packed<V: Lane>(core: &Core<V::S>, x: &mut [V::S]) {
+fn split_group<V: Lane>(
+    core: &Core<V::S>,
+    re: &mut [V::S],
+    im: &mut [V::S],
+    rows: usize,
+    base: usize,
+) {
+    let x = std::array::from_fn(|j| C {
+        re: V::gather(|k| re[j * rows + base + k]),
+        im: V::gather(|k| im[j * rows + base + k]),
+    });
+    for (j, z) in leaf::leaf(x, core.weights.as_deref())
+        .into_iter()
+        .enumerate()
+    {
+        z.re.scatter(|k, v| re[j * rows + base + k] = v);
+        z.im.scatter(|k, v| im[j * rows + base + k] = v);
+    }
+}
+#[inline(always)]
+pub(super) fn packed<V: Lane>(core: &Core<V::S>, x: &mut [V::S], split_planes: bool) {
     let w = V::WIDTH;
+    if split_planes {
+        let rows = x.len() / 16;
+        let (re, im) = x.split_at_mut(8 * rows);
+        let end = rows / w * w;
+        for base in (0..end).step_by(w) {
+            split_group::<V>(core, re, im, rows, base);
+        }
+        for base in end..rows {
+            split_group::<Scalar<V::S>>(core, re, im, rows, base);
+        }
+        return;
+    }
     for tile in x.chunks_exact_mut(16 * w) {
         let a = std::array::from_fn(|j| C {
             re: V::gather(|k| tile[2 * j * w + k]),

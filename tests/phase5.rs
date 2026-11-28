@@ -62,6 +62,11 @@ fn check<T: KernelFloat>(tol: f64) {
                         p.forward_packed8(&mut tile);
                         p.unpack8(&tile, &mut got[..len]);
                         close(&got[..len], &expected[..len]);
+                        let mut planes = vec![T::default(); 2 * x.len()];
+                        p.pack_split8(&x, &mut planes);
+                        p.forward_split8(&mut planes);
+                        p.unpack_split8(&planes, &mut got);
+                        close(&got, &expected);
                     }
                 }
             }

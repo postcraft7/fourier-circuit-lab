@@ -37,17 +37,29 @@ fn fft<T: KernelFloat>(n: usize, alg: Algorithm, var: Variant, layout: &str) {
     let mut math = [0u64; 101];
     let mut pack = [0u64; 101];
     let mut unpack = [0u64; 101];
-    let mut tile = vec![T::default(); if layout == "packed" { 2 * out.len() } else { 0 }];
+    let mut tile = vec![T::default(); if layout != "aos" { 2 * out.len() } else { 0 }];
     let before = allocations::calls();
     for i in 0..117 {
         out.copy_from_slice(&input);
         let start = Instant::now();
-        if layout == "packed" {
-            p.pack8(black_box(&out), black_box(&mut tile));
+        if layout != "aos" {
+            if layout == "soa" {
+                p.pack_split8(black_box(&out), black_box(&mut tile));
+            } else {
+                p.pack8(black_box(&out), black_box(&mut tile));
+            }
             let a = Instant::now();
-            p.forward_packed8(black_box(&mut tile));
+            if layout == "soa" {
+                p.forward_split8(black_box(&mut tile));
+            } else {
+                p.forward_packed8(black_box(&mut tile));
+            }
             let b = Instant::now();
-            p.unpack8(black_box(&tile), black_box(&mut out));
+            if layout == "soa" {
+                p.unpack_split8(black_box(&tile), black_box(&mut out));
+            } else {
+                p.unpack8(black_box(&tile), black_box(&mut out));
+            }
             let end = Instant::now();
             if i >= 16 {
                 pack[i - 16] = (a - start).as_nanos() as u64;
@@ -77,7 +89,7 @@ fn fft<T: KernelFloat>(n: usize, alg: Algorithm, var: Variant, layout: &str) {
     let rel = (sq / norm).sqrt();
     let tol = if size_of::<T>() == 4 { 2e-5 } else { 2e-11 };
     assert!(rel <= tol && max <= tol * peak.max(1.));
-    let extra = if layout == "packed" {
+    let extra = if layout != "aos" {
         format!(r#","kernel_ns":{math:?},"pack_ns":{pack:?},"unpack_ns":{unpack:?}"#)
     } else {
         String::new()
@@ -221,7 +233,7 @@ fn main() {
             n,
             v,
             alg @ ("radix2" | "newton8"),
-            layout @ ("aos" | "packed"),
+            layout @ ("aos" | "packed" | "soa"),
         ] => {
             let n = n.parse().unwrap();
             let v = Variant::parse(v).unwrap();
@@ -237,7 +249,7 @@ fn main() {
             }
         }
         _ => panic!(
-            "expected fft BITS N v0..v4 radix2|newton8 aos|packed, toeplitz BITS, or wht v0|v1|v4 classical|contracted"
+            "expected fft BITS N v0..v4 radix2|newton8 aos|packed|soa, toeplitz BITS, or wht v0|v1|v4 classical|contracted"
         ),
     }
 }

@@ -55,7 +55,7 @@ pub struct Dispatch<T: Real> {
     width: usize,
     run: unsafe fn(&mut Core<T>, &mut [Complex<T>], bool),
     columns: ColumnTransform<T>,
-    packed: unsafe fn(&Core<T>, &mut [T]),
+    packed: unsafe fn(&Core<T>, &mut [T], bool),
 }
 pub trait KernelFloat: Real + Into<f64> {
     #[doc(hidden)]
@@ -85,8 +85,8 @@ macro_rules! precision {
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
-            pub(super) unsafe fn packed(core: &Core<$t>, x: &mut [$t]) {
-                engine::packed::<$v>(core, x);
+            pub(super) unsafe fn packed(core: &Core<$t>, x: &mut [$t], split: bool) {
+                engine::packed::<$v>(core, x, split);
             }
         }
         impl KernelFloat for $t {
@@ -281,9 +281,44 @@ impl<T: KernelFloat> Plan<T> {
             }
         }
     }
+    /// Forward transforms on two whole-batch SoA planes in one slice. The real
+    /// plane precedes the imaginary plane. Each contains eight bins of adjacent rows.
+    pub fn forward_split8(&self, planes: &mut [T]) {
+        assert!(self.core.n == 8 && matches!(self.core.variant, Variant::Across | Variant::Fused));
+        assert!(planes.len().is_multiple_of(16));
+        unsafe { (self.dispatch.packed)(&self.core, planes, true) }
+    }
+    pub fn pack_split8(&self, input: &[Complex<T>], planes: &mut [T]) {
+        assert_eq!(self.core.n, 8);
+        assert!(input.len().is_multiple_of(8));
+        assert_eq!(planes.len(), 2 * input.len());
+        let rows = input.len() / 8;
+        let (re, im) = planes.split_at_mut(input.len());
+        for (k, row) in input.as_chunks::<8>().0.iter().enumerate() {
+            for (j, z) in row.iter().enumerate() {
+                re[j * rows + k] = z.re;
+                im[j * rows + k] = z.im;
+            }
+        }
+    }
+    pub fn unpack_split8(&self, planes: &[T], output: &mut [Complex<T>]) {
+        assert_eq!(self.core.n, 8);
+        assert!(output.len().is_multiple_of(8));
+        assert_eq!(planes.len(), 2 * output.len());
+        let rows = output.len() / 8;
+        let (re, im) = planes.split_at(output.len());
+        for (k, row) in output.as_chunks_mut::<8>().0.iter_mut().enumerate() {
+            for (j, z) in row.iter_mut().enumerate() {
+                *z = Complex {
+                    re: re[j * rows + k],
+                    im: im[j * rows + k],
+                };
+            }
+        }
+    }
     pub fn forward_packed8(&self, tiles: &mut [T]) {
         assert!(self.core.n == 8 && matches!(self.core.variant, Variant::Across | Variant::Fused));
         assert!(tiles.len().is_multiple_of(16 * self.lanes()));
-        unsafe { (self.dispatch.packed)(&self.core, tiles) }
+        unsafe { (self.dispatch.packed)(&self.core, tiles, false) }
     }
 }
