@@ -6,9 +6,11 @@ English · [日本語](README.ja.md)
 
 An independent Rust research library for fast real and complex FFTs, exact finite-field Walsh–Hadamard transforms, and reusable signal-processing plans. Dependency-free Rust core · NEON / AVX2+FMA / scalar paths · open benchmark protocols, accuracy checks and raw samples.
 
-![2,048-point real float64 FFT on M4 Pro: Newton-derived Rust 2.073 µs, classical Rust 2.067 µs, vDSP 2.288 µs, RealFFT 2.576 µs](docs/figures/launch-fft.svg)
+**On M4 Pro, our float64 real forward FFT beat both RealFFT and vDSP at 13 of 15 power-of-two sizes.** It led from 128 through 524,288 points with warmed plans. In float32 it led both at 2,048 points. The planner also accepts odd and composite lengths. [Results by size, precision and direction](docs/TRANSFORM_RANGE.md)
 
-**2.81× faster than our previous implementation; 9.4% less time than vDSP.** Measured on Apple M4 Pro for a 2,048-point float64 real forward transform, one thread, reused plans, identical read-only input and caller-owned natural-order output. The Newton-derived path led vDSP in all four independent process medians. Our equally optimized classical FFT is just as fast.
+![PR #11, 2,048-point real float64 FFT on M4 Pro: Newton-derived Rust 2.073 µs, classical Rust 2.067 µs, vDSP 2.288 µs, RealFFT 2.576 µs](docs/figures/launch-fft.svg)
+
+**PR #11 reduced time by 9.4% against vDSP and was 2.81× faster than its predecessor.** Measured on Apple M4 Pro for a 2,048-point float64 real forward transform, one thread, reused plans, identical read-only input and caller-owned natural-order output. The Newton-derived path led vDSP in all four independent process medians. Our equally optimized classical FFT is just as fast.
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
@@ -27,11 +29,11 @@ cargo test --locked --offline --release --test phase5
 cargo run --locked --offline --release --example phase5 -- fft 64 2048 v4 newton8 aos
 ```
 
-The last command measures a **complex FFT** kernel locally, a different contract from the real FFT table above. See the [latest measurement protocol](docs/FFT_DATAFLOW.md#reproduce) to benchmark real FFTs against external libraries.
+The last command measures a **complex FFT** kernel locally, a different contract from the real FFT table above. To compare real FFTs with external libraries, run the size sweep. [Measurement protocol](docs/TRANSFORM_RANGE.md#reproduce)
 
 ### Use the Rust API
 
-The crate is named `fft_research`. Use a local checkout as a path dependency; it is not published to crates.io. The experimental real FFT takes power-of-two sizes N ≥ 16 and returns N/2+1 unnormalized one-sided bins. CPU dispatch happens when creating the plan. Reuse the plan and buffers for forward and inverse transforms.
+The crate is named `fft_research`. Use a local checkout as a path dependency; it is not published to crates.io. The real FFT accepts any positive representable length N and returns `floor(N/2)+1` unnormalized one-sided bins per channel. Only even N has a Nyquist bin. CPU dispatch happens when creating the plan. Reuse the plan and buffers for forward and inverse transforms.
 
 ```rust
 use fft_research::kernels::{Algorithm, Complex, Cpu, RealPlan};
@@ -54,6 +56,10 @@ Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scala
 
 ## Latest measurements
 
+The November 29 range study covers float32 and float64, forward and inverse, 64 to 1,048,576 points plus 17 non-power-of-two sizes. At 8,192 points the float64 forward medians were 9.777 µs for Newton8, 10.861 µs for vDSP and 12.702 µs for RealFFT. [All sizes and reproduction commands](docs/TRANSFORM_RANGE.md)
+
+### PR #11 measurements
+
 November 28, 2026 · M4 Pro · warm plans · float64 real forward FFT. Median µs/transform, four independent processes × 24 batches. Lower is better.
 
 | Real points | Earlier Newton-8 | Optimized Newton-derived | Optimized classical | RealFFT | vDSP |
@@ -62,11 +68,11 @@ November 28, 2026 · M4 Pro · warm plans · float64 real forward FFT. Median µ
 | 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
 | 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
 
-At 8,192 points the Newton-derived and vDSP distributions overlap. Keeping a library's native buffer format between stages changes the contract and needs separate measurement.
+In the PR #11 runs the 8,192-point Newton-derived and vDSP distributions overlapped. Keeping a library's native buffer format between stages changes the contract and needs separate measurement.
 
-![Latest 32-channel audio, image convolution and repeated exact WHT comparisons](docs/figures/launch-apps.svg)
+![PR #11 32-channel audio, image convolution and repeated exact WHT comparisons](docs/figures/launch-apps.svg)
 
-[Full latest report](docs/FFT_DATAFLOW.md) · [Forward FFT raw CSV](results/raw/fft-dataflow-forward.csv) · [Application raw samples](results/raw/fft-dataflow-apps.jsonl) · [Independent latency follow-up](results/raw/fft-dataflow-latency.jsonl)
+[PR #11 report](docs/FFT_DATAFLOW.md) · [Forward FFT raw CSV](results/raw/fft-dataflow-forward.csv) · [Application raw samples](results/raw/fft-dataflow-apps.jsonl) · [Independent latency follow-up](results/raw/fft-dataflow-latency.jsonl)
 
 <a name="applications"></a>
 
@@ -76,7 +82,7 @@ At 8,192 points the Newton-derived and vDSP distributions overlap. Keeping a lib
 
 ### Audio — multi-channel, low-latency DSP
 
-At 48 kHz, 2,048 points and a 512-sample hop, the complete sequential 32-channel pipeline dropped from **445.646 to 230.041 µs** (matched vDSP: 248.083 µs). This includes windowing, FFT, magnitudes, EQ, inverse FFT and overlap-add. A three-hop ring also removes history shifts. The saved CPU time may leave more room for effects or analysis; device round-trip latency, maximum channel capacity and power are unmeasured. The additional one-channel study found p99 comparable to vDSP.
+In PR #11, at 48 kHz, 2,048 points and a 512-sample hop, the complete sequential 32-channel pipeline dropped from **445.646 to 230.041 µs** (matched vDSP: 248.083 µs). This includes windowing, FFT, magnitudes, EQ, inverse FFT and overlap-add. A three-hop ring also removes history shifts. The saved CPU time may leave more room for effects or analysis; device round-trip latency, maximum channel capacity and power are unmeasured. The additional one-channel study found p99 comparable to vDSP.
 
 [Earlier audio comparison](docs/AUDIO_BACKENDS.md) · [Listen to the radio-filter demo](docs/media/fourier-radio-ab.mp3)
 
@@ -84,7 +90,7 @@ At 48 kHz, 2,048 points and a 512-sample hop, the complete sequential 32-channel
 
 ### Images — large nonseparable filters under a memory budget
 
-At 1,024², a reused 63² kernel and matched 256² FFT tiles, the latest Mac Newton-derived pipeline dropped from **16.607 to 8.428 ms**. Classical Rust: 8.336 ms; vDSP: 7.942 ms; RealFFT: 8.652 ms. The Rust path is close to existing libraries, but vDSP still leads and the new path uses about 242 KiB more reusable numerical storage than its previous version.
+At 1,024², a reused 63² kernel and matched 256² FFT tiles, the PR #11 Mac Newton-derived pipeline dropped from **16.607 to 8.428 ms**. Classical Rust: 8.336 ms; vDSP: 7.942 ms; RealFFT: 8.652 ms. The Rust path is close to existing libraries, but vDSP still leads and the new path uses about 242 KiB more reusable numerical storage than its previous version.
 
 ![Saved Newton hybrid image output and error against the exact spatial reference, with a separate magnified error scale](docs/figures/image-hybrid-output.svg)
 
@@ -96,7 +102,9 @@ Earlier matched native-real-FFT studies found that tiling a 963² image reduced 
 
 ### Exact WHT and analytics — search for better schedules
 
-In a separate 16-process-pair repeat of the 256-point × 512-row finite-field WHT, the contraction-derived axis schedule had the lower process median in 15 pairs (pooled medians 85.375 vs 90.667 µs, both p99 111.625 µs). Local arithmetic counts are identical; axis order may affect data movement. All 131,072 fixture outputs match exactly.
+The schedule search now compares all 2,520 axis orders for a 256-point WHT. Reusing the selected row plan on both axes of a 65,536-point transform gave 95.708 µs, versus 118.375 µs for a conventional 16-stage WHT. [WHT measurements and raw samples](docs/TRANSFORM_RANGE.md#applications-and-accuracy)
+
+In a separate PR #11 repeat of 16 process pairs, for the 256-point × 512-row finite-field WHT, the contraction-derived axis schedule had the lower process median in 15 pairs (pooled medians 85.375 vs 90.667 µs, both p99 111.625 µs). Local arithmetic counts are identical; axis order may affect data movement. All 131,072 fixture outputs match exactly.
 
 Earlier flag-count experiments favored direct enumeration for small cohorts, sparse counts for sparse masks, and ordinary WHT for dense masks. The latest WHT kernel's impact on the whole flag pipeline remains to be measured. [Flag experiments](docs/WORKLOAD_STUDY.md#flag-counts)
 
@@ -121,8 +129,8 @@ The long-term goal is a **circuit-to-CPU optimization lab** that searches comput
 
 | Research direction | Potential engineering benefit |
 |---|---|
-| Size/precision/CPU sweeps; native Windows AVX2 validation | Find winning regions and select a safe backend |
-| Axis ordering, mixed radices and layout search | Reduce cache pressure, memory traffic and workspace |
+| Extend the size and precision sweeps to native Windows AVX2 | Find winning regions and select a safe backend |
+| Test learned WHT axis orders on other CPUs and explore FFT layouts | Reduce cache pressure, memory traffic and workspace |
 | Fuse transforms with surrounding audio/image stages | Reduce end-to-end compute and intermediate buffers |
 | Code generation, larger exact circuits and saving recursion | Test when the mathematical savings become CPU savings |
 
@@ -132,11 +140,11 @@ These are research targets, not claims of delivered speed, energy savings or dev
 
 ## Reproduce, challenge, contribute
 
-Latest optimized timings are on M4 Pro. x86-64 AVX2+FMA integration tests ran under Rosetta and the Windows target compiled; native Windows timings for the latest implementation are pending. Earlier versions were measured on Ryzen 7 5825U. The latest PR reports 37 passing tests, 70-digit audio references, full-pixel checks across 65 image geometries and exact WHT fixture equality.
+The size sweep was measured on M4 Pro. All 44 tests passed in both debug and release, including independent FFT and exact WHT checks. Audio was checked against 70-digit references and every pixel across 65 image geometries was compared. Fourteen x86-64 integration tests passed with AVX2/FMA under Rosetta. The Windows GNU targets passed cross-target type checks. Native Ryzen 7 5825U timings are available for earlier implementations and pending for this one.
 
 | Find | Read |
 |---|---|
-| Latest benchmarks and how to rerun them | [FFT_DATAFLOW](docs/FFT_DATAFLOW.md) |
+| Size sweeps, WHT schedules and hardware counters | [Results and Windows commands](docs/TRANSFORM_RANGE.md) |
 | Optimization stages and older comparisons | [Phase 5](docs/PHASE5.md) · [Experiment index](docs/EXPERIMENTS.md) |
 | Earlier Windows hardware results | [Windows benchmarks](docs/WINDOWS_BENCHMARK.md) · [Tiled images](docs/IMAGE_HYBRID_WINDOWS.md) |
 | Full reproduction instructions and archived evidence | [REPRODUCE](REPRODUCE.md) · [Raw samples](results/raw/) |

@@ -6,7 +6,8 @@
 
 | 段階 | 主な成果と資料 |
 |---|---|
-| 最新データフロー最適化（#11） | [数式・実測・精度](FFT_DATAFLOW.ja.md) — M4 Pro。最新Windows実機計時は未実施 |
+| サイズ別FFTとWHTの軸順序 | [64～1,048,576点、任意長、音声、厳密WHT、実機カウンタ](TRANSFORM_RANGE.ja.md) |
+| データフロー最適化（#11） | [数式・実測・精度](FFT_DATAFLOW.ja.md) — M4 Pro。最新Windows実機計時は未実施 |
 | Phase 5（#10） | [固定長・SIMD・レイアウト・融合](PHASE5.ja.md) — M4 Pro |
 | 初期の両機種タイル実験（#5・#8） | [Mac](IMAGE_HYBRID.ja.md) · [Windows](IMAGE_HYBRID_WINDOWS.ja.md) · [同条件比較図](figures/platform-tiled-image.ja.svg) · [パディング](figures/platform-tiled-padding.ja.svg) |
 | 初期の音声・画像・フラグ・WHT（#3・#6） | [音声](AUDIO_BACKENDS.ja.md) · [Windows](WINDOWS_BENCHMARK.ja.md) · [画像・フラグ](WORKLOAD_STUDY.ja.md) · [WHT同条件](CPP_BENCHMARK.ja.md) |
