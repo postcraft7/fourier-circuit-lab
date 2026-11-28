@@ -3,7 +3,9 @@
 //! All public transforms accept canonical residues in [0, MODULUS). The
 //! transform order is the natural binary character order and the forward
 //! transform is unnormalized.
+pub mod kernels;
 mod square;
+pub mod wht_kernel;
 
 pub use square::{FIXED_ROW_LEN, FIXED_ROWS, FixedPlan};
 

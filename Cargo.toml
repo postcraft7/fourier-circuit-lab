@@ -9,3 +9,4 @@ license = "Apache-2.0"
 
 [features]
 fftw = []
+assembly-audit = []

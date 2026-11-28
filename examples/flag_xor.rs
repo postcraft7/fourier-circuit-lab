@@ -3,6 +3,10 @@ use fft_research::{
     FIXED_ROW_LEN, FixedPlan, MODULUS, classical_in_place, inverse_classical_in_place,
 };
 use std::error::Error;
+#[path = "support/allocations.rs"]
+mod allocations;
+#[path = "flag_xor/phase5.rs"]
+mod phase5;
 #[path = "flag_xor/study.rs"]
 mod study;
 
@@ -97,9 +101,15 @@ fn compare(a: &[u8], b: &[u8]) -> Result<Counts, Box<dyn Error>> {
 fn main() -> Result<(), Box<dyn Error>> {
     match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => {}
+        [arg, method, cohorts] if arg == "--phase5" => {
+            return phase5::bench(method, cohorts.parse()?);
+        }
         [arg] if arg == "--bench" => return study::bench(0),
         [arg, rotation] if arg == "--bench" => return study::bench(rotation.parse()?),
-        _ => return Err("usage: flag_xor [--bench [rotation]]".into()),
+        _ => return Err(
+            "usage: flag_xor [--bench [rotation] | --phase5 reference|classical|contracted 1|4|32]"
+                .into(),
+        ),
     }
     let counts = compare(&A, &B)?;
     let total: u32 = counts.iter().sum();

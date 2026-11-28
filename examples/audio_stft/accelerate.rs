@@ -1,5 +1,6 @@
 //! Apple vDSP real FFT. Application bins are unscaled, one-sided complex values.
-use super::super::fft::{Complex, Real};
+use super::super::fft::Complex;
+use fft_research::kernels::KernelFloat;
 use std::ffi::c_void;
 use std::ptr::NonNull;
 
@@ -31,7 +32,7 @@ unsafe extern "C" {
     );
 }
 
-pub(super) trait Sample: Real + Into<f64> {
+pub(super) trait Sample: KernelFloat {
     const BITS: usize;
     fn create(log2_n: usize) -> *mut c_void;
     unsafe fn destroy(plan: *mut c_void);

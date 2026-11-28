@@ -12,6 +12,7 @@ use super::{
     fft::{Complex, Fft},
     newton::Newton,
 };
+use fft_research::kernels::{Algorithm, Cpu, RealPlan};
 #[cfg(windows)]
 use native::Fftw as NativeFft;
 use native::Sample;
@@ -28,11 +29,16 @@ const NATIVE_METHOD: &str = "fftw";
 enum Method {
     Radix2,
     Newton8,
+    Fast(Algorithm, bool),
     Native,
 }
 impl Method {
     fn parse(s: &str) -> io::Result<Self> {
         match s {
+            "p5-radix2" => Ok(Self::Fast(Algorithm::Classical, false)),
+            "p5-newton8" => Ok(Self::Fast(Algorithm::Newton8, false)),
+            "p5-batch-radix2" => Ok(Self::Fast(Algorithm::Classical, true)),
+            "p5-batch-newton8" => Ok(Self::Fast(Algorithm::Newton8, true)),
             "radix2" => Ok(Self::Radix2),
             "newton8" => Ok(Self::Newton8),
             NATIVE_METHOD => Ok(Self::Native),
@@ -47,10 +53,14 @@ enum Transform<T: Sample> {
         leaf: Option<Box<Newton<8, T>>>,
     },
     Real(NativeFft<T>),
+    Fast(Box<RealPlan<T>>),
 }
 impl<T: Sample> Transform<T> {
     fn new(n: usize, method: Method) -> Self {
         match method {
+            Method::Fast(alg, _) => {
+                Self::Fast(Box::new(RealPlan::new(n, 1, alg, Cpu::Auto).unwrap()))
+            }
             Method::Native => Self::Real(NativeFft::new(n)),
             _ => Self::Complex {
                 fft: Fft::new(n),
@@ -61,6 +71,7 @@ impl<T: Sample> Transform<T> {
     }
     fn forward(&mut self, x: &[T], bins: &mut [Complex<T>]) {
         match self {
+            Self::Fast(fft) => fft.forward(x, bins),
             Self::Real(fft) => fft.forward(x, bins),
             Self::Complex { fft, row, leaf } => {
                 assert_eq!(x.len(), row.len());
@@ -81,6 +92,7 @@ impl<T: Sample> Transform<T> {
     }
     fn inverse(&mut self, bins: &[Complex<T>], x: &mut [T]) {
         match self {
+            Self::Fast(fft) => fft.inverse(bins, x),
             Self::Real(fft) => fft.inverse(bins, x),
             Self::Complex { fft, row, .. } => {
                 let n = row.len();
@@ -104,6 +116,7 @@ impl<T: Sample> Transform<T> {
     fn bytes(&self, n: usize) -> (usize, usize) {
         let scalar = size_of::<T>();
         match self {
+            Self::Fast(plan) => (plan.heap_bytes(), 0),
             #[cfg(target_os = "macos")]
             Self::Real(_) => (0, n * scalar),
             #[cfg(windows)]
@@ -159,6 +172,9 @@ impl<T: Sample> Channel<T> {
 }
 impl<T: Sample> Stream<T> {
     fn new(n: usize, fft: Transform<T>) -> Self {
+        Self::with_channels(n, fft, 1)
+    }
+    fn with_channels(n: usize, fft: Transform<T>, channels: usize) -> Self {
         let window: Vec<_> = (0..n)
             .map(|j| 0.5 - 0.5 * (TAU * j as f64 / n as f64).cos())
             .collect();
@@ -180,60 +196,80 @@ impl<T: Sample> Stream<T> {
                 .map(|i| T::from_f64(radio_gain(i as f64 * RATE as f64 / n as f64)))
                 .collect(),
             weight,
-            frame: vec![T::default(); n],
-            bins: vec![Complex::default(); n / 2 + 1],
+            frame: vec![T::default(); n * channels],
+            bins: vec![Complex::default(); (n / 2 + 1) * channels],
         }
     }
 
     // Output is delayed by three hops. All buffer allocation and coefficient generation precede this call.
     fn block(&mut self, channel: &mut Channel<T>, input: &[T]) {
+        self.block_group(std::slice::from_mut(channel), input);
+    }
+    fn block_group(&mut self, channels: &mut [Channel<T>], inputs: &[T]) {
         let n = self.win.len();
         let h = n / 4;
-        assert_eq!(input.len(), h);
-        channel.history.copy_within(h.., 0);
-        channel.history[n - h..].copy_from_slice(input);
-        for ((v, &x), &win) in self.frame.iter_mut().zip(&channel.history).zip(&self.win) {
-            *v = x * win;
+        assert_eq!(inputs.len(), h * channels.len());
+        assert_eq!(self.frame.len(), n * channels.len());
+        for ((channel, input), frame) in channels
+            .iter_mut()
+            .zip(inputs.chunks_exact(h))
+            .zip(self.frame.chunks_exact_mut(n))
+        {
+            channel.history.copy_within(h.., 0);
+            channel.history[n - h..].copy_from_slice(input);
+            for ((v, &x), &w) in frame.iter_mut().zip(&channel.history).zip(&self.win) {
+                *v = x * w;
+            }
         }
         self.fft.forward(&self.frame, &mut self.bins);
-        let single = T::from_f64(4.0 / n as f64);
-        let endpoint = T::from_f64(2.0 / n as f64);
-        for (k, ((z, m), &gain)) in self
-            .bins
+        let single = T::from_f64(4. / n as f64);
+        let endpoint = T::from_f64(2. / n as f64);
+        for (channel, bins) in channels
             .iter_mut()
-            .zip(&mut channel.amplitudes)
-            .zip(&self.gain)
-            .enumerate()
+            .zip(self.bins.chunks_exact_mut(n / 2 + 1))
         {
-            *m = z.magnitude()
-                * if k == 0 || k == n / 2 {
-                    endpoint
-                } else {
-                    single
-                };
-            z.re = z.re * gain;
-            z.im = z.im * gain;
+            for (k, ((z, m), &gain)) in bins
+                .iter_mut()
+                .zip(&mut channel.amplitudes)
+                .zip(&self.gain)
+                .enumerate()
+            {
+                *m = z.magnitude()
+                    * if k == 0 || k == n / 2 {
+                        endpoint
+                    } else {
+                        single
+                    };
+                z.re = z.re * gain;
+                z.im = z.im * gain;
+            }
         }
         self.fft.inverse(&self.bins, &mut self.frame);
-        for ((d, &v), &w) in channel.overlap.iter_mut().zip(&self.frame).zip(&self.win) {
-            *d += v * w;
+        for (channel, frame) in channels.iter_mut().zip(self.frame.chunks_exact(n)) {
+            for ((d, &v), &w) in channel.overlap.iter_mut().zip(frame).zip(&self.win) {
+                *d += v * w;
+            }
+            for ((y, &v), &norm) in channel
+                .output
+                .iter_mut()
+                .zip(&channel.overlap)
+                .zip(&self.weight)
+            {
+                *y = v * norm;
+            }
+            channel.overlap.copy_within(h.., 0);
+            channel.overlap[n - h..].fill(T::default());
         }
-        for ((y, &v), &norm) in channel
-            .output
-            .iter_mut()
-            .zip(&channel.overlap)
-            .zip(&self.weight)
-        {
-            *y = v * norm;
-        }
-        channel.overlap.copy_within(h.., 0);
-        channel.overlap[n - h..].fill(T::default());
     }
     fn known_stream_bytes(&self, channels: usize) -> usize {
-        let n = self.frame.len();
+        let n = self.win.len();
         let h = n / 4;
         // Includes external hop inputs and both caller-visible outputs on each channel.
-        let common = self.win.len() + self.gain.len() + self.weight.len() + n + 2 * self.bins.len();
+        let common = self.win.len()
+            + self.gain.len()
+            + self.weight.len()
+            + self.frame.len()
+            + 2 * self.bins.len();
         let per_channel = 2 * n + 2 * h + n / 2 + 1;
         (common + channels * per_channel) * size_of::<T>()
     }
@@ -286,30 +322,52 @@ fn bench<T: Sample>(method: Method, n: usize, channels: usize) {
         }
     }
     let start = Instant::now();
-    let mut stream = Stream::new(n, fft);
+    let batched = matches!(method, Method::Fast(_, true)) && channels > 1;
+    let mut stream = if let Method::Fast(alg, true) = method
+        && batched
+    {
+        drop(fft);
+        Stream::with_channels(
+            n,
+            Transform::Fast(Box::new(
+                RealPlan::new(n, channels, alg, Cpu::Auto).unwrap(),
+            )),
+            channels,
+        )
+    } else {
+        Stream::new(n, fft)
+    };
+    let (stream_plan, stream_fft_work) = stream.fft.bytes(n);
     let mut states: Vec<_> = (0..channels).map(|_| Channel::new(n)).collect();
     let mut inputs = vec![T::default(); h * channels];
     let stream_setup_ns = start.elapsed().as_nanos();
     let stream_bytes = stream.known_stream_bytes(channels);
     const WARM: usize = 64;
     let mut samples = vec![0u64; 512];
+    let before = crate::allocations::calls();
     for i in 0..WARM + samples.len() {
         for x in &mut inputs {
             *x = noise.sample();
         }
         let start = Instant::now();
-        for (state, input) in states.iter_mut().zip(inputs.chunks_exact(h)) {
-            stream.block(state, black_box(input));
-            black_box(&state.output);
-            black_box(&state.amplitudes);
+        if batched {
+            stream.block_group(&mut states, black_box(&inputs));
+        } else {
+            for (state, input) in states.iter_mut().zip(inputs.chunks_exact(h)) {
+                stream.block(state, black_box(input));
+            }
         }
+        black_box(&states);
         let elapsed = start.elapsed().as_nanos() as u64;
         if i >= WARM {
             samples[i - WARM] = elapsed;
         }
     }
+    let allocs = crate::allocations::calls() - before;
+    let rss = crate::rss::peak();
+    assert_eq!(allocs, 0);
     println!(
-        r#"{{"fft_plan_ns":{plan_ns},"stream_prepare_ns":{stream_setup_ns},"known_fft_plan_bytes":{known_fft_plan},"fft_workspace_bytes":{fft_work},"stream_and_io_bytes":{stream_bytes},"transform_batch":{BATCH},"forward_batches_ns":{forward_ns:?},"inverse_batches_ns":{inverse_ns:?},"blocks_ns":{samples:?}}}"#
+        r#"{{"rss_bytes":{rss},"alloc_calls":{allocs},"stream_plan_bytes":{stream_plan},"stream_fft_work_bytes":{stream_fft_work},"fft_plan_ns":{plan_ns},"stream_prepare_ns":{stream_setup_ns},"known_fft_plan_bytes":{known_fft_plan},"fft_workspace_bytes":{fft_work},"stream_and_io_bytes":{stream_bytes},"transform_batch":{BATCH},"forward_batches_ns":{forward_ns:?},"inverse_batches_ns":{inverse_ns:?},"blocks_ns":{samples:?}}}"#
     );
 }
 
@@ -354,6 +412,42 @@ mod tests {
         verify::<f64>();
     }
 
+    #[test]
+    fn grouped_stream_matches_separate_reference_channels() {
+        fn compare<T: Sample>() {
+            let (n, c) = (256, 9);
+            let h = n / 4;
+            for alg in [Algorithm::Classical, Algorithm::Newton8] {
+                let mut group = Stream::with_channels(
+                    n,
+                    Transform::Fast(Box::new(RealPlan::<T>::new(n, c, alg, Cpu::Auto).unwrap())),
+                    c,
+                );
+                let mut single = Stream::new(n, Transform::new(n, Method::Radix2));
+                let mut a: Vec<_> = (0..c).map(|_| Channel::new(n)).collect();
+                let mut b: Vec<_> = (0..c).map(|_| Channel::new(n)).collect();
+                let mut rand = Noise(79);
+                let tol = if T::BITS == 32 { 2e-5 } else { 2e-11 };
+                for _ in 0..12 {
+                    let x: Vec<_> = (0..c * h).map(|_| rand.sample::<T>()).collect();
+                    group.block_group(&mut a, &x);
+                    for ((aa, bb), input) in a.iter().zip(&mut b).zip(x.chunks_exact(h)) {
+                        single.block(bb, input);
+                        for (&u, &v) in aa
+                            .output
+                            .iter()
+                            .chain(&aa.amplitudes)
+                            .zip(bb.output.iter().chain(&bb.amplitudes))
+                        {
+                            assert!((u.into() - v.into()).abs() < tol);
+                        }
+                    }
+                }
+            }
+        }
+        compare::<f32>();
+        compare::<f64>();
+    }
     #[test]
     fn overlapping_channels_return_identity_after_three_hops() {
         let n = 256;

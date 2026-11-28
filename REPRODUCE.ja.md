@@ -8,6 +8,8 @@ Windowsネイティブのビルド、ライブラリの準備、再計測は[Win
 
 ## macOSクイックスタート：ビルドとオフライン検証
 
+最適化FFT・実用処理の計時、精度照合、比較ライブラリの実行は[Phase 5の再現手順](docs/PHASE5.ja.md#測定条件と再現)にまとめています。
+
 リポジトリのルートで実行。Apple SiliconのmacOS、Rust/Cargo 1.100.0（Rust 2024 edition）、Apple Clang 21（C++20）、Python 3で確認しました。上流のチェックアウトや外部crate、追加Pythonパッケージは不要です。
 
 ```sh

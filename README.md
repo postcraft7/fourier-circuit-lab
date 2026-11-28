@@ -8,6 +8,8 @@ Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 prep
 
 **Current result:** on both macOS and Windows, the tested Newton-8 audio and 2D image hybrids and path-cancellation WHT did not beat their matched conventional controls on reused processing. Real FFTs and tiling delivered practical speed and memory benefits on both machines, separate from the paper's asymptotic construction.
 
+**Phase 5 on M4 Pro.** Fixed 8-point kernels, NEON and stage fusion bring 1,024² image convolution with the Newton8 hybrid from **28.322 to 16.567 ms** (41.5% less time). The equally optimized classical FFT takes **15.828 ms**, realfft **8.507 ms**, and vDSP **7.607 ms** on the same 256² tiles. If a single padded transform is required, Newton8 beats that vDSP layout, while classical V4 and realfft are faster still. All 65 image geometries passed the original pixel-error gates. Windows Phase 5 timing is the post-merge experiment. [Results, speed and memory crossovers, and reproduction](docs/PHASE5.md)
+
 | Measured platform | Fastest audio backend | Image study coverage |
 |---|---|---|
 | macOS / Apple M4 Pro | Accelerate/vDSP | vImage, whole-image FFT, tiled real FFT, 2D Newton hybrid |

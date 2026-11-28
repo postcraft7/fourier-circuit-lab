@@ -1,0 +1,13 @@
+[package]
+name = "phase5-fft-libraries"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fft_research = { path = "../.." }
+rustfft = "=6.4.1"
+realfft = "=3.5.0"
+
+[features]
+fftw = ["fft_research/fftw"]

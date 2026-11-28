@@ -1,14 +1,13 @@
 //! Centered binary32 2D convolution, using one shared overlap-save schedule.
+#[path = "support/allocations.rs"]
+mod allocations;
 #[cfg(target_os = "macos")]
 #[path = "image_hybrid/apple.rs"]
 mod apple;
-#[path = "audio_stft/fft.rs"]
-mod fft;
 #[cfg(all(windows, feature = "fftw"))]
 #[path = "image_hybrid/fftw.rs"]
 mod fftw;
-#[path = "audio_stft/newton.rs"]
-mod newton;
+use fft_research::kernels::Variant;
 #[path = "image_hybrid/rust_fft.rs"]
 mod rust_fft;
 #[cfg(windows)]
@@ -17,7 +16,7 @@ mod windows;
 use rust_fft::Rust2d;
 use std::{env, error::Error, hint::black_box, time::Instant};
 
-trait Grid {
+pub trait Grid {
     fn zeroed(side: usize) -> Self;
     fn clear(&mut self);
     fn write_row(&mut self, y: usize, x: usize, src: &[f32]);
@@ -25,7 +24,7 @@ trait Grid {
     fn multiply(&mut self, rhs: &Self);
     fn bytes(&self) -> usize;
 }
-trait Backend {
+pub trait Backend {
     type Plane: Grid;
     fn forward(&mut self, p: &mut Self::Plane);
     fn inverse(&mut self, p: &mut Self::Plane);
@@ -276,6 +275,91 @@ fn bench<B: Backend>(build: impl FnOnce() -> B, f: &Fixture, l: usize) {
         p.crop
     );
 }
+/// Shared exact oracle and end-to-end timer, also used by optional library controls.
+pub fn study_backend<B: Backend>(
+    build: impl FnOnce() -> B,
+    method: &str,
+    n: usize,
+    k: usize,
+    l: usize,
+    check: bool,
+) {
+    assert!((8..=1024).contains(&n) && (3..=63).contains(&k) && k % 2 == 1 && k <= n);
+    assert!(l.is_power_of_two() && (8..=2048).contains(&l) && l >= k);
+    let mut f = Fixture::new(n, k);
+    if check {
+        let mut plan = Plan::new(build(), &f, l);
+        let mut out = vec![f32::NAN; n * n];
+        for case in ["dense", "zero", "impulses", "checkerboard"] {
+            if case != "dense" && n != 33 {
+                break;
+            }
+            match case {
+                "zero" => f.image.fill(0.),
+                "impulses" => {
+                    f.image.fill(0.);
+                    f.image[0] = 0.5;
+                    f.image[n - 1] = -0.25;
+                    f.image[(l - k + 1).min(n - 1) * (n + 1)] = 1.;
+                    f.image[n * n - 1] = -1.;
+                }
+                "checkerboard" => {
+                    for (i, x) in f.image.iter_mut().enumerate() {
+                        *x = if (i / n + i % n).is_multiple_of(2) {
+                            1.
+                        } else {
+                            -1.
+                        };
+                    }
+                }
+                _ => (),
+            }
+            let exact = f.direct();
+            plan.apply::<false>(&f.image, &mut out);
+            let (abs, rel, peak) = errors(&exact, &out);
+            let sum: i64 = exact.iter().map(|&v| i64::from(v)).sum();
+            println!(
+                r#"{{"method":"{method}","case":"{case}","pixels":{},"reference_sum_units":{sum},"max_abs":{abs:e},"relative_l2":{rel:e},"reference_peak":{peak:e}}}"#,
+                n * n
+            );
+        }
+        return;
+    }
+    let mut out = vec![0.; n * n];
+    let start = Instant::now();
+    let mut p = Plan::new(build(), &f, l);
+    let setup = start.elapsed().as_nanos();
+    let before = allocations::calls();
+    p.apply::<false>(black_box(&f.image), black_box(&mut out));
+    let first = start.elapsed().as_nanos();
+    let mut samples = [0u64; 101];
+    for z in &mut samples {
+        let time = Instant::now();
+        p.apply::<false>(black_box(&f.image), black_box(&mut out));
+        black_box(&out);
+        *z = time.elapsed().as_nanos() as u64;
+    }
+    let allocs = allocations::calls() - before;
+    assert_eq!(allocs, 0, "application allocated after planning");
+    let phases = p.apply::<true>(&f.image, &mut out);
+    let checksum: f64 = out.iter().map(|&v| f64::from(v)).sum();
+    #[cfg(target_os = "macos")]
+    let rss = apple::peak_rss();
+    #[cfg(windows)]
+    let rss = windows::peak_working_set();
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let rss = 0;
+    println!(
+        r#"{{"setup_ns":{setup},"first_ns":{first},"samples_ns":{samples:?},"alloc_calls":{allocs},"heap_payload_bytes":{},"rss_bytes":{rss},"sum":{checksum},"phase_ns":[{},{},{},{},{}]}}"#,
+        p.explicit_bytes(),
+        phases.pack,
+        phases.forward,
+        phases.product,
+        phases.inverse,
+        phases.crop
+    );
+}
+
 fn preview() {
     let f = Fixture::new(128, 63);
     let l = 128;
@@ -318,6 +402,45 @@ fn main() -> Result<(), Box<dyn Error>> {
     {
         return Err("unsupported image, kernel or FFT side".into());
     }
+    if let Some(request) = mode.strip_prefix("p5-") {
+        let (action, method) = request
+            .split_once('-')
+            .ok_or("expected p5-check or p5-bench")?;
+        if !matches!(action, "check" | "bench") {
+            return Err("unknown phase5 action".into());
+        }
+        let check = action == "check";
+        match method {
+            #[cfg(target_os = "macos")]
+            "vdsp" => study_backend(|| apple::Apple2d::new(l), method, n, k, l, check),
+            #[cfg(all(windows, feature = "fftw"))]
+            "fftw" => study_backend(fftw::Fftw2d::default, method, n, k, l, check),
+            _ => {
+                let (variant, alg) = method
+                    .split_once('-')
+                    .ok_or("expected variant and algorithm")?;
+                let blocked = variant == "v4";
+                let lanes = variant == "v4cols";
+                let variant = if variant == "v4plain" || lanes {
+                    Variant::Fused
+                } else {
+                    Variant::parse(variant).ok_or("unknown variant")?
+                };
+                if !matches!(alg, "radix2" | "newton8") {
+                    return Err("unknown algorithm".into());
+                }
+                study_backend(
+                    || Rust2d::optimized(l, alg == "newton8", variant, lanes, blocked),
+                    method,
+                    n,
+                    k,
+                    l,
+                    check,
+                );
+            }
+        }
+        return Ok(());
+    }
     let mut f = Fixture::new(n, k);
     match mode.as_str() {
         "check" => {
@@ -337,7 +460,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
                 validate_all(&f, l, "corner_seam_impulses");
                 for (i, x) in f.image.iter_mut().enumerate() {
-                    *x = if (i / n + i % n) % 2 == 0 { 1. } else { -1. };
+                    *x = if (i / n + i % n).is_multiple_of(2) {
+                        1.
+                    } else {
+                        -1.
+                    };
                 }
                 validate_all(&f, l, "checkerboard");
             }

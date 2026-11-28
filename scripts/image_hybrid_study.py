@@ -38,12 +38,17 @@ WINDOWS_SOURCES = (*SOURCES, "examples/image_hybrid/fftw.rs", "examples/image_hy
 PHASES = ("pack","forward","product","inverse","crop")
 
 
+SHARED_SOURCES = tuple(sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/"src").rglob("*.rs"))) + (
+    "examples/support/allocations.rs", "examples/support/rss.rs")
+
+
 def protocol(manifest):
     name = manifest.get("platform", "macos")
     require(name in ("macos", "windows"), "unknown image benchmark platform")
+    extra = SHARED_SOURCES if manifest.get("shared_kernels") else ()
     if name == "windows":
-        return WINDOWS_METHODS, WINDOWS_CONTROLS, WINDOWS_SOURCES
-    return METHODS, CONTROLS, SOURCES
+        return WINDOWS_METHODS, WINDOWS_CONTROLS, WINDOWS_SOURCES + extra
+    return METHODS, CONTROLS, SOURCES + extra
 
 
 def full(n,k):
@@ -75,12 +80,12 @@ def record():
     require(sys.platform == "darwin", "measurement requires macOS and Accelerate")
     for args in (RUST,CLANG):
         subprocess.run(args,cwd=ROOT,env=build_env(),check=True,timeout=60)
-    manifest = {"kind":"manifest","schema":1,"commit":command("git","rev-parse","HEAD"),
+    manifest = {"kind":"manifest","schema":1,"shared_kernels":True,"commit":command("git","rev-parse","HEAD"),
              "started_utc":datetime.now(timezone.utc).isoformat(),"cpu":command("sysctl","-n","machdep.cpu.brand_string"),
              "arch":platform.machine(),"macos":command("sw_vers","-productVersion"),"os_build":command("sw_vers","-buildVersion"),
              "sdk":command("xcrun","--show-sdk-version"),"rustc":command("rustc","-Vv"),
              "cargo":command("cargo","-V"),"clang":command("clang++","--version").splitlines()[0],
-             "python":platform.python_version(),"commands":[RUST,CLANG],"source_sha256":{s:sha(ROOT/s) for s in SOURCES},
+             "python":platform.python_version(),"commands":[RUST,CLANG],"source_sha256":{s:sha(ROOT/s) for s in SOURCES + SHARED_SOURCES},
              "rustflags":"","release_opt_level":3,"lto":False,"threads":1,"veclib_maximum_threads":1,
              "trial_order_seed":24863,"process_repetitions":TRIALS,"measured_warm_applications":5,
              "wall_limit_per_worker_s":60,"sampled_rss_stop_mib":900,"example_payload_cap_bytes":PAYLOAD_CAP,
@@ -102,10 +107,10 @@ def record_windows(fftw):
     rust = ["cargo", "rustc", *RUST[2:], "--features", "fftw", "--"]
     for args in ([*rust, f"-Lnative={fftw/'lib'}"], [cxx, *cpp]):
         subprocess.run(args, cwd=ROOT, env=build_env(), check=True, timeout=90)
-    manifest = dict(kind="manifest", schema=1, platform="windows", commit=command("git","rev-parse","HEAD"),
+    manifest = dict(kind="manifest", schema=1, platform="windows", shared_kernels=True, commit=command("git","rev-parse","HEAD"),
                     started_utc=datetime.now(timezone.utc).isoformat(), **system_info(), versions=versions(cxx,fftw),
                     commands=[[*rust,"-Lnative=<FFTW>/lib"],["clang++",*cpp]],
-                    source_sha256={s:sha(ROOT/s) for s in WINDOWS_SOURCES},
+                    source_sha256={s:sha(ROOT/s) for s in WINDOWS_SOURCES + SHARED_SOURCES},
                     rustflags="", release_opt_level=3, lto=False, threads=1, opencl=False, fftw_planner="FFTW_ESTIMATE",
                     trial_order_seed=24863, process_repetitions=TRIALS, measured_warm_applications=5,
                     wall_limit_per_worker_s=60, sampled_rss_stop_mib=900, example_payload_cap_bytes=PAYLOAD_CAP,

@@ -1,0 +1,6539 @@
+{
+ "commit": "229e24724bf7dd386fb61898ec5e2ce5d929f227",
+ "platform": "macos",
+ "raw_sha256": "33ba973db45aa668e502bc657247adf6fb9d4a38acde1f15d099a899c4683cc3",
+ "results": {
+  "native": {
+   "audio newton8 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 17010.4375,
+    "inverse_ns": 9474.0,
+    "max_rss_bytes": 6242304,
+    "maximum_ns": 83125.0,
+    "median_ns": 27500.0,
+    "p99_ns": 40084.0,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     27459.0,
+     27479.5,
+     27541.0
+    ],
+    "samples": 1536,
+    "setup_ns": 20875,
+    "stream_io_bytes": 55312,
+    "work_bytes": 16512
+   },
+   "audio newton8 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 16906.25,
+    "inverse_ns": 9385.4375,
+    "max_rss_bytes": 7045120,
+    "maximum_ns": 1223125.0,
+    "median_ns": 896854.0,
+    "p99_ns": 997125.0,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     891812.5,
+     898521.0,
+     900062.5
+    ],
+    "samples": 1536,
+    "setup_ns": 84709,
+    "stream_io_bytes": 817292,
+    "work_bytes": 16512
+   },
+   "audio newton8 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 17364.5625,
+    "inverse_ns": 9559.9375,
+    "max_rss_bytes": 6406144,
+    "maximum_ns": 306792.0,
+    "median_ns": 223917.0,
+    "p99_ns": 271750.0,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     224208.0,
+     223146.0,
+     224771.0
+    ],
+    "samples": 1536,
+    "setup_ns": 30667,
+    "stream_io_bytes": 227372,
+    "work_bytes": 16512
+   },
+   "audio newton8 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 18486.9375,
+    "inverse_ns": 9940.0625,
+    "max_rss_bytes": 6307840,
+    "maximum_ns": 58791.0,
+    "median_ns": 29958.0,
+    "p99_ns": 43292.0,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     29958.0,
+     30167.0,
+     29834.0
+    ],
+    "samples": 1536,
+    "setup_ns": 24542,
+    "stream_io_bytes": 110624,
+    "work_bytes": 33024
+   },
+   "audio newton8 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 18757.8125,
+    "inverse_ns": 10044.25,
+    "max_rss_bytes": 7929856,
+    "maximum_ns": 1466625.0,
+    "median_ns": 978937.5,
+    "p99_ns": 1116500.0,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     973000.0,
+     980041.5,
+     984437.5
+    ],
+    "samples": 1536,
+    "setup_ns": 124667,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 33024
+   },
+   "audio newton8 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 18395.8125,
+    "inverse_ns": 9934.9375,
+    "max_rss_bytes": 6668288,
+    "maximum_ns": 359042.0,
+    "median_ns": 243417.0,
+    "p99_ns": 291750.0,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     242958.0,
+     243687.5,
+     243583.5
+    ],
+    "samples": 1536,
+    "setup_ns": 43584,
+    "stream_io_bytes": 454744,
+    "work_bytes": 33024
+   },
+   "audio p5-batch-newton8 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4838.5625,
+    "inverse_ns": 4580.75,
+    "max_rss_bytes": 6291456,
+    "maximum_ns": 45958.0,
+    "median_ns": 10917.0,
+    "p99_ns": 19458.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     10959.0,
+     10500.0,
+     11000.0
+    ],
+    "samples": 1536,
+    "setup_ns": 20750,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4833.3125,
+    "inverse_ns": 4575.5,
+    "max_rss_bytes": 7897088,
+    "maximum_ns": 1361625.0,
+    "median_ns": 466645.5,
+    "p99_ns": 778417.0,
+    "plan_bytes": 321536,
+    "process_medians_ns": [
+     467437.5,
+     461999.5,
+     471291.5
+    ],
+    "samples": 1536,
+    "setup_ns": 119041,
+    "stream_io_bytes": 1325444,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4851.5625,
+    "inverse_ns": 4606.75,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 190625.0,
+    "median_ns": 102708.0,
+    "p99_ns": 130209.0,
+    "plan_bytes": 124928,
+    "process_medians_ns": [
+     103958.0,
+     102084.0,
+     104312.5
+    ],
+    "samples": 1536,
+    "setup_ns": 51542,
+    "stream_io_bytes": 342116,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5885.375,
+    "inverse_ns": 5018.25,
+    "max_rss_bytes": 6356992,
+    "maximum_ns": 37958.0,
+    "median_ns": 13291.0,
+    "p99_ns": 19375.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     13250.0,
+     13583.0,
+     13166.0
+    ],
+    "samples": 1536,
+    "setup_ns": 21500,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 6052.0625,
+    "inverse_ns": 5226.5625,
+    "max_rss_bytes": 9568256,
+    "maximum_ns": 930416.0,
+    "median_ns": 508291.5,
+    "p99_ns": 586917.0,
+    "plan_bytes": 609280,
+    "process_medians_ns": [
+     505333.5,
+     507041.5,
+     513458.5
+    ],
+    "samples": 1536,
+    "setup_ns": 209125,
+    "stream_io_bytes": 2650888,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 6343.75,
+    "inverse_ns": 5398.4375,
+    "max_rss_bytes": 7110656,
+    "maximum_ns": 253500.0,
+    "median_ns": 116875.0,
+    "p99_ns": 146542.0,
+    "plan_bytes": 216064,
+    "process_medians_ns": [
+     116229.5,
+     114958.0,
+     119812.5
+    ],
+    "samples": 1536,
+    "setup_ns": 76416,
+    "stream_io_bytes": 684232,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4520.875,
+    "inverse_ns": 4502.625,
+    "max_rss_bytes": 6291456,
+    "maximum_ns": 22584.0,
+    "median_ns": 10291.0,
+    "p99_ns": 16375.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     10958.0,
+     10167.0,
+     10208.0
+    ],
+    "samples": 1536,
+    "setup_ns": 20834,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4510.4375,
+    "inverse_ns": 4559.9375,
+    "max_rss_bytes": 7897088,
+    "maximum_ns": 585750.0,
+    "median_ns": 454333.5,
+    "p99_ns": 519292.0,
+    "plan_bytes": 320512,
+    "process_medians_ns": [
+     455646.0,
+     453125.0,
+     454500.0
+    ],
+    "samples": 1536,
+    "setup_ns": 116584,
+    "stream_io_bytes": 1325444,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4255.1875,
+    "inverse_ns": 4260.4375,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 295541.0,
+    "median_ns": 100416.5,
+    "p99_ns": 132625.0,
+    "plan_bytes": 123904,
+    "process_medians_ns": [
+     100292.0,
+     99708.0,
+     101312.5
+    ],
+    "samples": 1536,
+    "setup_ns": 54958,
+    "stream_io_bytes": 342116,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4971.375,
+    "inverse_ns": 5023.4375,
+    "max_rss_bytes": 6356992,
+    "maximum_ns": 35834.0,
+    "median_ns": 12792.0,
+    "p99_ns": 18500.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     13000.0,
+     12750.0,
+     12584.0
+    ],
+    "samples": 1536,
+    "setup_ns": 17792,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5091.125,
+    "inverse_ns": 5088.5625,
+    "max_rss_bytes": 9568256,
+    "maximum_ns": 773208.0,
+    "median_ns": 479937.0,
+    "p99_ns": 555833.0,
+    "plan_bytes": 607232,
+    "process_medians_ns": [
+     478354.5,
+     479333.0,
+     482250.0
+    ],
+    "samples": 1536,
+    "setup_ns": 173959,
+    "stream_io_bytes": 2650888,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5099.0,
+    "inverse_ns": 5078.125,
+    "max_rss_bytes": 7110656,
+    "maximum_ns": 203750.0,
+    "median_ns": 110645.5,
+    "p99_ns": 131083.0,
+    "plan_bytes": 214016,
+    "process_medians_ns": [
+     109250.0,
+     111000.0,
+     109125.0
+    ],
+    "samples": 1536,
+    "setup_ns": 77292,
+    "stream_io_bytes": 684232,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4692.75,
+    "inverse_ns": 4518.1875,
+    "max_rss_bytes": 6258688,
+    "maximum_ns": 54416.0,
+    "median_ns": 10584.0,
+    "p99_ns": 19000.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     10541.0,
+     11250.0,
+     10458.0
+    ],
+    "samples": 1536,
+    "setup_ns": 16917,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4617.1875,
+    "inverse_ns": 4377.625,
+    "max_rss_bytes": 7094272,
+    "maximum_ns": 453209.0,
+    "median_ns": 343458.0,
+    "p99_ns": 398500.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     341145.5,
+     343959.0,
+     344812.5
+    ],
+    "samples": 1536,
+    "setup_ns": 61834,
+    "stream_io_bytes": 817292,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4796.875,
+    "inverse_ns": 4562.5,
+    "max_rss_bytes": 6455296,
+    "maximum_ns": 140917.0,
+    "median_ns": 84917.0,
+    "p99_ns": 106458.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     84708.0,
+     85000.0,
+     85312.5
+    ],
+    "samples": 1536,
+    "setup_ns": 32500,
+    "stream_io_bytes": 227372,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 6039.0625,
+    "inverse_ns": 5192.6875,
+    "max_rss_bytes": 6389760,
+    "maximum_ns": 59083.0,
+    "median_ns": 13583.0,
+    "p99_ns": 16917.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     13334.0,
+     13625.0,
+     13750.0
+    ],
+    "samples": 1536,
+    "setup_ns": 32959,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5781.25,
+    "inverse_ns": 4890.625,
+    "max_rss_bytes": 7962624,
+    "maximum_ns": 541375.0,
+    "median_ns": 434833.0,
+    "p99_ns": 510917.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     433770.5,
+     433812.5,
+     440500.0
+    ],
+    "samples": 1536,
+    "setup_ns": 112792,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5916.6875,
+    "inverse_ns": 5132.8125,
+    "max_rss_bytes": 6717440,
+    "maximum_ns": 285959.0,
+    "median_ns": 107667.0,
+    "p99_ns": 143709.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     107354.5,
+     107292.0,
+     107979.5
+    ],
+    "samples": 1536,
+    "setup_ns": 42291,
+    "stream_io_bytes": 454744,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4494.75,
+    "inverse_ns": 4552.125,
+    "max_rss_bytes": 6258688,
+    "maximum_ns": 24459.0,
+    "median_ns": 10416.0,
+    "p99_ns": 19583.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     10166.0,
+     10583.0,
+     10417.0
+    ],
+    "samples": 1536,
+    "setup_ns": 13334,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4205.6875,
+    "inverse_ns": 4237.0,
+    "max_rss_bytes": 7094272,
+    "maximum_ns": 423292.0,
+    "median_ns": 331125.0,
+    "p99_ns": 381792.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     328417.0,
+     330250.0,
+     335000.0
+    ],
+    "samples": 1536,
+    "setup_ns": 85958,
+    "stream_io_bytes": 817292,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4539.0625,
+    "inverse_ns": 4575.5625,
+    "max_rss_bytes": 6471680,
+    "maximum_ns": 159625.0,
+    "median_ns": 82667.0,
+    "p99_ns": 107166.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     82416.0,
+     82750.0,
+     82833.0
+    ],
+    "samples": 1536,
+    "setup_ns": 35291,
+    "stream_io_bytes": 227372,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5237.0,
+    "inverse_ns": 5325.5,
+    "max_rss_bytes": 6389760,
+    "maximum_ns": 34291.0,
+    "median_ns": 12958.0,
+    "p99_ns": 20959.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     12625.0,
+     13083.0,
+     13000.0
+    ],
+    "samples": 1536,
+    "setup_ns": 18250,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5028.625,
+    "inverse_ns": 4976.5625,
+    "max_rss_bytes": 7962624,
+    "maximum_ns": 582292.0,
+    "median_ns": 408916.0,
+    "p99_ns": 476083.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     408666.5,
+     410875.0,
+     407291.5
+    ],
+    "samples": 1536,
+    "setup_ns": 136083,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5367.1875,
+    "inverse_ns": 5375.0,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 208834.0,
+    "median_ns": 100916.5,
+    "p99_ns": 125833.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     101875.0,
+     100334.0,
+     101771.0
+    ],
+    "samples": 1536,
+    "setup_ns": 46291,
+    "stream_io_bytes": 454744,
+    "work_bytes": 0
+   },
+   "audio radix2 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 8864.625,
+    "inverse_ns": 9440.125,
+    "max_rss_bytes": 6209536,
+    "maximum_ns": 86625.0,
+    "median_ns": 19583.0,
+    "p99_ns": 29417.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     19542.0,
+     19917.0,
+     19542.0
+    ],
+    "samples": 1536,
+    "setup_ns": 18375,
+    "stream_io_bytes": 55312,
+    "work_bytes": 16384
+   },
+   "audio radix2 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 8987.0,
+    "inverse_ns": 9653.625,
+    "max_rss_bytes": 7028736,
+    "maximum_ns": 1245625.0,
+    "median_ns": 637250.0,
+    "p99_ns": 709042.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     638104.5,
+     636937.5,
+     635958.0
+    ],
+    "samples": 1536,
+    "setup_ns": 75708,
+    "stream_io_bytes": 817292,
+    "work_bytes": 16384
+   },
+   "audio radix2 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9130.1875,
+    "inverse_ns": 9882.8125,
+    "max_rss_bytes": 6406144,
+    "maximum_ns": 210292.0,
+    "median_ns": 158770.5,
+    "p99_ns": 193541.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     159208.5,
+     158083.0,
+     158958.0
+    ],
+    "samples": 1536,
+    "setup_ns": 30417,
+    "stream_io_bytes": 227372,
+    "work_bytes": 16384
+   },
+   "audio radix2 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9023.4375,
+    "inverse_ns": 9677.0625,
+    "max_rss_bytes": 6340608,
+    "maximum_ns": 56625.0,
+    "median_ns": 21333.0,
+    "p99_ns": 31250.0,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     21417.0,
+     21333.0,
+     21250.0
+    ],
+    "samples": 1536,
+    "setup_ns": 22834,
+    "stream_io_bytes": 110624,
+    "work_bytes": 32768
+   },
+   "audio radix2 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 8994.8125,
+    "inverse_ns": 9588.5,
+    "max_rss_bytes": 7929856,
+    "maximum_ns": 922375.0,
+    "median_ns": 695250.0,
+    "p99_ns": 783791.0,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     694312.5,
+     695271.0,
+     696187.0
+    ],
+    "samples": 1536,
+    "setup_ns": 111000,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 32768
+   },
+   "audio radix2 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9481.8125,
+    "inverse_ns": 10023.4375,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 265417.0,
+    "median_ns": 174417.0,
+    "p99_ns": 217833.0,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     173917.0,
+     174125.0,
+     175187.0
+    ],
+    "samples": 1536,
+    "setup_ns": 54542,
+    "stream_io_bytes": 454744,
+    "work_bytes": 32768
+   },
+   "audio vdsp 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 1184.9375,
+    "inverse_ns": 1192.6875,
+    "max_rss_bytes": 6537216,
+    "maximum_ns": 15166.0,
+    "median_ns": 4541.0,
+    "p99_ns": 5208.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     4500.0,
+     4667.0,
+     4375.0
+    ],
+    "samples": 1536,
+    "setup_ns": 13875,
+    "stream_io_bytes": 55312,
+    "work_bytes": 8192
+   },
+   "audio vdsp 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 1257.8125,
+    "inverse_ns": 1252.625,
+    "max_rss_bytes": 7356416,
+    "maximum_ns": 247042.0,
+    "median_ns": 148770.5,
+    "p99_ns": 182542.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     148792.0,
+     144542.0,
+     152333.5
+    ],
+    "samples": 1536,
+    "setup_ns": 80917,
+    "stream_io_bytes": 817292,
+    "work_bytes": 8192
+   },
+   "audio vdsp 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 1208.3125,
+    "inverse_ns": 1187.5,
+    "max_rss_bytes": 6717440,
+    "maximum_ns": 179167.0,
+    "median_ns": 37208.0,
+    "p99_ns": 56958.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     37250.0,
+     36583.0,
+     37375.0
+    ],
+    "samples": 1536,
+    "setup_ns": 29167,
+    "stream_io_bytes": 227372,
+    "work_bytes": 8192
+   },
+   "audio vdsp 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 2286.4375,
+    "inverse_ns": 2247.375,
+    "max_rss_bytes": 6455296,
+    "maximum_ns": 41542.0,
+    "median_ns": 7209.0,
+    "p99_ns": 14333.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     7250.0,
+     7042.0,
+     7291.0
+    ],
+    "samples": 1536,
+    "setup_ns": 35083,
+    "stream_io_bytes": 110624,
+    "work_bytes": 16384
+   },
+   "audio vdsp 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 2434.875,
+    "inverse_ns": 2369.8125,
+    "max_rss_bytes": 8044544,
+    "maximum_ns": 338875.0,
+    "median_ns": 244084.0,
+    "p99_ns": 291625.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     245166.0,
+     237167.0,
+     247041.5
+    ],
+    "samples": 1536,
+    "setup_ns": 112791,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 16384
+   },
+   "audio vdsp 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 2466.125,
+    "inverse_ns": 2466.125,
+    "max_rss_bytes": 6782976,
+    "maximum_ns": 211708.0,
+    "median_ns": 61166.0,
+    "p99_ns": 84375.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     61125.0,
+     60125.0,
+     61708.0
+    ],
+    "samples": 1536,
+    "setup_ns": 41917,
+    "stream_io_bytes": 454744,
+    "work_bytes": 16384
+   },
+   "fft 32 1024 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1496035542804032e-06,
+    "max_rss_bytes": 1818624,
+    "maximum_ns": 11687.5,
+    "median_ns": 8109.375,
+    "p99_ns": 10130.25,
+    "plan_bytes": 4288,
+    "process_medians_ns": [
+     7958.375,
+     8604.125,
+     8098.875
+    ],
+    "samples": 303,
+    "setup_ns": 4250
+   },
+   "fft 32 1024 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1818624,
+    "maximum_ns": 7151.0,
+    "median_ns": 4166.625,
+    "p99_ns": 6151.0,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     4744.875,
+     4161.375,
+     3948.0
+    ],
+    "samples": 303,
+    "setup_ns": 3375
+   },
+   "fft 32 1024 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 8.49171251508909e-07,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 11296.875,
+    "median_ns": 6291.75,
+    "p99_ns": 7729.25,
+    "plan_bytes": 5120,
+    "process_medians_ns": [
+     6656.25,
+     6286.375,
+     6265.625
+    ],
+    "samples": 303,
+    "setup_ns": 4542
+   },
+   "fft 32 1024 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 3.637109582188416e-08,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 5208.375,
+    "median_ns": 3588.5,
+    "p99_ns": 4848.875,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     3265.625,
+     3557.375,
+     3677.125
+    ],
+    "samples": 303,
+    "setup_ns": 3709
+   },
+   "fft 32 1024 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.216720986524311e-07,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 306479.125,
+    "median_ns": 4843.75,
+    "p99_ns": 20828.125,
+    "plan_bytes": 5120,
+    "process_medians_ns": [
+     4494.875,
+     4854.125,
+     12901.125
+    ],
+    "samples": 303,
+    "setup_ns": 4792
+   },
+   "fft 32 1024 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.114529062460419e-07,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 5932.25,
+    "median_ns": 3593.75,
+    "p99_ns": 5239.5,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     3494.75,
+     3890.625,
+     3593.75
+    ],
+    "samples": 303,
+    "setup_ns": 3500
+   },
+   "fft 32 1024 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.213279610985968e-07,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 6651.0,
+    "median_ns": 4281.25,
+    "p99_ns": 5890.625,
+    "plan_bytes": 9216,
+    "process_medians_ns": [
+     4302.125,
+     4260.375,
+     4010.5
+    ],
+    "samples": 303,
+    "setup_ns": 8167
+   },
+   "fft 32 1024 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.0413662420835531e-07,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 9447.875,
+    "median_ns": 3734.375,
+    "p99_ns": 5213.5,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     3739.5,
+     3453.125,
+     3770.875
+    ],
+    "samples": 303,
+    "setup_ns": 6667
+   },
+   "fft 32 1024 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.213279610985968e-07,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 5255.25,
+    "median_ns": 3291.625,
+    "p99_ns": 4171.875,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     3276.0,
+     3265.625,
+     3776.125
+    ],
+    "samples": 303,
+    "setup_ns": 8916
+   },
+   "fft 32 1024 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.0413662420835531e-07,
+    "max_rss_bytes": 1884160,
+    "maximum_ns": 9119.75,
+    "median_ns": 3078.125,
+    "p99_ns": 4489.625,
+    "plan_bytes": 17408,
+    "process_medians_ns": [
+     3401.125,
+     3062.5,
+     3041.625
+    ],
+    "samples": 303,
+    "setup_ns": 7625
+   },
+   "fft 32 2048 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.060031770923653e-06,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 21447.875,
+    "median_ns": 16916.625,
+    "p99_ns": 19734.375,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     17375.0,
+     16276.0,
+     17166.625
+    ],
+    "samples": 303,
+    "setup_ns": 6583
+   },
+   "fft 32 2048 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 11192.75,
+    "median_ns": 8484.375,
+    "p99_ns": 10395.875,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     8484.375,
+     8677.125,
+     8369.75
+    ],
+    "samples": 303,
+    "setup_ns": 5958
+   },
+   "fft 32 2048 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.866474954692102e-07,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 16260.5,
+    "median_ns": 13083.375,
+    "p99_ns": 15364.625,
+    "plan_bytes": 9216,
+    "process_medians_ns": [
+     13645.875,
+     12692.75,
+     12937.5
+    ],
+    "samples": 303,
+    "setup_ns": 6459
+   },
+   "fft 32 2048 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.890505715774615e-08,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 10854.125,
+    "median_ns": 7390.625,
+    "p99_ns": 10276.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     8177.125,
+     7338.625,
+     7348.875
+    ],
+    "samples": 303,
+    "setup_ns": 5584
+   },
+   "fft 32 2048 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 6.708800664178242e-07,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 13161.375,
+    "median_ns": 10463.5,
+    "p99_ns": 12364.625,
+    "plan_bytes": 9216,
+    "process_medians_ns": [
+     10489.625,
+     10463.5,
+     9812.5
+    ],
+    "samples": 303,
+    "setup_ns": 6917
+   },
+   "fft 32 2048 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.2488831019799174e-07,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 17416.625,
+    "median_ns": 8114.625,
+    "p99_ns": 10942.75,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     8723.875,
+     7744.75,
+     8093.75
+    ],
+    "samples": 303,
+    "setup_ns": 6042
+   },
+   "fft 32 2048 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 6.694268506629498e-07,
+    "max_rss_bytes": 2048000,
+    "maximum_ns": 13354.125,
+    "median_ns": 9114.5,
+    "p99_ns": 11510.5,
+    "plan_bytes": 17408,
+    "process_medians_ns": [
+     8885.5,
+     9088.625,
+     9453.125
+    ],
+    "samples": 303,
+    "setup_ns": 11834
+   },
+   "fft 32 2048 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1655334909532715e-07,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 11812.5,
+    "median_ns": 7880.25,
+    "p99_ns": 10161.375,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     8052.0,
+     7692.75,
+     7682.25
+    ],
+    "samples": 303,
+    "setup_ns": 11334
+   },
+   "fft 32 2048 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 6.694268506629498e-07,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 10213.625,
+    "median_ns": 7895.875,
+    "p99_ns": 10177.125,
+    "plan_bytes": 35840,
+    "process_medians_ns": [
+     8208.375,
+     7833.25,
+     7421.875
+    ],
+    "samples": 303,
+    "setup_ns": 14250
+   },
+   "fft 32 2048 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1655334909532715e-07,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 11703.125,
+    "median_ns": 7614.625,
+    "p99_ns": 9864.625,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     7609.375,
+     7635.375,
+     7614.625
+    ],
+    "samples": 303,
+    "setup_ns": 13833
+   },
+   "fft 32 256 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1661468658831483e-06,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 3401.125,
+    "median_ns": 1968.75,
+    "p99_ns": 3182.25,
+    "plan_bytes": 1216,
+    "process_medians_ns": [
+     1984.375,
+     1864.625,
+     1968.75
+    ],
+    "samples": 303,
+    "setup_ns": 2792
+   },
+   "fft 32 256 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 1838.5,
+    "median_ns": 885.5,
+    "p99_ns": 1151.125,
+    "plan_bytes": 1024,
+    "process_medians_ns": [
+     911.375,
+     880.25,
+     880.125
+    ],
+    "samples": 303,
+    "setup_ns": 2541
+   },
+   "fft 32 256 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 8.326319827050309e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 2645.75,
+    "median_ns": 1349.0,
+    "p99_ns": 2437.5,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     1406.25,
+     1333.375,
+     1328.125
+    ],
+    "samples": 303,
+    "setup_ns": 2875
+   },
+   "fft 32 256 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 5.3211222664442135e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1510.375,
+    "median_ns": 724.0,
+    "p99_ns": 895.75,
+    "plan_bytes": 1024,
+    "process_medians_ns": [
+     724.0,
+     671.875,
+     750.0
+    ],
+    "samples": 303,
+    "setup_ns": 2458
+   },
+   "fft 32 256 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.631017494621525e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1562.5,
+    "median_ns": 932.25,
+    "p99_ns": 1031.25,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     932.25,
+     927.125,
+     942.75
+    ],
+    "samples": 303,
+    "setup_ns": 2875
+   },
+   "fft 32 256 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 9.643428157976013e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 2463.5,
+    "median_ns": 687.5,
+    "p99_ns": 750.0,
+    "plan_bytes": 1024,
+    "process_medians_ns": [
+     687.5,
+     677.125,
+     729.125
+    ],
+    "samples": 303,
+    "setup_ns": 2417
+   },
+   "fft 32 256 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.578036485724868e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1651.0,
+    "median_ns": 864.625,
+    "p99_ns": 1114.625,
+    "plan_bytes": 3072,
+    "process_medians_ns": [
+     901.0,
+     864.625,
+     796.875
+    ],
+    "samples": 303,
+    "setup_ns": 3916
+   },
+   "fft 32 256 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 9.209837490258178e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1729.125,
+    "median_ns": 687.5,
+    "p99_ns": 864.625,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     682.25,
+     703.125,
+     687.5
+    ],
+    "samples": 303,
+    "setup_ns": 3375
+   },
+   "fft 32 256 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.578036485724868e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1088.625,
+    "median_ns": 692.75,
+    "p99_ns": 864.625,
+    "plan_bytes": 5376,
+    "process_medians_ns": [
+     692.75,
+     703.125,
+     666.625
+    ],
+    "samples": 303,
+    "setup_ns": 4041
+   },
+   "fft 32 256 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 9.209837490258178e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1651.0,
+    "median_ns": 645.875,
+    "p99_ns": 807.25,
+    "plan_bytes": 4352,
+    "process_medians_ns": [
+     651.0,
+     656.25,
+     588.5
+    ],
+    "samples": 303,
+    "setup_ns": 3666
+   },
+   "fft 32 8 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.2108722559746403e-06,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 85.125,
+    "median_ns": 48.50390625,
+    "p99_ns": 61.03515625,
+    "plan_bytes": 224,
+    "process_medians_ns": [
+     50.6171875,
+     48.50390625,
+     48.50390625
+    ],
+    "samples": 303,
+    "setup_ns": 2125
+   },
+   "fft 32 8 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 17.41796875,
+    "median_ns": 15.4609375,
+    "p99_ns": 17.41796875,
+    "plan_bytes": 32,
+    "process_medians_ns": [
+     15.30078125,
+     15.30078125,
+     16.92578125
+    ],
+    "samples": 303,
+    "setup_ns": 1542
+   },
+   "fft 32 8 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 8.646996269110078e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 69.82421875,
+    "median_ns": 26.69140625,
+    "p99_ns": 37.59765625,
+    "plan_bytes": 1056,
+    "process_medians_ns": [
+     26.3671875,
+     30.4375,
+     26.52734375
+    ],
+    "samples": 303,
+    "setup_ns": 2625
+   },
+   "fft 32 8 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 90.33203125,
+    "median_ns": 4.71875,
+    "p99_ns": 5.20703125,
+    "plan_bytes": 32,
+    "process_medians_ns": [
+     4.71875,
+     4.71875,
+     4.55859375
+    ],
+    "samples": 303,
+    "setup_ns": 1625
+   },
+   "fft 32 8 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.564596910448736e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 14.32421875,
+    "median_ns": 11.23046875,
+    "p99_ns": 14.3203125,
+    "plan_bytes": 1056,
+    "process_medians_ns": [
+     11.23046875,
+     11.390625,
+     11.0703125
+    ],
+    "samples": 303,
+    "setup_ns": 2292
+   },
+   "fft 32 8 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 4.5367053268948835e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 4.55859375,
+    "median_ns": 4.23046875,
+    "p99_ns": 4.55859375,
+    "plan_bytes": 32,
+    "process_medians_ns": [
+     3.90625,
+     4.23046875,
+     4.23046875
+    ],
+    "samples": 303,
+    "setup_ns": 1833
+   },
+   "fft 32 8 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 8.46484375,
+    "median_ns": 7.65234375,
+    "p99_ns": 8.30078125,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     7.65234375,
+     8.13671875,
+     7.484375
+    ],
+    "samples": 303,
+    "setup_ns": 2500
+   },
+   "fft 32 8 v3 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 4.5546875,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 36.78125,
+    "median_ns": 14.16015625,
+    "p99_ns": 14.8125,
+    "pack_ns": 4.8828125,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     14.3203125,
+     13.99609375,
+     14.16015625
+    ],
+    "samples": 303,
+    "setup_ns": 2416,
+    "unpack_ns": 4.71875
+   },
+   "fft 32 8 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 4.23046875,
+    "median_ns": 3.58203125,
+    "p99_ns": 3.90625,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     3.7421875,
+     3.41796875,
+     3.7421875
+    ],
+    "samples": 303,
+    "setup_ns": 1458
+   },
+   "fft 32 8 v3 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 0.9765625,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 13.671875,
+    "median_ns": 10.58203125,
+    "p99_ns": 13.01953125,
+    "pack_ns": 4.8828125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     11.0703125,
+     10.41796875,
+     10.578125
+    ],
+    "samples": 303,
+    "setup_ns": 1417,
+    "unpack_ns": 4.55859375
+   },
+   "fft 32 8 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 41.9921875,
+    "median_ns": 7.0,
+    "p99_ns": 23.2734375,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     7.0,
+     7.65234375,
+     6.8359375
+    ],
+    "samples": 303,
+    "setup_ns": 2416
+   },
+   "fft 32 8 v4 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 4.71875,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 25.390625,
+    "median_ns": 14.6484375,
+    "p99_ns": 17.4140625,
+    "pack_ns": 5.20703125,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     15.4609375,
+     14.6484375,
+     13.99609375
+    ],
+    "samples": 303,
+    "setup_ns": 2458,
+    "unpack_ns": 4.72265625
+   },
+   "fft 32 8 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 3.58203125,
+    "median_ns": 3.41796875,
+    "p99_ns": 3.58203125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     3.41796875,
+     3.25390625,
+     3.578125
+    ],
+    "samples": 303,
+    "setup_ns": 1833
+   },
+   "fft 32 8 v4 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 0.9765625,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 38.90234375,
+    "median_ns": 10.4140625,
+    "p99_ns": 19.37109375,
+    "pack_ns": 4.8828125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     10.41796875,
+     10.41796875,
+     10.08984375
+    ],
+    "samples": 303,
+    "setup_ns": 1750,
+    "unpack_ns": 4.39453125
+   },
+   "fft 64 1024 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2099483228069472e-15,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 27921.875,
+    "median_ns": 8942.75,
+    "p99_ns": 22328.125,
+    "plan_bytes": 8576,
+    "process_medians_ns": [
+     18682.25,
+     8932.25,
+     8317.625
+    ],
+    "samples": 303,
+    "setup_ns": 4541
+   },
+   "fft 64 1024 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 6208.25,
+    "median_ns": 4385.5,
+    "p99_ns": 5390.625,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     4500.0,
+     4390.625,
+     4130.25
+    ],
+    "samples": 303,
+    "setup_ns": 4250
+   },
+   "fft 64 1024 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5444013676232436e-15,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 9010.5,
+    "median_ns": 6536.5,
+    "p99_ns": 7974.0,
+    "plan_bytes": 10240,
+    "process_medians_ns": [
+     6541.625,
+     6536.375,
+     6541.75
+    ],
+    "samples": 303,
+    "setup_ns": 4625
+   },
+   "fft 64 1024 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.7899104558986925e-16,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 5682.25,
+    "median_ns": 3411.375,
+    "p99_ns": 4744.75,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     3328.125,
+     3666.625,
+     3338.5
+    ],
+    "samples": 303,
+    "setup_ns": 4041
+   },
+   "fft 64 1024 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3589515308895337e-15,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 10052.0,
+    "median_ns": 6031.25,
+    "p99_ns": 7833.25,
+    "plan_bytes": 10240,
+    "process_medians_ns": [
+     6031.25,
+     5640.625,
+     6046.875
+    ],
+    "samples": 303,
+    "setup_ns": 4875
+   },
+   "fft 64 1024 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.4267664294179794e-16,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 5447.875,
+    "median_ns": 4208.375,
+    "p99_ns": 5182.375,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     4114.625,
+     4250.0,
+     3812.5
+    ],
+    "samples": 303,
+    "setup_ns": 4708
+   },
+   "fft 64 1024 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3570676992860173e-15,
+    "max_rss_bytes": 2048000,
+    "maximum_ns": 33833.375,
+    "median_ns": 4776.0,
+    "p99_ns": 20411.5,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     4406.25,
+     13515.625,
+     4947.875
+    ],
+    "samples": 303,
+    "setup_ns": 8208
+   },
+   "fft 64 1024 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.365448441035693e-16,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 6260.375,
+    "median_ns": 3859.375,
+    "p99_ns": 5588.5,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     3849.0,
+     3963.625,
+     3843.75
+    ],
+    "samples": 303,
+    "setup_ns": 7833
+   },
+   "fft 64 1024 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3570676992860173e-15,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 6661.5,
+    "median_ns": 4776.0,
+    "p99_ns": 6145.875,
+    "plan_bytes": 35840,
+    "process_medians_ns": [
+     4541.625,
+     4781.25,
+     4885.5
+    ],
+    "samples": 303,
+    "setup_ns": 9209
+   },
+   "fft 64 1024 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.365448441035693e-16,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 10583.375,
+    "median_ns": 3718.75,
+    "p99_ns": 5708.375,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     3812.5,
+     3557.25,
+     3713.5
+    ],
+    "samples": 303,
+    "setup_ns": 9500
+   },
+   "fft 64 2048 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.1105029845863806e-15,
+    "max_rss_bytes": 2424832,
+    "maximum_ns": 25994.75,
+    "median_ns": 17697.875,
+    "p99_ns": 22864.5,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     17286.5,
+     18599.0,
+     17484.375
+    ],
+    "samples": 303,
+    "setup_ns": 6167
+   },
+   "fft 64 2048 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 2408448,
+    "maximum_ns": 11338.5,
+    "median_ns": 9197.875,
+    "p99_ns": 10786.5,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     8791.75,
+     9192.625,
+     9526.125
+    ],
+    "samples": 303,
+    "setup_ns": 6417
+   },
+   "fft 64 2048 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.442195230855577e-15,
+    "max_rss_bytes": 2441216,
+    "maximum_ns": 25385.375,
+    "median_ns": 14859.375,
+    "p99_ns": 18171.875,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     15067.75,
+     14843.75,
+     14494.75
+    ],
+    "samples": 303,
+    "setup_ns": 7875
+   },
+   "fft 64 2048 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2661275020068537e-16,
+    "max_rss_bytes": 2441216,
+    "maximum_ns": 9578.125,
+    "median_ns": 7421.875,
+    "p99_ns": 9270.75,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     7375.0,
+     7328.125,
+     7739.5
+    ],
+    "samples": 303,
+    "setup_ns": 6000
+   },
+   "fft 64 2048 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2578897899157096e-15,
+    "max_rss_bytes": 2457600,
+    "maximum_ns": 18062.5,
+    "median_ns": 12125.0,
+    "p99_ns": 14427.0,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     12130.125,
+     12036.5,
+     12072.875
+    ],
+    "samples": 303,
+    "setup_ns": 6584
+   },
+   "fft 64 2048 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.596984089289084e-16,
+    "max_rss_bytes": 2457600,
+    "maximum_ns": 19151.0,
+    "median_ns": 9338.5,
+    "p99_ns": 13265.625,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     9458.375,
+     9302.0,
+     9463.625
+    ],
+    "samples": 303,
+    "setup_ns": 6834
+   },
+   "fft 64 2048 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2624029514576884e-15,
+    "max_rss_bytes": 2473984,
+    "maximum_ns": 18989.5,
+    "median_ns": 10385.375,
+    "p99_ns": 15156.25,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     10770.875,
+     9802.0,
+     10390.625
+    ],
+    "samples": 303,
+    "setup_ns": 15167
+   },
+   "fft 64 2048 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5974665412329277e-16,
+    "max_rss_bytes": 2473984,
+    "maximum_ns": 14546.875,
+    "median_ns": 8333.375,
+    "p99_ns": 11343.75,
+    "plan_bytes": 32768,
+    "process_medians_ns": [
+     7973.875,
+     8317.75,
+     8854.125
+    ],
+    "samples": 303,
+    "setup_ns": 13417
+   },
+   "fft 64 2048 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2624029514576884e-15,
+    "max_rss_bytes": 2506752,
+    "maximum_ns": 17635.5,
+    "median_ns": 10140.625,
+    "p99_ns": 12520.875,
+    "plan_bytes": 69632,
+    "process_medians_ns": [
+     10411.5,
+     10177.125,
+     9520.875
+    ],
+    "samples": 303,
+    "setup_ns": 16209
+   },
+   "fft 64 2048 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5974665412329277e-16,
+    "max_rss_bytes": 2506752,
+    "maximum_ns": 13807.25,
+    "median_ns": 8552.0,
+    "p99_ns": 11557.375,
+    "plan_bytes": 67584,
+    "process_medians_ns": [
+     8322.875,
+     8802.125,
+     8656.25
+    ],
+    "samples": 303,
+    "setup_ns": 15333
+   },
+   "fft 64 256 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.316178690299517e-15,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 3171.875,
+    "median_ns": 1947.875,
+    "p99_ns": 2937.5,
+    "plan_bytes": 2432,
+    "process_medians_ns": [
+     1895.875,
+     1947.875,
+     2062.5
+    ],
+    "samples": 303,
+    "setup_ns": 2292
+   },
+   "fft 64 256 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 1953.125,
+    "median_ns": 875.0,
+    "p99_ns": 1036.375,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     890.625,
+     875.0,
+     843.75
+    ],
+    "samples": 303,
+    "setup_ns": 2291
+   },
+   "fft 64 256 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.813415418102658e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 6510.375,
+    "median_ns": 1458.375,
+    "p99_ns": 1744.75,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     1427.125,
+     1458.25,
+     1494.75
+    ],
+    "samples": 303,
+    "setup_ns": 2916
+   },
+   "fft 64 256 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.511072158323848e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 906.25,
+    "median_ns": 682.25,
+    "p99_ns": 849.0,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     640.625,
+     682.25,
+     682.25
+    ],
+    "samples": 303,
+    "setup_ns": 2125
+   },
+   "fft 64 256 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5963036289719057e-15,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 3000.0,
+    "median_ns": 1281.25,
+    "p99_ns": 2635.375,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     1369.75,
+     1276.0,
+     1270.875
+    ],
+    "samples": 303,
+    "setup_ns": 3250
+   },
+   "fft 64 256 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.820619979381987e-16,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 10145.875,
+    "median_ns": 755.125,
+    "p99_ns": 2729.25,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     755.125,
+     755.25,
+     744.75
+    ],
+    "samples": 303,
+    "setup_ns": 2000
+   },
+   "fft 64 256 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5973649808559184e-15,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 1567.75,
+    "median_ns": 953.125,
+    "p99_ns": 1166.75,
+    "plan_bytes": 6144,
+    "process_medians_ns": [
+     953.125,
+     895.875,
+     1036.375
+    ],
+    "samples": 303,
+    "setup_ns": 4250
+   },
+   "fft 64 256 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.8704893079418288e-16,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 3395.875,
+    "median_ns": 760.375,
+    "p99_ns": 2177.125,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     755.25,
+     729.125,
+     781.25
+    ],
+    "samples": 303,
+    "setup_ns": 3458
+   },
+   "fft 64 256 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5973649808559184e-15,
+    "max_rss_bytes": 1753088,
+    "maximum_ns": 5041.75,
+    "median_ns": 958.25,
+    "p99_ns": 2078.125,
+    "plan_bytes": 10496,
+    "process_medians_ns": [
+     963.625,
+     953.125,
+     947.875
+    ],
+    "samples": 303,
+    "setup_ns": 4667
+   },
+   "fft 64 256 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.8704893079418288e-16,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 5822.875,
+    "median_ns": 744.75,
+    "p99_ns": 932.25,
+    "plan_bytes": 8448,
+    "process_medians_ns": [
+     744.75,
+     750.0,
+     703.125
+    ],
+    "samples": 303,
+    "setup_ns": 4542
+   },
+   "fft 64 8 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3249638774956557e-15,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 94.07421875,
+    "median_ns": 49.8046875,
+    "p99_ns": 60.05859375,
+    "plan_bytes": 448,
+    "process_medians_ns": [
+     49.8046875,
+     49.96875,
+     48.17578125
+    ],
+    "samples": 303,
+    "setup_ns": 1917
+   },
+   "fft 64 8 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 47.52734375,
+    "median_ns": 16.92578125,
+    "p99_ns": 20.99609375,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     15.94921875,
+     16.92578125,
+     16.92578125
+    ],
+    "samples": 303,
+    "setup_ns": 1750
+   },
+   "fft 64 8 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.4760913323394433e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 62.171875,
+    "median_ns": 28.16015625,
+    "p99_ns": 40.52734375,
+    "plan_bytes": 2112,
+    "process_medians_ns": [
+     28.15625,
+     32.55078125,
+     28.15625
+    ],
+    "samples": 303,
+    "setup_ns": 2125
+   },
+   "fft 64 8 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 24.90234375,
+    "median_ns": 3.7421875,
+    "p99_ns": 4.06640625,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     3.7421875,
+     3.7421875,
+     3.7421875
+    ],
+    "samples": 303,
+    "setup_ns": 1500
+   },
+   "fft 64 8 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.335767952600344e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 22.4609375,
+    "median_ns": 17.4140625,
+    "p99_ns": 21.32421875,
+    "plan_bytes": 2112,
+    "process_medians_ns": [
+     18.06640625,
+     16.4375,
+     17.4140625
+    ],
+    "samples": 303,
+    "setup_ns": 2416
+   },
+   "fft 64 8 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1472132924539923e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 5.2109375,
+    "median_ns": 4.5546875,
+    "p99_ns": 5.046875,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     4.8828125,
+     4.5546875,
+     4.23046875
+    ],
+    "samples": 303,
+    "setup_ns": 1667
+   },
+   "fft 64 8 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 12.6953125,
+    "median_ns": 10.578125,
+    "p99_ns": 12.20703125,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     10.58203125,
+     10.7421875,
+     10.25390625
+    ],
+    "samples": 303,
+    "setup_ns": 2292
+   },
+   "fft 64 8 v3 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 8.46484375,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 59.08203125,
+    "median_ns": 18.5546875,
+    "p99_ns": 22.625,
+    "pack_ns": 4.71875,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     18.390625,
+     18.390625,
+     20.34375
+    ],
+    "samples": 303,
+    "setup_ns": 2042,
+    "unpack_ns": 5.37109375
+   },
+   "fft 64 8 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 19.203125,
+    "median_ns": 3.25390625,
+    "p99_ns": 3.7421875,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     3.25390625,
+     3.25390625,
+     3.09375
+    ],
+    "samples": 303,
+    "setup_ns": 1667
+   },
+   "fft 64 8 v3 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 1.953125,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 45.24609375,
+    "median_ns": 11.8828125,
+    "p99_ns": 13.671875,
+    "pack_ns": 4.71875,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     12.6953125,
+     11.87890625,
+     11.8828125
+    ],
+    "samples": 303,
+    "setup_ns": 1333,
+    "unpack_ns": 5.37109375
+   },
+   "fft 64 8 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 29.1328125,
+    "median_ns": 10.7421875,
+    "p99_ns": 13.34765625,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     10.7421875,
+     10.7421875,
+     10.7421875
+    ],
+    "samples": 303,
+    "setup_ns": 2833
+   },
+   "fft 64 8 v4 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 8.7890625,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 42.96875,
+    "median_ns": 19.04296875,
+    "p99_ns": 24.578125,
+    "pack_ns": 4.8828125,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     19.04296875,
+     18.5546875,
+     19.53125
+    ],
+    "samples": 303,
+    "setup_ns": 2084,
+    "unpack_ns": 5.37109375
+   },
+   "fft 64 8 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 3.7421875,
+    "median_ns": 3.25390625,
+    "p99_ns": 3.41796875,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     3.25390625,
+     2.9296875,
+     3.25390625
+    ],
+    "samples": 303,
+    "setup_ns": 1458
+   },
+   "fft 64 8 v4 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 2.11328125,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 16.11328125,
+    "median_ns": 12.53515625,
+    "p99_ns": 15.625,
+    "pack_ns": 5.04296875,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     13.18359375,
+     11.8828125,
+     12.53515625
+    ],
+    "samples": 303,
+    "setup_ns": 1458,
+    "unpack_ns": 5.53515625
+   },
+   "image fftw 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 49101792,
+    "heap_bytes": 41991684,
+    "max_rss_bytes": 49545216,
+    "maximum_ns": 39552500.0,
+    "median_ns": 29885541.0,
+    "p99_ns": 30892250.0,
+    "phase_ns": [
+     274125,
+     14015791,
+     475667,
+     14602667,
+     150583
+    ],
+    "process_medians_ns": [
+     29939208.0,
+     29999208.0,
+     29770250.0
+    ],
+    "rel_l2": 2.3883326248460073e-07,
+    "samples": 303,
+    "setup_ns": 18546125
+   },
+   "image fftw 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 11661667,
+    "heap_bytes": 8932868,
+    "max_rss_bytes": 16105472,
+    "maximum_ns": 10984000.0,
+    "median_ns": 10047208.0,
+    "p99_ns": 10646125.0,
+    "phase_ns": [
+     507668,
+     4443247,
+     265542,
+     4701168,
+     155081
+    ],
+    "process_medians_ns": [
+     9929875.0,
+     10007875.0,
+     10230791.0
+    ],
+    "rel_l2": 2.1378847138326443e-07,
+    "samples": 303,
+    "setup_ns": 1302875
+   },
+   "image realfft 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 33367375,
+    "heap_bytes": 42032644,
+    "max_rss_bytes": 48496640,
+    "maximum_ns": 21689791.0,
+    "median_ns": 20473916.0,
+    "p99_ns": 21549958.0,
+    "phase_ns": [
+     505625,
+     9577125,
+     471833,
+     9348834,
+     445416
+    ],
+    "process_medians_ns": [
+     20623750.0,
+     20186250.0,
+     20560250.0
+    ],
+    "rel_l2": 2.087677524077702e-07,
+    "samples": 303,
+    "setup_ns": 12483416
+   },
+   "image realfft 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 9032167,
+    "heap_bytes": 8937988,
+    "max_rss_bytes": 15286272,
+    "maximum_ns": 9691000.0,
+    "median_ns": 8583833.0,
+    "p99_ns": 9064042.0,
+    "phase_ns": [
+     894627,
+     3503329,
+     269626,
+     3417838,
+     481754
+    ],
+    "process_medians_ns": [
+     8538834.0,
+     8790209.0,
+     8376917.0
+    ],
+    "rel_l2": 2.0929609878983105e-07,
+    "samples": 303,
+    "setup_ns": 174041
+   },
+   "image rustfft 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 138459459,
+    "heap_bytes": 75546116,
+    "max_rss_bytes": 81920000,
+    "maximum_ns": 94330708.0,
+    "median_ns": 90218375.0,
+    "p99_ns": 93309292.0,
+    "phase_ns": [
+     367167,
+     44278291,
+     975500,
+     44328083,
+     240834
+    ],
+    "process_medians_ns": [
+     89912000.0,
+     89654708.0,
+     90970042.0
+    ],
+    "rel_l2": 1.6244539552969579e-07,
+    "samples": 303,
+    "setup_ns": 48547500
+   },
+   "image rustfft 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 24307333,
+    "heap_bytes": 9457156,
+    "max_rss_bytes": 15794176,
+    "maximum_ns": 24480375.0,
+    "median_ns": 23519917.0,
+    "p99_ns": 24194958.0,
+    "phase_ns": [
+     618998,
+     11082334,
+     530503,
+     11123914,
+     277876
+    ],
+    "process_medians_ns": [
+     23289375.0,
+     23641333.0,
+     23520750.0
+    ],
+    "rel_l2": 1.763588837437688e-07,
+    "samples": 303,
+    "setup_ns": 388375
+   },
+   "image v0-newton8 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 100800000,
+    "heap_bytes": 42016580,
+    "max_rss_bytes": 48087040,
+    "maximum_ns": 64324250.0,
+    "median_ns": 60127000.0,
+    "p99_ns": 63266708.0,
+    "phase_ns": [
+     519666,
+     36051125,
+     467875,
+     21828083,
+     370917
+    ],
+    "process_medians_ns": [
+     60279875.0,
+     59764625.0,
+     60317209.0
+    ],
+    "rel_l2": 7.265559352808581e-07,
+    "samples": 303,
+    "setup_ns": 39753875
+   },
+   "image v0-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 29636084,
+    "heap_bytes": 8936260,
+    "max_rss_bytes": 15040512,
+    "maximum_ns": 29662834.0,
+    "median_ns": 28287250.0,
+    "p99_ns": 29080167.0,
+    "phase_ns": [
+     956748,
+     17189373,
+     268707,
+     9402331,
+     500668
+    ],
+    "process_medians_ns": [
+     28139333.0,
+     28348792.0,
+     28376833.0
+    ],
+    "rel_l2": 2.0849455171025587e-06,
+    "samples": 303,
+    "setup_ns": 565334
+   },
+   "image v0-radix2 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 69660917,
+    "heap_bytes": 42016260,
+    "max_rss_bytes": 48087040,
+    "maximum_ns": 73003875.0,
+    "median_ns": 45124625.0,
+    "p99_ns": 47199709.0,
+    "phase_ns": [
+     471458,
+     21754542,
+     465083,
+     22201584,
+     378500
+    ],
+    "process_medians_ns": [
+     45000250.0,
+     45012750.0,
+     45376667.0
+    ],
+    "rel_l2": 2.3607977085445877e-07,
+    "samples": 303,
+    "setup_ns": 23458750
+   },
+   "image v0-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 20416750,
+    "heap_bytes": 8935940,
+    "max_rss_bytes": 15007744,
+    "maximum_ns": 21247375.0,
+    "median_ns": 19957167.0,
+    "p99_ns": 20747792.0,
+    "phase_ns": [
+     880203,
+     8828755,
+     266659,
+     9244705,
+     495420
+    ],
+    "process_medians_ns": [
+     19555042.0,
+     20041375.0,
+     20108041.0
+    ],
+    "rel_l2": 2.3729124813616362e-07,
+    "samples": 303,
+    "setup_ns": 295750
+   },
+   "image v1-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 25419750,
+    "heap_bytes": 8936964,
+    "max_rss_bytes": 15024128,
+    "maximum_ns": 24530000.0,
+    "median_ns": 23695750.0,
+    "p99_ns": 24434416.0,
+    "phase_ns": [
+     1000086,
+     13909124,
+     268082,
+     8279086,
+     537293
+    ],
+    "process_medians_ns": [
+     23566250.0,
+     23717709.0,
+     23765167.0
+    ],
+    "rel_l2": 1.4554198334860348e-06,
+    "samples": 303,
+    "setup_ns": 457708
+   },
+   "image v1-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 17932083,
+    "heap_bytes": 8935940,
+    "max_rss_bytes": 15024128,
+    "maximum_ns": 17947958.0,
+    "median_ns": 17224667.0,
+    "p99_ns": 17837125.0,
+    "phase_ns": [
+     865999,
+     7369334,
+     261624,
+     8164703,
+     505839
+    ],
+    "process_medians_ns": [
+     17024500.0,
+     17218334.0,
+     17381417.0
+    ],
+    "rel_l2": 2.3520405788476076e-07,
+    "samples": 303,
+    "setup_ns": 254541
+   },
+   "image v2-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 21304500,
+    "heap_bytes": 8936964,
+    "max_rss_bytes": 15073280,
+    "maximum_ns": 21117041.0,
+    "median_ns": 20256625.0,
+    "p99_ns": 20942083.0,
+    "phase_ns": [
+     962789,
+     10023752,
+     270833,
+     8513206,
+     498169
+    ],
+    "process_medians_ns": [
+     20169666.0,
+     20156042.0,
+     20401959.0
+    ],
+    "rel_l2": 1.2856574554507502e-06,
+    "samples": 303,
+    "setup_ns": 335750
+   },
+   "image v2-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 18647417,
+    "heap_bytes": 8935940,
+    "max_rss_bytes": 15040512,
+    "maximum_ns": 18823917.0,
+    "median_ns": 17991333.0,
+    "p99_ns": 18615083.0,
+    "phase_ns": [
+     909666,
+     7749082,
+     263669,
+     8537579,
+     479248
+    ],
+    "process_medians_ns": [
+     17991333.0,
+     17985917.0,
+     18004167.0
+    ],
+    "rel_l2": 2.314308591475861e-07,
+    "samples": 303,
+    "setup_ns": 278958
+   },
+   "image v3-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 19262791,
+    "heap_bytes": 8937988,
+    "max_rss_bytes": 15089664,
+    "maximum_ns": 19624042.0,
+    "median_ns": 18574791.0,
+    "p99_ns": 19036708.0,
+    "phase_ns": [
+     974042,
+     8666835,
+     265042,
+     8299621,
+     523505
+    ],
+    "process_medians_ns": [
+     18565084.0,
+     18452542.0,
+     18693750.0
+    ],
+    "rel_l2": 1.2855802074143642e-06,
+    "samples": 303,
+    "setup_ns": 275459
+   },
+   "image v3-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 18054833,
+    "heap_bytes": 8936964,
+    "max_rss_bytes": 15073280,
+    "maximum_ns": 18372625.0,
+    "median_ns": 17495834.0,
+    "p99_ns": 18231375.0,
+    "phase_ns": [
+     986831,
+     7460750,
+     268001,
+     8352376,
+     513087
+    ],
+    "process_medians_ns": [
+     17315125.0,
+     17554791.0,
+     17542500.0
+    ],
+    "rel_l2": 2.2866501424085455e-07,
+    "samples": 303,
+    "setup_ns": 240542
+   },
+   "image v4-newton8 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 59824333,
+    "heap_bytes": 42174980,
+    "max_rss_bytes": 48316416,
+    "maximum_ns": 40007750.0,
+    "median_ns": 38275000.0,
+    "p99_ns": 39750916.0,
+    "phase_ns": [
+     504584,
+     18326541,
+     511417,
+     18384208,
+     367458
+    ],
+    "process_medians_ns": [
+     38009708.0,
+     38117750.0,
+     38491625.0
+    ],
+    "rel_l2": 4.6921784565499367e-07,
+    "samples": 303,
+    "setup_ns": 20792250
+   },
+   "image v4-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 17089334,
+    "heap_bytes": 8956676,
+    "max_rss_bytes": 15106048,
+    "maximum_ns": 17646208.0,
+    "median_ns": 16464875.0,
+    "p99_ns": 17247000.0,
+    "phase_ns": [
+     957417,
+     7584711,
+     271664,
+     7261708,
+     503375
+    ],
+    "process_medians_ns": [
+     16343458.0,
+     16447166.0,
+     16677417.0
+    ],
+    "rel_l2": 1.2855802074143642e-06,
+    "samples": 303,
+    "setup_ns": 254500
+   },
+   "image v4-radix2 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 57467125,
+    "heap_bytes": 42173956,
+    "max_rss_bytes": 48300032,
+    "maximum_ns": 39479666.0,
+    "median_ns": 37391417.0,
+    "p99_ns": 38982791.0,
+    "phase_ns": [
+     500583,
+     17945333,
+     495458,
+     18397375,
+     394875
+    ],
+    "process_medians_ns": [
+     37321708.0,
+     37391625.0,
+     37494750.0
+    ],
+    "rel_l2": 2.2824018753489906e-07,
+    "samples": 303,
+    "setup_ns": 19455833
+   },
+   "image v4-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16556792,
+    "heap_bytes": 8955652,
+    "max_rss_bytes": 15073280,
+    "maximum_ns": 16684208.0,
+    "median_ns": 15857583.0,
+    "p99_ns": 16554875.0,
+    "phase_ns": [
+     993462,
+     6838126,
+     274627,
+     7288874,
+     524333
+    ],
+    "process_medians_ns": [
+     15952500.0,
+     15685375.0,
+     15977959.0
+    ],
+    "rel_l2": 2.2866501424085455e-07,
+    "samples": 303,
+    "setup_ns": 234333
+   },
+   "image v4cols-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 18259125,
+    "heap_bytes": 8948484,
+    "max_rss_bytes": 15073280,
+    "maximum_ns": 37574750.0,
+    "median_ns": 17272792.0,
+    "p99_ns": 18431125.0,
+    "phase_ns": [
+     875456,
+     8088961,
+     264875,
+     7517877,
+     505836
+    ],
+    "process_medians_ns": [
+     17229000.0,
+     17142917.0,
+     17401084.0
+    ],
+    "rel_l2": 1.285649568462474e-06,
+    "samples": 303,
+    "setup_ns": 298292
+   },
+   "image v4cols-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 17326875,
+    "heap_bytes": 8947460,
+    "max_rss_bytes": 15073280,
+    "maximum_ns": 17317750.0,
+    "median_ns": 16466083.0,
+    "p99_ns": 17142167.0,
+    "phase_ns": [
+     956667,
+     7212919,
+     266502,
+     7520623,
+     528585
+    ],
+    "process_medians_ns": [
+     16211042.0,
+     16499625.0,
+     16558917.0
+    ],
+    "rel_l2": 2.2868077701369472e-07,
+    "samples": 303,
+    "setup_ns": 248375
+   },
+   "image v4plain-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 17262167,
+    "heap_bytes": 8940292,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 17311958.0,
+    "median_ns": 16274084.0,
+    "p99_ns": 16870417.0,
+    "phase_ns": [
+     927917,
+     7461416,
+     265955,
+     7209626,
+     472082
+    ],
+    "process_medians_ns": [
+     16194541.0,
+     16110792.0,
+     16491959.0
+    ],
+    "rel_l2": 1.2855802074143642e-06,
+    "samples": 303,
+    "setup_ns": 264209
+   },
+   "image v4plain-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16631208,
+    "heap_bytes": 8939268,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 16330667.0,
+    "median_ns": 15660708.0,
+    "p99_ns": 16269167.0,
+    "phase_ns": [
+     961083,
+     6921998,
+     267078,
+     7309084,
+     552708
+    ],
+    "process_medians_ns": [
+     15396125.0,
+     15616792.0,
+     15926500.0
+    ],
+    "rel_l2": 2.2866501424085455e-07,
+    "samples": 303,
+    "setup_ns": 241458
+   },
+   "image vdsp 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 67103791,
+    "heap_bytes": 41958916,
+    "max_rss_bytes": 48431104,
+    "maximum_ns": 43966084.0,
+    "median_ns": 42547292.0,
+    "p99_ns": 43838500.0,
+    "phase_ns": [
+     471083,
+     20796000,
+     532167,
+     20518125,
+     401541
+    ],
+    "process_medians_ns": [
+     42575125.0,
+     43059750.0,
+     41519834.0
+    ],
+    "rel_l2": 3.37274062962553e-07,
+    "samples": 303,
+    "setup_ns": 24032375
+   },
+   "image vdsp 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 8237458,
+    "heap_bytes": 8928772,
+    "max_rss_bytes": 15089664,
+    "maximum_ns": 8471959.0,
+    "median_ns": 7709542.0,
+    "p99_ns": 8288459.0,
+    "phase_ns": [
+     777376,
+     3127832,
+     296621,
+     3052424,
+     454956
+    ],
+    "process_medians_ns": [
+     7836250.0,
+     7534833.0,
+     7893792.0
+    ],
+    "rel_l2": 2.3023645868736755e-07,
+    "samples": 303,
+    "setup_ns": 153500
+   },
+   "toeplitz 32": {
+    "stage_ns_per_leaf": [
+     2.28125,
+     20.671875,
+     7.48828125
+    ]
+   },
+   "toeplitz 64": {
+    "stage_ns_per_leaf": [
+     3.2578125,
+     21.6484375,
+     22.625
+    ]
+   },
+   "wht v0 classical": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3211264,
+    "maximum_ns": 259042.0,
+    "median_ns": 179917.0,
+    "p99_ns": 209917.0,
+    "process_medians_ns": [
+     185834.0,
+     177000.0,
+     177917.0
+    ],
+    "samples": 303,
+    "setup_ns": 42,
+    "work_plan_bytes": 0
+   },
+   "wht v0 contracted": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3211264,
+    "maximum_ns": 302833.0,
+    "median_ns": 222167.0,
+    "p99_ns": 276417.0,
+    "process_medians_ns": [
+     222125.0,
+     225708.0,
+     221417.0
+    ],
+    "samples": 303,
+    "setup_ns": 2208,
+    "work_plan_bytes": 2048
+   },
+   "wht v1 classical": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 734542.0,
+    "median_ns": 464375.0,
+    "p99_ns": 551375.0,
+    "process_medians_ns": [
+     465166.0,
+     464917.0,
+     461917.0
+    ],
+    "samples": 303,
+    "setup_ns": 1666,
+    "work_plan_bytes": 1024
+   },
+   "wht v1 contracted": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 934917.0,
+    "median_ns": 636083.0,
+    "p99_ns": 732875.0,
+    "process_medians_ns": [
+     631708.0,
+     637709.0,
+     642917.0
+    ],
+    "samples": 303,
+    "setup_ns": 1667,
+    "work_plan_bytes": 1024
+   },
+   "wht v4 classical": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 219167.0,
+    "median_ns": 117916.0,
+    "p99_ns": 152875.0,
+    "process_medians_ns": [
+     118167.0,
+     112708.0,
+     122125.0
+    ],
+    "samples": 303,
+    "setup_ns": 2125,
+    "work_plan_bytes": 4096
+   },
+   "wht v4 contracted": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 228042.0,
+    "median_ns": 155666.0,
+    "p99_ns": 190875.0,
+    "process_medians_ns": [
+     160500.0,
+     152792.0,
+     153375.0
+    ],
+    "samples": 303,
+    "setup_ns": 1542,
+    "work_plan_bytes": 4096
+   }
+  },
+  "release": {
+   "audio newton8 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 17231.8125,
+    "inverse_ns": 9593.75,
+    "max_rss_bytes": 6225920,
+    "maximum_ns": 70125.0,
+    "median_ns": 27334.0,
+    "p99_ns": 37083.0,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     27375.0,
+     27334.0,
+     27083.0
+    ],
+    "samples": 1536,
+    "setup_ns": 24416,
+    "stream_io_bytes": 55312,
+    "work_bytes": 16512
+   },
+   "audio newton8 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 16804.6875,
+    "inverse_ns": 9286.5,
+    "max_rss_bytes": 7061504,
+    "maximum_ns": 1085084.0,
+    "median_ns": 892729.0,
+    "p99_ns": 993542.0,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     884499.5,
+     902167.0,
+     889500.0
+    ],
+    "samples": 1536,
+    "setup_ns": 68167,
+    "stream_io_bytes": 817292,
+    "work_bytes": 16512
+   },
+   "audio newton8 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 17023.4375,
+    "inverse_ns": 9567.75,
+    "max_rss_bytes": 6438912,
+    "maximum_ns": 401834.0,
+    "median_ns": 222167.0,
+    "p99_ns": 266875.0,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     220833.5,
+     221938.0,
+     224771.0
+    ],
+    "samples": 1536,
+    "setup_ns": 34208,
+    "stream_io_bytes": 227372,
+    "work_bytes": 16512
+   },
+   "audio newton8 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 18502.625,
+    "inverse_ns": 9932.3125,
+    "max_rss_bytes": 6340608,
+    "maximum_ns": 109542.0,
+    "median_ns": 30167.0,
+    "p99_ns": 45834.0,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     29916.0,
+     30125.0,
+     30375.0
+    ],
+    "samples": 1536,
+    "setup_ns": 25625,
+    "stream_io_bytes": 110624,
+    "work_bytes": 33024
+   },
+   "audio newton8 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 18601.5625,
+    "inverse_ns": 9966.125,
+    "max_rss_bytes": 7962624,
+    "maximum_ns": 1711041.0,
+    "median_ns": 981104.5,
+    "p99_ns": 1091167.0,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     982542.0,
+     976875.0,
+     983708.5
+    ],
+    "samples": 1536,
+    "setup_ns": 122959,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 33024
+   },
+   "audio newton8 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 18606.75,
+    "inverse_ns": 9927.0625,
+    "max_rss_bytes": 6668288,
+    "maximum_ns": 363459.0,
+    "median_ns": 245416.0,
+    "p99_ns": 301917.0,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     245166.5,
+     244833.5,
+     246187.5
+    ],
+    "samples": 1536,
+    "setup_ns": 51792,
+    "stream_io_bytes": 454744,
+    "work_bytes": 33024
+   },
+   "audio p5-batch-newton8 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4763.0,
+    "inverse_ns": 4572.875,
+    "max_rss_bytes": 6307840,
+    "maximum_ns": 54042.0,
+    "median_ns": 10917.0,
+    "p99_ns": 19542.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     11042.0,
+     10958.0,
+     10459.0
+    ],
+    "samples": 1536,
+    "setup_ns": 17375,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4487.0,
+    "inverse_ns": 4244.8125,
+    "max_rss_bytes": 7913472,
+    "maximum_ns": 586792.0,
+    "median_ns": 468062.5,
+    "p99_ns": 536667.0,
+    "plan_bytes": 321536,
+    "process_medians_ns": [
+     467541.5,
+     468875.0,
+     467188.0
+    ],
+    "samples": 1536,
+    "setup_ns": 100458,
+    "stream_io_bytes": 1325444,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4794.25,
+    "inverse_ns": 4541.6875,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 7923292.0,
+    "median_ns": 105000.0,
+    "p99_ns": 361708.0,
+    "plan_bytes": 124928,
+    "process_medians_ns": [
+     105083.0,
+     102541.0,
+     105354.5
+    ],
+    "samples": 1536,
+    "setup_ns": 47542,
+    "stream_io_bytes": 342116,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5705.6875,
+    "inverse_ns": 4997.375,
+    "max_rss_bytes": 6356992,
+    "maximum_ns": 68500.0,
+    "median_ns": 13333.0,
+    "p99_ns": 20084.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     13250.0,
+     13250.0,
+     14000.0
+    ],
+    "samples": 1536,
+    "setup_ns": 19625,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 6247.4375,
+    "inverse_ns": 5460.9375,
+    "max_rss_bytes": 9535488,
+    "maximum_ns": 821583.0,
+    "median_ns": 509125.0,
+    "p99_ns": 589417.0,
+    "plan_bytes": 609280,
+    "process_medians_ns": [
+     506958.0,
+     511770.5,
+     509833.5
+    ],
+    "samples": 1536,
+    "setup_ns": 208500,
+    "stream_io_bytes": 2650888,
+    "work_bytes": 0
+   },
+   "audio p5-batch-newton8 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5914.0625,
+    "inverse_ns": 5224.0,
+    "max_rss_bytes": 7127040,
+    "maximum_ns": 176834.0,
+    "median_ns": 116208.0,
+    "p99_ns": 144917.0,
+    "plan_bytes": 216064,
+    "process_medians_ns": [
+     117687.5,
+     115417.0,
+     115083.0
+    ],
+    "samples": 1536,
+    "setup_ns": 82791,
+    "stream_io_bytes": 684232,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4531.25,
+    "inverse_ns": 4614.5625,
+    "max_rss_bytes": 6275072,
+    "maximum_ns": 23708.0,
+    "median_ns": 10625.0,
+    "p99_ns": 17667.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     10666.0,
+     10917.0,
+     10208.0
+    ],
+    "samples": 1536,
+    "setup_ns": 16834,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4656.25,
+    "inverse_ns": 4703.125,
+    "max_rss_bytes": 7946240,
+    "maximum_ns": 1035250.0,
+    "median_ns": 455292.0,
+    "p99_ns": 527500.0,
+    "plan_bytes": 320512,
+    "process_medians_ns": [
+     456333.0,
+     451521.0,
+     458624.5
+    ],
+    "samples": 1536,
+    "setup_ns": 110958,
+    "stream_io_bytes": 1325444,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4429.6875,
+    "inverse_ns": 4539.0625,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 140083.0,
+    "median_ns": 99584.0,
+    "p99_ns": 119500.0,
+    "plan_bytes": 123904,
+    "process_medians_ns": [
+     99312.5,
+     98917.0,
+     101250.0
+    ],
+    "samples": 1536,
+    "setup_ns": 48417,
+    "stream_io_bytes": 342116,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5135.4375,
+    "inverse_ns": 5213.5,
+    "max_rss_bytes": 6356992,
+    "maximum_ns": 53167.0,
+    "median_ns": 12625.0,
+    "p99_ns": 22958.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     12542.0,
+     12875.0,
+     12520.5
+    ],
+    "samples": 1536,
+    "setup_ns": 21709,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5052.0625,
+    "inverse_ns": 5135.375,
+    "max_rss_bytes": 9568256,
+    "maximum_ns": 729500.0,
+    "median_ns": 479500.0,
+    "p99_ns": 545875.0,
+    "plan_bytes": 607232,
+    "process_medians_ns": [
+     478083.5,
+     477312.5,
+     483979.0
+    ],
+    "samples": 1536,
+    "setup_ns": 177708,
+    "stream_io_bytes": 2650888,
+    "work_bytes": 0
+   },
+   "audio p5-batch-radix2 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5226.5625,
+    "inverse_ns": 5276.0625,
+    "max_rss_bytes": 7110656,
+    "maximum_ns": 206833.0,
+    "median_ns": 109042.0,
+    "p99_ns": 133333.0,
+    "plan_bytes": 214016,
+    "process_medians_ns": [
+     108458.0,
+     110250.0,
+     108375.0
+    ],
+    "samples": 1536,
+    "setup_ns": 65208,
+    "stream_io_bytes": 684232,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4843.75,
+    "inverse_ns": 4612.0,
+    "max_rss_bytes": 6275072,
+    "maximum_ns": 35125.0,
+    "median_ns": 11041.0,
+    "p99_ns": 16875.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     11562.5,
+     11000.0,
+     10500.0
+    ],
+    "samples": 1536,
+    "setup_ns": 18291,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4974.0,
+    "inverse_ns": 4739.5625,
+    "max_rss_bytes": 7110656,
+    "maximum_ns": 434542.0,
+    "median_ns": 340708.0,
+    "p99_ns": 399166.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     338167.0,
+     341083.0,
+     343333.0
+    ],
+    "samples": 1536,
+    "setup_ns": 73125,
+    "stream_io_bytes": 817292,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4481.75,
+    "inverse_ns": 4255.1875,
+    "max_rss_bytes": 6488064,
+    "maximum_ns": 127458.0,
+    "median_ns": 84792.0,
+    "p99_ns": 105334.0,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     85396.0,
+     84834.0,
+     84584.0
+    ],
+    "samples": 1536,
+    "setup_ns": 30375,
+    "stream_io_bytes": 227372,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5822.9375,
+    "inverse_ns": 5013.0,
+    "max_rss_bytes": 6356992,
+    "maximum_ns": 55834.0,
+    "median_ns": 13458.0,
+    "p99_ns": 22333.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     13167.0,
+     14166.0,
+     13417.0
+    ],
+    "samples": 1536,
+    "setup_ns": 19250,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5781.25,
+    "inverse_ns": 4992.1875,
+    "max_rss_bytes": 7995392,
+    "maximum_ns": 567500.0,
+    "median_ns": 436583.5,
+    "p99_ns": 510417.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     434604.0,
+     434250.0,
+     440250.0
+    ],
+    "samples": 1536,
+    "setup_ns": 125084,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 0
+   },
+   "audio p5-newton8 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 6062.5,
+    "inverse_ns": 5242.1875,
+    "max_rss_bytes": 6733824,
+    "maximum_ns": 270208.0,
+    "median_ns": 108208.0,
+    "p99_ns": 144250.0,
+    "plan_bytes": 68608,
+    "process_medians_ns": [
+     108167.0,
+     107875.0,
+     108333.5
+    ],
+    "samples": 1536,
+    "setup_ns": 46291,
+    "stream_io_bytes": 454744,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4536.4375,
+    "inverse_ns": 4570.3125,
+    "max_rss_bytes": 6307840,
+    "maximum_ns": 84375.0,
+    "median_ns": 10625.0,
+    "p99_ns": 21833.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     10584.0,
+     10125.0,
+     10917.0
+    ],
+    "samples": 1536,
+    "setup_ns": 18958,
+    "stream_io_bytes": 55312,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4497.4375,
+    "inverse_ns": 4541.6875,
+    "max_rss_bytes": 7094272,
+    "maximum_ns": 528792.0,
+    "median_ns": 331937.5,
+    "p99_ns": 389042.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     331500.0,
+     329479.5,
+     333875.0
+    ],
+    "samples": 1536,
+    "setup_ns": 70584,
+    "stream_io_bytes": 817292,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 4513.0,
+    "inverse_ns": 4557.3125,
+    "max_rss_bytes": 6488064,
+    "maximum_ns": 171750.0,
+    "median_ns": 82500.0,
+    "p99_ns": 106459.0,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     82312.5,
+     82625.0,
+     82375.0
+    ],
+    "samples": 1536,
+    "setup_ns": 30917,
+    "stream_io_bytes": 227372,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5221.375,
+    "inverse_ns": 5231.8125,
+    "max_rss_bytes": 6373376,
+    "maximum_ns": 27792.0,
+    "median_ns": 12625.0,
+    "p99_ns": 21041.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     13375.0,
+     12375.0,
+     12583.0
+    ],
+    "samples": 1536,
+    "setup_ns": 21209,
+    "stream_io_bytes": 110624,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5062.5,
+    "inverse_ns": 5130.1875,
+    "max_rss_bytes": 7995392,
+    "maximum_ns": 515583.0,
+    "median_ns": 409729.0,
+    "p99_ns": 480208.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     404520.5,
+     413146.0,
+     410395.5
+    ],
+    "samples": 1536,
+    "setup_ns": 137667,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 0
+   },
+   "audio p5-radix2 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 5349.0,
+    "inverse_ns": 5395.8125,
+    "max_rss_bytes": 6701056,
+    "maximum_ns": 152875.0,
+    "median_ns": 101187.5,
+    "p99_ns": 128916.0,
+    "plan_bytes": 66560,
+    "process_medians_ns": [
+     100500.0,
+     101917.0,
+     101833.5
+    ],
+    "samples": 1536,
+    "setup_ns": 45208,
+    "stream_io_bytes": 454744,
+    "work_bytes": 0
+   },
+   "audio radix2 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9023.4375,
+    "inverse_ns": 9596.3125,
+    "max_rss_bytes": 6225920,
+    "maximum_ns": 82083.0,
+    "median_ns": 19542.0,
+    "p99_ns": 31542.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     19416.0,
+     19667.0,
+     19542.0
+    ],
+    "samples": 1536,
+    "setup_ns": 21375,
+    "stream_io_bytes": 55312,
+    "work_bytes": 16384
+   },
+   "audio radix2 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 8825.5,
+    "inverse_ns": 9299.5,
+    "max_rss_bytes": 7061504,
+    "maximum_ns": 793125.0,
+    "median_ns": 634479.5,
+    "p99_ns": 718625.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     630292.0,
+     641354.5,
+     633187.5
+    ],
+    "samples": 1536,
+    "setup_ns": 75209,
+    "stream_io_bytes": 817292,
+    "work_bytes": 16384
+   },
+   "audio radix2 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9036.5,
+    "inverse_ns": 9533.875,
+    "max_rss_bytes": 6422528,
+    "maximum_ns": 505584.0,
+    "median_ns": 159166.0,
+    "p99_ns": 197375.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     158208.5,
+     158958.0,
+     160770.5
+    ],
+    "samples": 1536,
+    "setup_ns": 36458,
+    "stream_io_bytes": 227372,
+    "work_bytes": 16384
+   },
+   "audio radix2 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9276.0,
+    "inverse_ns": 9940.125,
+    "max_rss_bytes": 6307840,
+    "maximum_ns": 40791.0,
+    "median_ns": 21209.0,
+    "p99_ns": 30542.0,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     21292.0,
+     21333.0,
+     21083.5
+    ],
+    "samples": 1536,
+    "setup_ns": 20958,
+    "stream_io_bytes": 110624,
+    "work_bytes": 32768
+   },
+   "audio radix2 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9166.6875,
+    "inverse_ns": 9778.625,
+    "max_rss_bytes": 7962624,
+    "maximum_ns": 900875.0,
+    "median_ns": 696479.0,
+    "p99_ns": 794542.0,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     694416.5,
+     688020.5,
+     705188.0
+    ],
+    "samples": 1536,
+    "setup_ns": 119250,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 32768
+   },
+   "audio radix2 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 9182.3125,
+    "inverse_ns": 9817.6875,
+    "max_rss_bytes": 6668288,
+    "maximum_ns": 264833.0,
+    "median_ns": 173250.0,
+    "p99_ns": 210292.0,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     173416.5,
+     173062.5,
+     173584.0
+    ],
+    "samples": 1536,
+    "setup_ns": 48541,
+    "stream_io_bytes": 454744,
+    "work_bytes": 32768
+   },
+   "audio vdsp 32 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 1231.8125,
+    "inverse_ns": 1244.8125,
+    "max_rss_bytes": 6553600,
+    "maximum_ns": 19042.0,
+    "median_ns": 4833.0,
+    "p99_ns": 11459.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     4833.0,
+     3750.0,
+     4958.0
+    ],
+    "samples": 1536,
+    "setup_ns": 16959,
+    "stream_io_bytes": 55312,
+    "work_bytes": 8192
+   },
+   "audio vdsp 32 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 927.0625,
+    "inverse_ns": 966.125,
+    "max_rss_bytes": 7356416,
+    "maximum_ns": 172167.0,
+    "median_ns": 115875.0,
+    "p99_ns": 141708.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     114875.0,
+     117375.0,
+     115375.0
+    ],
+    "samples": 1536,
+    "setup_ns": 61500,
+    "stream_io_bytes": 817292,
+    "work_bytes": 8192
+   },
+   "audio vdsp 32 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 916.6875,
+    "inverse_ns": 916.6875,
+    "max_rss_bytes": 6750208,
+    "maximum_ns": 103375.0,
+    "median_ns": 28875.0,
+    "p99_ns": 41167.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     28667.0,
+     30833.0,
+     28750.0
+    ],
+    "samples": 1536,
+    "setup_ns": 26542,
+    "stream_io_bytes": 227372,
+    "work_bytes": 8192
+   },
+   "audio vdsp 64 2048 1": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 2276.0625,
+    "inverse_ns": 2286.4375,
+    "max_rss_bytes": 6438912,
+    "maximum_ns": 24500.0,
+    "median_ns": 7125.0,
+    "p99_ns": 9042.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     7250.0,
+     7042.0,
+     7125.0
+    ],
+    "samples": 1536,
+    "setup_ns": 18625,
+    "stream_io_bytes": 110624,
+    "work_bytes": 16384
+   },
+   "audio vdsp 64 2048 32": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 2484.375,
+    "inverse_ns": 2476.5625,
+    "max_rss_bytes": 8044544,
+    "maximum_ns": 503416.0,
+    "median_ns": 237708.0,
+    "p99_ns": 274417.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     238687.5,
+     235917.0,
+     237292.0
+    ],
+    "samples": 1536,
+    "setup_ns": 107000,
+    "stream_io_bytes": 1634584,
+    "work_bytes": 16384
+   },
+   "audio vdsp 64 2048 8": {
+    "alloc_calls": 0,
+    "deadline_misses": 0,
+    "forward_ns": 2460.9375,
+    "inverse_ns": 2419.3125,
+    "max_rss_bytes": 6815744,
+    "maximum_ns": 140583.0,
+    "median_ns": 59875.0,
+    "p99_ns": 76875.0,
+    "plan_bytes": 0,
+    "process_medians_ns": [
+     60875.0,
+     59875.0,
+     59645.5
+    ],
+    "samples": 1536,
+    "setup_ns": 51042,
+    "stream_io_bytes": 454744,
+    "work_bytes": 16384
+   },
+   "fft 32 1024 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1496035542804032e-06,
+    "max_rss_bytes": 1818624,
+    "maximum_ns": 21151.125,
+    "median_ns": 8000.0,
+    "p99_ns": 10494.75,
+    "plan_bytes": 4288,
+    "process_medians_ns": [
+     8734.375,
+     7823.0,
+     7849.0
+    ],
+    "samples": 303,
+    "setup_ns": 3708
+   },
+   "fft 32 1024 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1835008,
+    "maximum_ns": 11599.0,
+    "median_ns": 4041.625,
+    "p99_ns": 5765.625,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     4062.5,
+     4041.625,
+     3973.875
+    ],
+    "samples": 303,
+    "setup_ns": 3542
+   },
+   "fft 32 1024 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 8.49171251508909e-07,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 20401.0,
+    "median_ns": 6427.0,
+    "p99_ns": 11385.375,
+    "plan_bytes": 5120,
+    "process_medians_ns": [
+     6416.625,
+     6661.375,
+     6145.75
+    ],
+    "samples": 303,
+    "setup_ns": 4458
+   },
+   "fft 32 1024 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 3.637109582188416e-08,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 5171.875,
+    "median_ns": 3546.875,
+    "p99_ns": 4317.75,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     3698.0,
+     3395.875,
+     3541.625
+    ],
+    "samples": 303,
+    "setup_ns": 3958
+   },
+   "fft 32 1024 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.216720986524311e-07,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 9973.875,
+    "median_ns": 4682.375,
+    "p99_ns": 6453.125,
+    "plan_bytes": 5120,
+    "process_medians_ns": [
+     4479.125,
+     4770.875,
+     4494.75
+    ],
+    "samples": 303,
+    "setup_ns": 4250
+   },
+   "fft 32 1024 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.114529062460419e-07,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 4822.875,
+    "median_ns": 3489.625,
+    "p99_ns": 4682.25,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     3474.0,
+     3859.375,
+     3489.5
+    ],
+    "samples": 303,
+    "setup_ns": 3625
+   },
+   "fft 32 1024 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.213279610985968e-07,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 5734.375,
+    "median_ns": 4078.125,
+    "p99_ns": 5614.5,
+    "plan_bytes": 9216,
+    "process_medians_ns": [
+     3979.125,
+     4182.25,
+     4031.25
+    ],
+    "samples": 303,
+    "setup_ns": 7750
+   },
+   "fft 32 1024 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.0413662420835531e-07,
+    "max_rss_bytes": 1851392,
+    "maximum_ns": 7567.75,
+    "median_ns": 3734.375,
+    "p99_ns": 4640.625,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     3385.5,
+     3937.5,
+     3697.875
+    ],
+    "samples": 303,
+    "setup_ns": 7084
+   },
+   "fft 32 1024 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.213279610985968e-07,
+    "max_rss_bytes": 1867776,
+    "maximum_ns": 8286.5,
+    "median_ns": 3468.75,
+    "p99_ns": 5140.625,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     3489.5,
+     3291.625,
+     3427.125
+    ],
+    "samples": 303,
+    "setup_ns": 9041
+   },
+   "fft 32 1024 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.0413662420835531e-07,
+    "max_rss_bytes": 1867776,
+    "maximum_ns": 6515.625,
+    "median_ns": 3265.625,
+    "p99_ns": 4437.5,
+    "plan_bytes": 17408,
+    "process_medians_ns": [
+     3281.25,
+     3125.0,
+     3265.625
+    ],
+    "samples": 303,
+    "setup_ns": 8125
+   },
+   "fft 32 2048 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.060031770923653e-06,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 23739.625,
+    "median_ns": 17484.375,
+    "p99_ns": 20442.625,
+    "plan_bytes": 8384,
+    "process_medians_ns": [
+     17494.75,
+     18182.375,
+     16583.375
+    ],
+    "samples": 303,
+    "setup_ns": 6500
+   },
+   "fft 32 2048 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 2031616,
+    "maximum_ns": 21562.5,
+    "median_ns": 9005.25,
+    "p99_ns": 11724.0,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     8994.75,
+     9364.625,
+     8447.875
+    ],
+    "samples": 303,
+    "setup_ns": 6375
+   },
+   "fft 32 2048 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.866474954692102e-07,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 16546.875,
+    "median_ns": 13156.25,
+    "p99_ns": 15875.0,
+    "plan_bytes": 9216,
+    "process_medians_ns": [
+     13026.0,
+     13625.0,
+     12640.625
+    ],
+    "samples": 303,
+    "setup_ns": 7000
+   },
+   "fft 32 2048 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.890505715774615e-08,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 16750.0,
+    "median_ns": 7651.0,
+    "p99_ns": 9369.75,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     7395.75,
+     8145.875,
+     7416.625
+    ],
+    "samples": 303,
+    "setup_ns": 5792
+   },
+   "fft 32 2048 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 6.708800664178242e-07,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 19062.5,
+    "median_ns": 10489.625,
+    "p99_ns": 16031.25,
+    "plan_bytes": 9216,
+    "process_medians_ns": [
+     10849.0,
+     10463.5,
+     10479.125
+    ],
+    "samples": 303,
+    "setup_ns": 7125
+   },
+   "fft 32 2048 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.2488831019799174e-07,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 16760.375,
+    "median_ns": 8406.25,
+    "p99_ns": 11890.625,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     8703.125,
+     8198.0,
+     8401.125
+    ],
+    "samples": 303,
+    "setup_ns": 6375
+   },
+   "fft 32 2048 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 6.694268506629498e-07,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 27208.375,
+    "median_ns": 9343.75,
+    "p99_ns": 24015.625,
+    "plan_bytes": 17408,
+    "process_medians_ns": [
+     9588.5,
+     9281.25,
+     8838.5
+    ],
+    "samples": 303,
+    "setup_ns": 12583
+   },
+   "fft 32 2048 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1655334909532715e-07,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 16338.625,
+    "median_ns": 8473.875,
+    "p99_ns": 10541.625,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     8505.25,
+     8479.125,
+     7796.875
+    ],
+    "samples": 303,
+    "setup_ns": 11541
+   },
+   "fft 32 2048 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 6.694268506629498e-07,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 16828.125,
+    "median_ns": 7770.75,
+    "p99_ns": 11239.5,
+    "plan_bytes": 35840,
+    "process_medians_ns": [
+     7765.625,
+     7838.625,
+     7578.125
+    ],
+    "samples": 303,
+    "setup_ns": 13042
+   },
+   "fft 32 2048 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1655334909532715e-07,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 13833.25,
+    "median_ns": 7458.375,
+    "p99_ns": 10437.5,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     7968.75,
+     7067.75,
+     7302.125
+    ],
+    "samples": 303,
+    "setup_ns": 12125
+   },
+   "fft 32 256 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1661468658831483e-06,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 2395.875,
+    "median_ns": 1817.75,
+    "p99_ns": 2317.75,
+    "plan_bytes": 1216,
+    "process_medians_ns": [
+     1817.625,
+     1791.75,
+     1932.25
+    ],
+    "samples": 303,
+    "setup_ns": 2416
+   },
+   "fft 32 256 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 2052.125,
+    "median_ns": 838.625,
+    "p99_ns": 932.375,
+    "plan_bytes": 1024,
+    "process_medians_ns": [
+     843.75,
+     838.5,
+     838.625
+    ],
+    "samples": 303,
+    "setup_ns": 2041
+   },
+   "fft 32 256 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 8.326319827050309e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 2031.25,
+    "median_ns": 1474.0,
+    "p99_ns": 1849.0,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     1552.125,
+     1474.0,
+     1463.5
+    ],
+    "samples": 303,
+    "setup_ns": 3167
+   },
+   "fft 32 256 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 5.3211222664442135e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1973.875,
+    "median_ns": 666.625,
+    "p99_ns": 942.625,
+    "plan_bytes": 1024,
+    "process_medians_ns": [
+     661.5,
+     718.75,
+     666.625
+    ],
+    "samples": 303,
+    "setup_ns": 2334
+   },
+   "fft 32 256 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.631017494621525e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 2067.625,
+    "median_ns": 1020.75,
+    "p99_ns": 1244.75,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     1067.75,
+     989.625,
+     1015.625
+    ],
+    "samples": 303,
+    "setup_ns": 3208
+   },
+   "fft 32 256 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 9.643428157976013e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 2953.125,
+    "median_ns": 744.75,
+    "p99_ns": 937.5,
+    "plan_bytes": 1024,
+    "process_medians_ns": [
+     744.75,
+     677.125,
+     755.125
+    ],
+    "samples": 303,
+    "setup_ns": 2792
+   },
+   "fft 32 256 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.578036485724868e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1796.875,
+    "median_ns": 791.75,
+    "p99_ns": 1531.25,
+    "plan_bytes": 3072,
+    "process_medians_ns": [
+     786.5,
+     859.375,
+     791.625
+    ],
+    "samples": 303,
+    "setup_ns": 3584
+   },
+   "fft 32 256 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 9.209837490258178e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 1015.625,
+    "median_ns": 682.25,
+    "p99_ns": 859.375,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     724.0,
+     677.125,
+     677.125
+    ],
+    "samples": 303,
+    "setup_ns": 3041
+   },
+   "fft 32 256 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.578036485724868e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 3609.375,
+    "median_ns": 698.0,
+    "p99_ns": 948.0,
+    "plan_bytes": 5376,
+    "process_medians_ns": [
+     750.0,
+     677.125,
+     698.0
+    ],
+    "samples": 303,
+    "setup_ns": 4250
+   },
+   "fft 32 256 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 9.209837490258178e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 3010.375,
+    "median_ns": 651.0,
+    "p99_ns": 817.75,
+    "plan_bytes": 4352,
+    "process_medians_ns": [
+     656.25,
+     604.125,
+     656.25
+    ],
+    "samples": 303,
+    "setup_ns": 3458
+   },
+   "fft 32 8 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.2108722559746403e-06,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 85.61328125,
+    "median_ns": 48.33984375,
+    "p99_ns": 60.21875,
+    "plan_bytes": 224,
+    "process_medians_ns": [
+     48.5,
+     48.50390625,
+     43.9453125
+    ],
+    "samples": 303,
+    "setup_ns": 1959
+   },
+   "fft 32 8 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1638400,
+    "maximum_ns": 155.6015625,
+    "median_ns": 15.46484375,
+    "p99_ns": 19.04296875,
+    "plan_bytes": 32,
+    "process_medians_ns": [
+     15.30078125,
+     17.4140625,
+     15.4609375
+    ],
+    "samples": 303,
+    "setup_ns": 1625
+   },
+   "fft 32 8 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 8.646996269110078e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 68.359375,
+    "median_ns": 26.6953125,
+    "p99_ns": 51.921875,
+    "plan_bytes": 1056,
+    "process_medians_ns": [
+     26.52734375,
+     29.296875,
+     26.53125
+    ],
+    "samples": 303,
+    "setup_ns": 2833
+   },
+   "fft 32 8 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 6.51171875,
+    "median_ns": 5.20703125,
+    "p99_ns": 6.51171875,
+    "plan_bytes": 32,
+    "process_medians_ns": [
+     5.2109375,
+     4.71875,
+     5.37109375
+    ],
+    "samples": 303,
+    "setup_ns": 1583
+   },
+   "fft 32 8 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.564596910448736e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 39.0625,
+    "median_ns": 12.37109375,
+    "p99_ns": 28.3203125,
+    "plan_bytes": 1056,
+    "process_medians_ns": [
+     11.5546875,
+     12.37109375,
+     12.37109375
+    ],
+    "samples": 303,
+    "setup_ns": 2500
+   },
+   "fft 32 8 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 4.5367053268948835e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 35.64453125,
+    "median_ns": 4.23046875,
+    "p99_ns": 4.71875,
+    "plan_bytes": 32,
+    "process_medians_ns": [
+     4.23046875,
+     4.0703125,
+     4.23046875
+    ],
+    "samples": 303,
+    "setup_ns": 1625
+   },
+   "fft 32 8 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 24.25,
+    "median_ns": 7.16015625,
+    "p99_ns": 7.8125,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     7.65234375,
+     7.16015625,
+     6.8359375
+    ],
+    "samples": 303,
+    "setup_ns": 2583
+   },
+   "fft 32 8 v3 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 4.55859375,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 18.71875,
+    "median_ns": 14.8125,
+    "p99_ns": 16.92578125,
+    "pack_ns": 5.2109375,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     14.8125,
+     14.9765625,
+     14.484375
+    ],
+    "samples": 303,
+    "setup_ns": 2334,
+    "unpack_ns": 4.8828125
+   },
+   "fft 32 8 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 4.0703125,
+    "median_ns": 3.578125,
+    "p99_ns": 4.0703125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     3.7421875,
+     3.25390625,
+     3.578125
+    ],
+    "samples": 303,
+    "setup_ns": 1458
+   },
+   "fft 32 8 v3 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 1.13671875,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 45.8984375,
+    "median_ns": 10.90625,
+    "p99_ns": 12.20703125,
+    "pack_ns": 5.20703125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     10.90625,
+     11.0703125,
+     10.08984375
+    ],
+    "samples": 303,
+    "setup_ns": 1625,
+    "unpack_ns": 4.55859375
+   },
+   "fft 32 8 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 9.27734375,
+    "median_ns": 7.32421875,
+    "p99_ns": 8.953125,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     7.0,
+     7.48828125,
+     7.32421875
+    ],
+    "samples": 303,
+    "setup_ns": 2333
+   },
+   "fft 32 8 v4 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 4.71875,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 7.524460989165059e-07,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 151.04296875,
+    "median_ns": 14.48828125,
+    "p99_ns": 20.671875,
+    "pack_ns": 5.046875,
+    "plan_bytes": 1088,
+    "process_medians_ns": [
+     15.30078125,
+     14.0,
+     14.484375
+    ],
+    "samples": 303,
+    "setup_ns": 2417,
+    "unpack_ns": 4.71875
+   },
+   "fft 32 8 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 4,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1671168,
+    "maximum_ns": 61.5234375,
+    "median_ns": 3.578125,
+    "p99_ns": 4.23046875,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     3.578125,
+     3.7421875,
+     3.25390625
+    ],
+    "samples": 303,
+    "setup_ns": 1750
+   },
+   "fft 32 8 v4 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 0.9765625,
+    "lanes": 4,
+    "layout_bytes": 16384,
+    "max_rel_l2": 2.6608782680570942e-08,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 95.0546875,
+    "median_ns": 10.25390625,
+    "p99_ns": 17.25390625,
+    "pack_ns": 4.8828125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     9.765625,
+     10.90625,
+     10.25390625
+    ],
+    "samples": 303,
+    "setup_ns": 1583,
+    "unpack_ns": 4.39453125
+   },
+   "fft 64 1024 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2099483228069472e-15,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 14677.125,
+    "median_ns": 8901.125,
+    "p99_ns": 12088.5,
+    "plan_bytes": 8576,
+    "process_medians_ns": [
+     8979.25,
+     8921.875,
+     8677.0
+    ],
+    "samples": 303,
+    "setup_ns": 4625
+   },
+   "fft 64 1024 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 2015232,
+    "maximum_ns": 9296.875,
+    "median_ns": 4125.0,
+    "p99_ns": 5619.75,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     3963.5,
+     4250.0,
+     4125.0
+    ],
+    "samples": 303,
+    "setup_ns": 4041
+   },
+   "fft 64 1024 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5444013676232436e-15,
+    "max_rss_bytes": 2048000,
+    "maximum_ns": 9338.5,
+    "median_ns": 6729.25,
+    "p99_ns": 8338.5,
+    "plan_bytes": 10240,
+    "process_medians_ns": [
+     6724.0,
+     6557.25,
+     6937.5
+    ],
+    "samples": 303,
+    "setup_ns": 4625
+   },
+   "fft 64 1024 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.7899104558986925e-16,
+    "max_rss_bytes": 2048000,
+    "maximum_ns": 5661.375,
+    "median_ns": 3671.875,
+    "p99_ns": 5005.25,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     3552.125,
+     3687.5,
+     3671.875
+    ],
+    "samples": 303,
+    "setup_ns": 4792
+   },
+   "fft 64 1024 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3589515308895337e-15,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 9859.375,
+    "median_ns": 5671.875,
+    "p99_ns": 8895.875,
+    "plan_bytes": 10240,
+    "process_medians_ns": [
+     6244.75,
+     5593.75,
+     5583.25
+    ],
+    "samples": 303,
+    "setup_ns": 4708
+   },
+   "fft 64 1024 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.4267664294179794e-16,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 6369.75,
+    "median_ns": 4260.375,
+    "p99_ns": 5109.375,
+    "plan_bytes": 8192,
+    "process_medians_ns": [
+     4276.125,
+     4260.375,
+     3854.25
+    ],
+    "samples": 303,
+    "setup_ns": 4375
+   },
+   "fft 64 1024 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3570676992860173e-15,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 8604.125,
+    "median_ns": 4989.5,
+    "p99_ns": 7135.5,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     5218.75,
+     4781.25,
+     4979.125
+    ],
+    "samples": 303,
+    "setup_ns": 8208
+   },
+   "fft 64 1024 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.365448441035693e-16,
+    "max_rss_bytes": 2064384,
+    "maximum_ns": 5562.5,
+    "median_ns": 3822.875,
+    "p99_ns": 4890.625,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     4005.25,
+     3635.375,
+     3822.875
+    ],
+    "samples": 303,
+    "setup_ns": 7375
+   },
+   "fft 64 1024 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3570676992860173e-15,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 11885.375,
+    "median_ns": 4468.75,
+    "p99_ns": 8145.875,
+    "plan_bytes": 35840,
+    "process_medians_ns": [
+     4588.625,
+     4468.75,
+     4385.5
+    ],
+    "samples": 303,
+    "setup_ns": 8250
+   },
+   "fft 64 1024 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.365448441035693e-16,
+    "max_rss_bytes": 2080768,
+    "maximum_ns": 5468.75,
+    "median_ns": 4005.25,
+    "p99_ns": 5291.625,
+    "plan_bytes": 33792,
+    "process_medians_ns": [
+     4015.625,
+     4010.375,
+     4000.0
+    ],
+    "samples": 303,
+    "setup_ns": 8708
+   },
+   "fft 64 2048 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.1105029845863806e-15,
+    "max_rss_bytes": 2424832,
+    "maximum_ns": 26416.625,
+    "median_ns": 18109.375,
+    "p99_ns": 21239.625,
+    "plan_bytes": 16768,
+    "process_medians_ns": [
+     18088.5,
+     18494.75,
+     18078.125
+    ],
+    "samples": 303,
+    "setup_ns": 6458
+   },
+   "fft 64 2048 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 2424832,
+    "maximum_ns": 15713.5,
+    "median_ns": 8557.375,
+    "p99_ns": 10968.75,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     8515.625,
+     8505.25,
+     8901.0
+    ],
+    "samples": 303,
+    "setup_ns": 5833
+   },
+   "fft 64 2048 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.442195230855577e-15,
+    "max_rss_bytes": 2441216,
+    "maximum_ns": 25317.75,
+    "median_ns": 14953.125,
+    "p99_ns": 17895.875,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     15453.125,
+     15390.625,
+     14244.875
+    ],
+    "samples": 303,
+    "setup_ns": 7458
+   },
+   "fft 64 2048 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2661275020068537e-16,
+    "max_rss_bytes": 2441216,
+    "maximum_ns": 20156.25,
+    "median_ns": 7895.875,
+    "p99_ns": 12531.25,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     7416.625,
+     7895.875,
+     8192.625
+    ],
+    "samples": 303,
+    "setup_ns": 7583
+   },
+   "fft 64 2048 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2578897899157096e-15,
+    "max_rss_bytes": 2457600,
+    "maximum_ns": 22536.5,
+    "median_ns": 12953.125,
+    "p99_ns": 15968.75,
+    "plan_bytes": 18432,
+    "process_medians_ns": [
+     12510.375,
+     13416.75,
+     12948.0
+    ],
+    "samples": 303,
+    "setup_ns": 7375
+   },
+   "fft 64 2048 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.596984089289084e-16,
+    "max_rss_bytes": 2457600,
+    "maximum_ns": 25171.875,
+    "median_ns": 8588.625,
+    "p99_ns": 21104.125,
+    "plan_bytes": 16384,
+    "process_medians_ns": [
+     8687.5,
+     8526.125,
+     8572.875
+    ],
+    "samples": 303,
+    "setup_ns": 5875
+   },
+   "fft 64 2048 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2624029514576884e-15,
+    "max_rss_bytes": 2473984,
+    "maximum_ns": 19166.75,
+    "median_ns": 10463.5,
+    "p99_ns": 12880.25,
+    "plan_bytes": 34816,
+    "process_medians_ns": [
+     10463.5,
+     10823.0,
+     9828.125
+    ],
+    "samples": 303,
+    "setup_ns": 13333
+   },
+   "fft 64 2048 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5974665412329277e-16,
+    "max_rss_bytes": 2473984,
+    "maximum_ns": 13734.375,
+    "median_ns": 8619.75,
+    "p99_ns": 10489.625,
+    "plan_bytes": 32768,
+    "process_medians_ns": [
+     8625.0,
+     8687.5,
+     8020.875
+    ],
+    "samples": 303,
+    "setup_ns": 12250
+   },
+   "fft 64 2048 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.2624029514576884e-15,
+    "max_rss_bytes": 2506752,
+    "maximum_ns": 21760.5,
+    "median_ns": 10255.25,
+    "p99_ns": 18937.5,
+    "plan_bytes": 69632,
+    "process_medians_ns": [
+     10656.25,
+     10182.375,
+     9984.375
+    ],
+    "samples": 303,
+    "setup_ns": 15083
+   },
+   "fft 64 2048 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5974665412329277e-16,
+    "max_rss_bytes": 2506752,
+    "maximum_ns": 13265.625,
+    "median_ns": 8140.625,
+    "p99_ns": 11744.75,
+    "plan_bytes": 67584,
+    "process_medians_ns": [
+     8093.75,
+     8281.25,
+     8114.625
+    ],
+    "samples": 303,
+    "setup_ns": 13334
+   },
+   "fft 64 256 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.316178690299517e-15,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 3437.5,
+    "median_ns": 2119.75,
+    "p99_ns": 3000.0,
+    "plan_bytes": 2432,
+    "process_medians_ns": [
+     2119.875,
+     1921.875,
+     2130.25
+    ],
+    "samples": 303,
+    "setup_ns": 2542
+   },
+   "fft 64 256 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 7005.125,
+    "median_ns": 875.0,
+    "p99_ns": 3130.125,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     2599.0,
+     838.5,
+     875.0
+    ],
+    "samples": 303,
+    "setup_ns": 2084
+   },
+   "fft 64 256 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.813415418102658e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 6427.125,
+    "median_ns": 1557.25,
+    "p99_ns": 2953.125,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     1614.5,
+     1442.75,
+     1557.25
+    ],
+    "samples": 303,
+    "setup_ns": 3333
+   },
+   "fft 64 256 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.511072158323848e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 1968.75,
+    "median_ns": 677.125,
+    "p99_ns": 875.0,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     677.0,
+     708.25,
+     635.375
+    ],
+    "samples": 303,
+    "setup_ns": 2250
+   },
+   "fft 64 256 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5963036289719057e-15,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 6385.375,
+    "median_ns": 1328.125,
+    "p99_ns": 1890.625,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     1322.875,
+     1333.375,
+     1333.25
+    ],
+    "samples": 303,
+    "setup_ns": 3625
+   },
+   "fft 64 256 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.820619979381987e-16,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 1859.375,
+    "median_ns": 776.0,
+    "p99_ns": 1010.375,
+    "plan_bytes": 2048,
+    "process_medians_ns": [
+     734.375,
+     776.0,
+     812.5
+    ],
+    "samples": 303,
+    "setup_ns": 2208
+   },
+   "fft 64 256 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5973649808559184e-15,
+    "max_rss_bytes": 1736704,
+    "maximum_ns": 6640.625,
+    "median_ns": 963.5,
+    "p99_ns": 1192.625,
+    "plan_bytes": 6144,
+    "process_medians_ns": [
+     963.5,
+     1057.375,
+     942.625
+    ],
+    "samples": 303,
+    "setup_ns": 4167
+   },
+   "fft 64 256 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.8704893079418288e-16,
+    "max_rss_bytes": 1720320,
+    "maximum_ns": 2099.0,
+    "median_ns": 729.125,
+    "p99_ns": 1593.75,
+    "plan_bytes": 4096,
+    "process_medians_ns": [
+     703.125,
+     729.125,
+     807.25
+    ],
+    "samples": 303,
+    "setup_ns": 3250
+   },
+   "fft 64 256 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.5973649808559184e-15,
+    "max_rss_bytes": 1753088,
+    "maximum_ns": 2218.75,
+    "median_ns": 979.125,
+    "p99_ns": 1171.875,
+    "plan_bytes": 10496,
+    "process_medians_ns": [
+     885.5,
+     984.375,
+     979.125
+    ],
+    "samples": 303,
+    "setup_ns": 5042
+   },
+   "fft 64 256 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.8704893079418288e-16,
+    "max_rss_bytes": 1753088,
+    "maximum_ns": 8213.5,
+    "median_ns": 734.375,
+    "p99_ns": 2088.625,
+    "plan_bytes": 8448,
+    "process_medians_ns": [
+     791.625,
+     734.375,
+     682.375
+    ],
+    "samples": 303,
+    "setup_ns": 4541
+   },
+   "fft 64 8 v0 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.3249638774956557e-15,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 104.328125,
+    "median_ns": 46.55078125,
+    "p99_ns": 64.94140625,
+    "plan_bytes": 448,
+    "process_medians_ns": [
+     44.921875,
+     50.29296875,
+     46.55078125
+    ],
+    "samples": 303,
+    "setup_ns": 1791
+   },
+   "fft 64 8 v0 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 0,
+    "max_rss_bytes": 1687552,
+    "maximum_ns": 21.3203125,
+    "median_ns": 15.13671875,
+    "p99_ns": 21.15625,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     15.13671875,
+     15.13671875,
+     17.08984375
+    ],
+    "samples": 303,
+    "setup_ns": 1584
+   },
+   "fft 64 8 v1 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.4760913323394433e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 76.66015625,
+    "median_ns": 31.0859375,
+    "p99_ns": 38.8984375,
+    "plan_bytes": 2112,
+    "process_medians_ns": [
+     31.08984375,
+     31.0859375,
+     29.296875
+    ],
+    "samples": 303,
+    "setup_ns": 2167
+   },
+   "fft 64 8 v1 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "scalar",
+    "lanes": 1,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 4.39453125,
+    "median_ns": 3.90625,
+    "p99_ns": 4.234375,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     4.0703125,
+     3.90625,
+     3.7421875
+    ],
+    "samples": 303,
+    "setup_ns": 1584
+   },
+   "fft 64 8 v2 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.335767952600344e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 50.12890625,
+    "median_ns": 17.25390625,
+    "p99_ns": 30.2734375,
+    "plan_bytes": 2112,
+    "process_medians_ns": [
+     17.25390625,
+     17.90625,
+     16.6015625
+    ],
+    "samples": 303,
+    "setup_ns": 2166
+   },
+   "fft 64 8 v2 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.1472132924539923e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 5.53125,
+    "median_ns": 4.55859375,
+    "p99_ns": 5.20703125,
+    "plan_bytes": 64,
+    "process_medians_ns": [
+     4.71875,
+     4.23046875,
+     4.71875
+    ],
+    "samples": 303,
+    "setup_ns": 1666
+   },
+   "fft 64 8 v3 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 13.34765625,
+    "median_ns": 10.7421875,
+    "p99_ns": 11.55859375,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     9.765625,
+     10.7421875,
+     10.7421875
+    ],
+    "samples": 303,
+    "setup_ns": 2167
+   },
+   "fft 64 8 v3 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 8.62890625,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 71.77734375,
+    "median_ns": 18.71875,
+    "p99_ns": 33.203125,
+    "pack_ns": 4.72265625,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     18.390625,
+     20.34765625,
+     18.71875
+    ],
+    "samples": 303,
+    "setup_ns": 2250,
+    "unpack_ns": 5.37109375
+   },
+   "fft 64 8 v3 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 3.74609375,
+    "median_ns": 3.08984375,
+    "p99_ns": 3.58203125,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     2.9296875,
+     3.25390625,
+     2.9296875
+    ],
+    "samples": 303,
+    "setup_ns": 1375
+   },
+   "fft 64 8 v3 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 1.953125,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 13.51171875,
+    "median_ns": 11.8828125,
+    "p99_ns": 13.18359375,
+    "pack_ns": 4.71875,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     11.87890625,
+     11.8828125,
+     13.01953125
+    ],
+    "samples": 303,
+    "setup_ns": 1375,
+    "unpack_ns": 5.37109375
+   },
+   "fft 64 8 v4 newton8 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 56.96875,
+    "median_ns": 10.7421875,
+    "p99_ns": 13.18359375,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     10.7421875,
+     10.7421875,
+     9.9296875
+    ],
+    "samples": 303,
+    "setup_ns": 2167
+   },
+   "fft 64 8 v4 newton8 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 9.27734375,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 2.337594105033948e-15,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 98.9609375,
+    "median_ns": 20.34375,
+    "p99_ns": 25.390625,
+    "pack_ns": 5.046875,
+    "plan_bytes": 2176,
+    "process_medians_ns": [
+     20.34765625,
+     20.34375,
+     19.203125
+    ],
+    "samples": 303,
+    "setup_ns": 2500,
+    "unpack_ns": 5.859375
+   },
+   "fft 64 8 v4 radix2 aos": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "lanes": 2,
+    "layout_bytes": 0,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1703936,
+    "maximum_ns": 3.41796875,
+    "median_ns": 3.09375,
+    "p99_ns": 3.2578125,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     3.25390625,
+     3.09375,
+     2.9296875
+    ],
+    "samples": 303,
+    "setup_ns": 1459
+   },
+   "fft 64 8 v4 radix2 packed": {
+    "alloc_calls": 0,
+    "backend": "neon",
+    "kernel_ns": 1.953125,
+    "lanes": 2,
+    "layout_bytes": 32768,
+    "max_rel_l2": 1.221678634488182e-16,
+    "max_rss_bytes": 1802240,
+    "maximum_ns": 16.11328125,
+    "median_ns": 12.53515625,
+    "p99_ns": 14.48828125,
+    "pack_ns": 5.04296875,
+    "plan_bytes": 128,
+    "process_medians_ns": [
+     13.18359375,
+     12.53515625,
+     11.87890625
+    ],
+    "samples": 303,
+    "setup_ns": 1375,
+    "unpack_ns": 5.53515625
+   },
+   "image fftw 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 49242166,
+    "heap_bytes": 41991684,
+    "max_rss_bytes": 49463296,
+    "maximum_ns": 54192667.0,
+    "median_ns": 29836958.0,
+    "p99_ns": 30914000.0,
+    "phase_ns": [
+     302708,
+     14045542,
+     469250,
+     14853166,
+     168334
+    ],
+    "process_medians_ns": [
+     29364334.0,
+     29935000.0,
+     29975875.0
+    ],
+    "rel_l2": 2.3883326248460073e-07,
+    "samples": 303,
+    "setup_ns": 18545458
+   },
+   "image fftw 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 12117000,
+    "heap_bytes": 8932868,
+    "max_rss_bytes": 16138240,
+    "maximum_ns": 25664041.0,
+    "median_ns": 10043167.0,
+    "p99_ns": 11302083.0,
+    "phase_ns": [
+     533459,
+     4556586,
+     267122,
+     4701794,
+     245375
+    ],
+    "process_medians_ns": [
+     10183333.0,
+     9979375.0,
+     9948625.0
+    ],
+    "rel_l2": 2.1378847138326443e-07,
+    "samples": 303,
+    "setup_ns": 1386292
+   },
+   "image realfft 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 32833334,
+    "heap_bytes": 42032644,
+    "max_rss_bytes": 48463872,
+    "maximum_ns": 47000916.0,
+    "median_ns": 20321709.0,
+    "p99_ns": 21793792.0,
+    "phase_ns": [
+     511917,
+     9677500,
+     482000,
+     9308250,
+     436875
+    ],
+    "process_medians_ns": [
+     20162416.0,
+     20291166.0,
+     20715583.0
+    ],
+    "rel_l2": 2.087677524077702e-07,
+    "samples": 303,
+    "setup_ns": 11661542
+   },
+   "image realfft 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 9364500,
+    "heap_bytes": 8937988,
+    "max_rss_bytes": 15319040,
+    "maximum_ns": 9072333.0,
+    "median_ns": 8506583.0,
+    "p99_ns": 8977917.0,
+    "phase_ns": [
+     872833,
+     3504877,
+     272538,
+     3415453,
+     477422
+    ],
+    "process_medians_ns": [
+     8520334.0,
+     8422958.0,
+     8643417.0
+    ],
+    "rel_l2": 2.0929609878983105e-07,
+    "samples": 303,
+    "setup_ns": 181875
+   },
+   "image rustfft 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 138816167,
+    "heap_bytes": 75546116,
+    "max_rss_bytes": 81920000,
+    "maximum_ns": 123484042.0,
+    "median_ns": 89929750.0,
+    "p99_ns": 94012750.0,
+    "phase_ns": [
+     430334,
+     43651250,
+     967375,
+     44149458,
+     246583
+    ],
+    "process_medians_ns": [
+     89019917.0,
+     90234625.0,
+     90571125.0
+    ],
+    "rel_l2": 1.6244539552969579e-07,
+    "samples": 303,
+    "setup_ns": 48576500
+   },
+   "image rustfft 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 24101375,
+    "heap_bytes": 9457156,
+    "max_rss_bytes": 15761408,
+    "maximum_ns": 30427583.0,
+    "median_ns": 23465375.0,
+    "p99_ns": 25233958.0,
+    "phase_ns": [
+     594083,
+     11040037,
+     542419,
+     11068499,
+     289415
+    ],
+    "process_medians_ns": [
+     23423542.0,
+     23246958.0,
+     23671959.0
+    ],
+    "rel_l2": 1.763588837437688e-07,
+    "samples": 303,
+    "setup_ns": 395000
+   },
+   "image v0-newton8 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 98527166,
+    "heap_bytes": 42016580,
+    "max_rss_bytes": 48054272,
+    "maximum_ns": 79682375.0,
+    "median_ns": 60098291.0,
+    "p99_ns": 63519375.0,
+    "phase_ns": [
+     496208,
+     36163333,
+     467334,
+     22337166,
+     370125
+    ],
+    "process_medians_ns": [
+     59804834.0,
+     60201334.0,
+     60277083.0
+    ],
+    "rel_l2": 7.265559352808581e-07,
+    "samples": 303,
+    "setup_ns": 38291833
+   },
+   "image v0-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 29113042,
+    "heap_bytes": 8936260,
+    "max_rss_bytes": 14991360,
+    "maximum_ns": 29646250.0,
+    "median_ns": 28322250.0,
+    "p99_ns": 29128916.0,
+    "phase_ns": [
+     897710,
+     17108165,
+     265836,
+     9384791,
+     506665
+    ],
+    "process_medians_ns": [
+     28358584.0,
+     28283291.0,
+     28324083.0
+    ],
+    "rel_l2": 2.0849455171025587e-06,
+    "samples": 303,
+    "setup_ns": 509209
+   },
+   "image v0-radix2 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 68482583,
+    "heap_bytes": 42016260,
+    "max_rss_bytes": 48054272,
+    "maximum_ns": 46343750.0,
+    "median_ns": 45035459.0,
+    "p99_ns": 46160708.0,
+    "phase_ns": [
+     519875,
+     21318000,
+     468125,
+     22471333,
+     380250
+    ],
+    "process_medians_ns": [
+     44276750.0,
+     45446792.0,
+     44999084.0
+    ],
+    "rel_l2": 2.3607977085445877e-07,
+    "samples": 303,
+    "setup_ns": 22909875
+   },
+   "image v0-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 20428792,
+    "heap_bytes": 8935940,
+    "max_rss_bytes": 14991360,
+    "maximum_ns": 21229833.0,
+    "median_ns": 20096958.0,
+    "p99_ns": 20921791.0,
+    "phase_ns": [
+     914582,
+     8850081,
+     265498,
+     9380000,
+     536539
+    ],
+    "process_medians_ns": [
+     20117375.0,
+     19886250.0,
+     20153584.0
+    ],
+    "rel_l2": 2.3729124813616362e-07,
+    "samples": 303,
+    "setup_ns": 275834
+   },
+   "image v1-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 25379375,
+    "heap_bytes": 8936964,
+    "max_rss_bytes": 15024128,
+    "maximum_ns": 26310542.0,
+    "median_ns": 23966000.0,
+    "p99_ns": 25089125.0,
+    "phase_ns": [
+     1021414,
+     13969877,
+     272001,
+     8445915,
+     525460
+    ],
+    "process_medians_ns": [
+     23868291.0,
+     23670417.0,
+     24381250.0
+    ],
+    "rel_l2": 1.4554198334860348e-06,
+    "samples": 303,
+    "setup_ns": 455334
+   },
+   "image v1-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 18485750,
+    "heap_bytes": 8935940,
+    "max_rss_bytes": 15007744,
+    "maximum_ns": 66247042.0,
+    "median_ns": 17701459.0,
+    "p99_ns": 21229833.0,
+    "phase_ns": [
+     945669,
+     7668875,
+     267834,
+     8412748,
+     536171
+    ],
+    "process_medians_ns": [
+     17507125.0,
+     17962916.0,
+     17662125.0
+    ],
+    "rel_l2": 2.3520405788476076e-07,
+    "samples": 303,
+    "setup_ns": 265417
+   },
+   "image v2-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 21053250,
+    "heap_bytes": 8936964,
+    "max_rss_bytes": 15073280,
+    "maximum_ns": 32040125.0,
+    "median_ns": 20322250.0,
+    "p99_ns": 21253709.0,
+    "phase_ns": [
+     952458,
+     10013085,
+     275874,
+     8476999,
+     516167
+    ],
+    "process_medians_ns": [
+     20257250.0,
+     20522792.0,
+     20269291.0
+    ],
+    "rel_l2": 1.2856574554507502e-06,
+    "samples": 303,
+    "setup_ns": 322167
+   },
+   "image v2-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 17970250,
+    "heap_bytes": 8935940,
+    "max_rss_bytes": 15024128,
+    "maximum_ns": 34194667.0,
+    "median_ns": 17865375.0,
+    "p99_ns": 18697334.0,
+    "phase_ns": [
+     921250,
+     7737002,
+     269121,
+     8538084,
+     476666
+    ],
+    "process_medians_ns": [
+     17594875.0,
+     17909666.0,
+     18007542.0
+    ],
+    "rel_l2": 2.314308591475861e-07,
+    "samples": 303,
+    "setup_ns": 257166
+   },
+   "image v3-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 19804500,
+    "heap_bytes": 8937988,
+    "max_rss_bytes": 15040512,
+    "maximum_ns": 19602417.0,
+    "median_ns": 18608000.0,
+    "p99_ns": 19232708.0,
+    "phase_ns": [
+     958915,
+     8648041,
+     267003,
+     8433084,
+     512627
+    ],
+    "process_medians_ns": [
+     18510833.0,
+     18462000.0,
+     18776958.0
+    ],
+    "rel_l2": 1.2855802074143642e-06,
+    "samples": 303,
+    "setup_ns": 304542
+   },
+   "image v3-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 17925542,
+    "heap_bytes": 8936964,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 17997042.0,
+    "median_ns": 17367375.0,
+    "p99_ns": 17931500.0,
+    "phase_ns": [
+     912499,
+     7551250,
+     263123,
+     8370583,
+     448128
+    ],
+    "process_medians_ns": [
+     17402750.0,
+     17301291.0,
+     17388208.0
+    ],
+    "rel_l2": 2.2866501424085455e-07,
+    "samples": 303,
+    "setup_ns": 276167
+   },
+   "image v4-newton8 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 59473250,
+    "heap_bytes": 42174980,
+    "max_rss_bytes": 48283648,
+    "maximum_ns": 68351459.0,
+    "median_ns": 38300541.0,
+    "p99_ns": 41057833.0,
+    "phase_ns": [
+     601042,
+     18465042,
+     510000,
+     18345084,
+     381666
+    ],
+    "process_medians_ns": [
+     37864541.0,
+     38545417.0,
+     38294625.0
+    ],
+    "rel_l2": 4.6921784565499367e-07,
+    "samples": 303,
+    "setup_ns": 20830625
+   },
+   "image v4-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16912458,
+    "heap_bytes": 8956676,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 17227833.0,
+    "median_ns": 16567458.0,
+    "p99_ns": 17149375.0,
+    "phase_ns": [
+     963460,
+     7575710,
+     269374,
+     7311129,
+     510374
+    ],
+    "process_medians_ns": [
+     16394084.0,
+     16663083.0,
+     16567458.0
+    ],
+    "rel_l2": 1.2855802074143642e-06,
+    "samples": 303,
+    "setup_ns": 251166
+   },
+   "image v4-radix2 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 58481292,
+    "heap_bytes": 42173956,
+    "max_rss_bytes": 48283648,
+    "maximum_ns": 38808125.0,
+    "median_ns": 37523750.0,
+    "p99_ns": 38510708.0,
+    "phase_ns": [
+     488541,
+     18077167,
+     556625,
+     18534834,
+     384000
+    ],
+    "process_medians_ns": [
+     37154042.0,
+     37608625.0,
+     37625041.0
+    ],
+    "rel_l2": 2.2824018753489906e-07,
+    "samples": 303,
+    "setup_ns": 20294125
+   },
+   "image v4-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16388750,
+    "heap_bytes": 8955652,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 17341750.0,
+    "median_ns": 15827917.0,
+    "p99_ns": 16536250.0,
+    "phase_ns": [
+     889087,
+     6887123,
+     262663,
+     7210168,
+     444959
+    ],
+    "process_medians_ns": [
+     15810000.0,
+     15776208.0,
+     15912292.0
+    ],
+    "rel_l2": 2.2866501424085455e-07,
+    "samples": 303,
+    "setup_ns": 237333
+   },
+   "image v4cols-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 18101750,
+    "heap_bytes": 8948484,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 29625041.0,
+    "median_ns": 17181583.0,
+    "p99_ns": 17912459.0,
+    "phase_ns": [
+     950791,
+     8063622,
+     263498,
+     7449127,
+     497706
+    ],
+    "process_medians_ns": [
+     17048250.0,
+     17189333.0,
+     17237500.0
+    ],
+    "rel_l2": 1.285649568462474e-06,
+    "samples": 303,
+    "setup_ns": 289208
+   },
+   "image v4cols-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16967625,
+    "heap_bytes": 8947460,
+    "max_rss_bytes": 15056896,
+    "maximum_ns": 17596916.0,
+    "median_ns": 16465167.0,
+    "p99_ns": 17220666.0,
+    "phase_ns": [
+     1013540,
+     7280664,
+     270752,
+     7514999,
+     522211
+    ],
+    "process_medians_ns": [
+     16468041.0,
+     16452583.0,
+     16465167.0
+    ],
+    "rel_l2": 2.2868077701369472e-07,
+    "samples": 303,
+    "setup_ns": 246292
+   },
+   "image v4plain-newton8 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16917292,
+    "heap_bytes": 8940292,
+    "max_rss_bytes": 15040512,
+    "maximum_ns": 39129750.0,
+    "median_ns": 16367792.0,
+    "p99_ns": 17277667.0,
+    "phase_ns": [
+     897831,
+     7460211,
+     266247,
+     7178583,
+     520500
+    ],
+    "process_medians_ns": [
+     16220084.0,
+     16341084.0,
+     16507292.0
+    ],
+    "rel_l2": 1.2855802074143642e-06,
+    "samples": 303,
+    "setup_ns": 258042
+   },
+   "image v4plain-radix2 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 16359542,
+    "heap_bytes": 8939268,
+    "max_rss_bytes": 15040512,
+    "maximum_ns": 16431500.0,
+    "median_ns": 15738583.0,
+    "p99_ns": 16229667.0,
+    "phase_ns": [
+     917252,
+     6939078,
+     265087,
+     7241622,
+     500670
+    ],
+    "process_medians_ns": [
+     15794041.0,
+     15601625.0,
+     15789000.0
+    ],
+    "rel_l2": 2.2866501424085455e-07,
+    "samples": 303,
+    "setup_ns": 256084
+   },
+   "image vdsp 1024 63 2048": {
+    "alloc_calls": 0,
+    "first_ns": 66525625,
+    "heap_bytes": 41958916,
+    "max_rss_bytes": 48414720,
+    "maximum_ns": 43142250.0,
+    "median_ns": 41487375.0,
+    "p99_ns": 42729458.0,
+    "phase_ns": [
+     423334,
+     20184875,
+     511709,
+     19894667,
+     386500
+    ],
+    "process_medians_ns": [
+     41066625.0,
+     41617125.0,
+     41796000.0
+    ],
+    "rel_l2": 3.37274062962553e-07,
+    "samples": 303,
+    "setup_ns": 23903708
+   },
+   "image vdsp 1024 63 256": {
+    "alloc_calls": 0,
+    "first_ns": 8509125,
+    "heap_bytes": 8928772,
+    "max_rss_bytes": 15040512,
+    "maximum_ns": 8464875.0,
+    "median_ns": 7606833.0,
+    "p99_ns": 8111000.0,
+    "phase_ns": [
+     823459,
+     3094916,
+     299545,
+     3051375,
+     426584
+    ],
+    "process_medians_ns": [
+     7501542.0,
+     7758625.0,
+     7651291.0
+    ],
+    "rel_l2": 2.3023645868736755e-07,
+    "samples": 303,
+    "setup_ns": 170583
+   },
+   "toeplitz 32": {
+    "stage_ns_per_leaf": [
+     2.27734375,
+     20.01953125,
+     7.32421875
+    ]
+   },
+   "toeplitz 64": {
+    "stage_ns_per_leaf": [
+     3.08984375,
+     20.01953125,
+     20.99609375
+    ]
+   },
+   "wht v0 classical": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 269750.0,
+    "median_ns": 181417.0,
+    "p99_ns": 225458.0,
+    "process_medians_ns": [
+     185125.0,
+     183000.0,
+     176375.0
+    ],
+    "samples": 303,
+    "setup_ns": 42,
+    "work_plan_bytes": 0
+   },
+   "wht v0 contracted": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 298792.0,
+    "median_ns": 218167.0,
+    "p99_ns": 263458.0,
+    "process_medians_ns": [
+     217459.0,
+     218917.0,
+     222916.0
+    ],
+    "samples": 303,
+    "setup_ns": 2292,
+    "work_plan_bytes": 2048
+   },
+   "wht v1 classical": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3244032,
+    "maximum_ns": 614041.0,
+    "median_ns": 461875.0,
+    "p99_ns": 536625.0,
+    "process_medians_ns": [
+     470375.0,
+     460917.0,
+     456833.0
+    ],
+    "samples": 303,
+    "setup_ns": 1500,
+    "work_plan_bytes": 1024
+   },
+   "wht v1 contracted": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3244032,
+    "maximum_ns": 980083.0,
+    "median_ns": 632209.0,
+    "p99_ns": 720834.0,
+    "process_medians_ns": [
+     629875.0,
+     635375.0,
+     635666.0
+    ],
+    "samples": 303,
+    "setup_ns": 1458,
+    "work_plan_bytes": 1024
+   },
+   "wht v4 classical": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 186667.0,
+    "median_ns": 119791.0,
+    "p99_ns": 150042.0,
+    "process_medians_ns": [
+     116958.0,
+     123583.0,
+     117000.0
+    ],
+    "samples": 303,
+    "setup_ns": 3125,
+    "work_plan_bytes": 4096
+   },
+   "wht v4 contracted": {
+    "alloc_calls": 0,
+    "max_rss_bytes": 3227648,
+    "maximum_ns": 210125.0,
+    "median_ns": 158584.0,
+    "p99_ns": 180333.0,
+    "process_medians_ns": [
+     158292.0,
+     156625.0,
+     161250.0
+    ],
+    "samples": 303,
+    "setup_ns": 1417,
+    "work_plan_bytes": 4096
+   }
+  }
+ }
+}

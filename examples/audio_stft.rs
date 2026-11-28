@@ -1,10 +1,16 @@
 //! Dependency-free audio STFT demonstration using a conventional radix-2 FFT.
+#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
+#[path = "support/allocations.rs"]
+mod allocations;
 #[path = "audio_stft/effect_demo.rs"]
 mod effect_demo;
 #[path = "audio_stft/fft.rs"]
 mod fft;
 #[path = "audio_stft/newton.rs"]
 mod newton;
+#[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
+#[path = "support/rss.rs"]
+mod rss;
 use fft::{Complex, Fft};
 use newton::Newton;
 #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]

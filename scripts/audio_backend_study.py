@@ -28,7 +28,9 @@ CASES = {"zero", "impulse", "dc", "nyquist", "off_bin", "mixed_levels",
          "noise_11", "noise_37", "noise_101", "finite_clip"}
 SOURCES = (["Cargo.toml", "Cargo.lock", "examples/audio_stft.rs", "scripts/bounded.py",
             "scripts/audio_reference.py", "scripts/audio_backend_study.py"]
-           + sorted(str(p.relative_to(ROOT)) for p in (ROOT/"examples/audio_stft").glob("*.rs")))
+           + sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/"examples/audio_stft").glob("*.rs"))
+           + sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/"src").rglob("*.rs"))
+           + ["examples/support/allocations.rs", "examples/support/rss.rs"])
 RAW = ROOT / "results/raw/audio-backends.jsonl"
 SUMMARY = ROOT / "results/derived/audio-backends.json"
 FLAGS = ["cargo", "build", "--locked", "--offline", "--release", "--example", "audio_stft"]
