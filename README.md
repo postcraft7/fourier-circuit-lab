@@ -12,7 +12,7 @@ An independent Rust research library for fast real and complex FFTs, exact finit
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
-[Quick start](#quickstart) · [Benchmarks](#benchmarks) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support](#support)
+[Quick start](#quickstart) · [Benchmarks](#benchmarks) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support with BTC](#support)
 
 <a name="quickstart"></a>
 
@@ -160,9 +160,6 @@ Verify archived charts with `node scripts/application_figures.mjs --check` (Node
 
 Stars, independent reproduction, issues and PRs are valuable. Financial support is optional and does not change access or license terms.
 
-<details>
-<summary>Support development and experiments with BTC (optional)</summary>
-
 **Bitcoin (BTC) — Bitcoin mainnet only**
 
 ```text
@@ -172,8 +169,6 @@ Stars, independent reproduction, issues and PRs are valuable. Financial support 
 <img src="docs/media/bitcoin-donation.svg" width="148" height="148" alt="QR code for the Bitcoin mainnet donation address above">
 
 Verify the network and address before sending. Do not send other assets or use another network.
-
-</details>
 
 ## Citation, acknowledgments and license
 
