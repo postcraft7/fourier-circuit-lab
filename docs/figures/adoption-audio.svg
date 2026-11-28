@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="455" viewBox="0 0 960 455" role="img" aria-labelledby="title desc"><title id="title">Audio: production FFT wins</title><desc id="desc">Median and p99 of the three backends. vDSP has the lowest median. Deadline counts are from all measured groups.</desc><rect width="960" height="455" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP',sans-serif"><text x="30" y="40" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">Audio: production FFT wins</text>
+<text x="30" y="70" font-size="19" font-weight="400" fill="#526477" text-anchor="start">48 kHz · 2,048 points · 32 channels · float64 · one thread</text>
+<rect x="30" y="90" width="15" height="15" rx="2" fill="#4777b9"/>
+<text x="54" y="104" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">p50</text>
+<rect x="125" y="90" width="15" height="15" rx="2" fill="#8e9eb0"/>
+<text x="149" y="104" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">p99</text>
+<text x="920" y="104" font-size="17" font-weight="500" fill="#526477" text-anchor="end">Block time (ms) · lower is better</text>
+<line x1="250" y1="129" x2="250" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="250" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0.0</text>
+<line x1="345" y1="129" x2="345" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="345" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0.3</text>
+<line x1="440" y1="129" x2="440" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="440" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0.6</text>
+<line x1="535" y1="129" x2="535" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="535" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0.9</text>
+<line x1="630" y1="129" x2="630" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="630" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">1.2</text>
+<line x1="725" y1="129" x2="725" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="725" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">1.5</text>
+<line x1="820" y1="129" x2="820" y2="310" stroke="#dce5ed" stroke-width="1"/>
+<text x="820" y="330" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">1.8</text>
+<text x="30" y="163" font-size="21" font-weight="700" fill="#172b41" text-anchor="start">Accelerate/vDSP</text>
+<rect x="250" y="138" width="74.35079999999999" height="18" rx="4" fill="#087d79"/>
+<rect x="250" y="161" width="95.6859" height="18" rx="4" fill="#8e9eb0"/>
+<text x="332.3508" y="153" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">0.235</text>
+<text x="353.6859" y="176" font-size="17" font-weight="600" fill="#172b41" text-anchor="start">0.302</text>
+<text x="30" y="223" font-size="21" font-weight="500" fill="#172b41" text-anchor="start">radix-2</text>
+<rect x="250" y="198" width="221.3633" height="18" rx="4" fill="#4777b9"/>
+<rect x="250" y="221" width="495.30625" height="18" rx="4" fill="#8e9eb0"/>
+<text x="479.3633" y="213" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">0.699</text>
+<text x="753.30625" y="236" font-size="17" font-weight="600" fill="#172b41" text-anchor="start">1.564</text>
+<text x="30" y="283" font-size="21" font-weight="500" fill="#172b41" text-anchor="start">Newton-8</text>
+<rect x="250" y="258" width="316.08621666666664" height="18" rx="4" fill="#4777b9"/>
+<rect x="250" y="281" width="379.05" height="18" rx="4" fill="#8e9eb0"/>
+<text x="574.0862166666666" y="273" font-size="17" font-weight="650" fill="#172b41" text-anchor="start">0.998</text>
+<text x="637.05" y="296" font-size="17" font-weight="600" fill="#172b41" text-anchor="start">1.197</text>
+<line x1="30" y1="347" x2="930" y2="347" stroke="#dce5ed" stroke-width="1"/>
+<text x="30" y="379" font-size="30" font-weight="750" fill="#bb633d" text-anchor="start">4.25×</text>
+<text x="140" y="377" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">Newton-8 median / vDSP median</text>
+<text x="30" y="410" font-size="17" font-weight="500" fill="#526477" text-anchor="start">Deadline 10.667 ms · 0/76,800 overruns across all 30 groups</text>
+<text x="30" y="435" font-size="17" font-weight="400" fill="#526477" text-anchor="start">Unpaced blocks; no audio-device I/O or maximum channel-capacity test.</text></g></svg>

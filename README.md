@@ -1,119 +1,90 @@
 # Fourier Circuit Lab
 
-**What changes when a new Fourier circuit meets a real CPU?**
+**From new Fourier circuit theory to engineering decisions: what actually improves on a CPU?**
 
 English · [日本語](README.ja.md)
 
-An independent, unofficial reproduction and experimental check inspired by OpenAI's November 24, 2026 [preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf). We use NextFFTlab v0.2.0 as a reference and implement finite-field Walsh–Hadamard transforms (WHT) in Rust and C++20. This is not an official OpenAI implementation or endorsement.
+Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro · exact arithmetic and floating-point tests.
 
-## Application decisions
+**Current result:** the tested paper-derived kernels do not beat established alternatives. The experiments identify where ordinary FFT/WHT, spatial convolution, or direct counting are preferable. They do not implement the full asymptotic construction or disprove its practical potential.
 
-| Workload | What the recorded results support |
-|---|---|
-| Streaming audio | Use Accelerate/vDSP on this M4 Pro. At 2,048 points, 32 channels and binary64 its median / p99 were **0.235 / 0.302 ms** versus **0.998 / 1.197 ms** for Newton-8. Both passed the precision gate. |
-| Finite-field WHT | Path cancellation took **1.55× (Rust) / 1.67× (C++)** the classical time, with the same scratch requirement plus a plan. Choose classical WHT for this workload. |
-| Flag counts | At 1,024 × 768 observations, conventional WHT won on dense masks and sparse counting won on 8 occupied masks. Direct pairs won for 4 × 5 observations. |
-| Image convolution | On a 1,024² plane, vImage was fastest with a 7² kernel (**2.159 ms** reused). Conventional vDSP 2D FFT was fastest with a 63² kernel (**26.878 ms** reused). |
+[Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce)
 
-[Streaming, accuracy and waveform-only FIR](docs/AUDIO_BACKENDS.md) · [Image, flag and recursion decisions](docs/WORKLOAD_STUDY.md) · [Original adoption criteria and evidence](docs/APPLICATION_DECISIONS.md)
+<a name="audio"></a>
 
-## Circuit results
+## 1. Audio — choose a backend for the required output
 
-| Correctness | Circuit reduction | Extra scratch |
-| :--- | :--- | :--- |
-| **131,072 / 131,072** exact outputs | **24 → 8 axes/row** | **~1 MiB → 1 KiB** |
-| Python reference and direct sums | Fixed upstream-style circuit | 18-axis transform sharing vs. 8-axis path cancellation |
+![Full-block median and p99 for three audio FFT backends at 2,048 points, 32 channels, float64](docs/figures/adoption-audio.svg)
 
-**We removed redundant work from the reproduced schedule, but classical WHT remains faster.** The experiments do not realize the paper's asymptotic circuit bound.
+For the measured spectrum-plus-filtered-waveform service, **vDSP is the choice**. All 18 accuracy configurations passed; the hybrid needed 4.25× the vDSP median time in the displayed workload. The 10.667 ms hop budget is not device latency. No audio device or maximum channel-capacity test was performed.
 
-## 1. Speed and memory: which architecture wins?
+For a separate waveform-only contract (same 513-tap FIR), vDSP overlap-save took 0.917 µs per hop vs. 6.417 µs for direct FIR, with a higher setup cost.
 
-![Matched Rust and C++20 timing: classical WHT beats 8-axis path cancellation in both languages](docs/figures/matched.svg)
+[Streaming benchmark, precision limits and FIR](docs/AUDIO_BACKENDS.md) · [Listen: dry vs. radio effect](docs/media/fourier-radio-ab.mp3) · [Earlier STFT demo](docs/AUDIO_STFT.md)
 
-512 independent rows of 256 finite-field elements (modulus 998,244,353). Apple M4 Pro, one thread, including row copies.
+<a name="images"></a>
 
-| Explicit buffer | Classical WHT | Path cancellation (8 axes) |
-|---|---:|---:|
-| Input / output | 512 KiB each | 512 KiB each |
-| Reusable scratch | 1 KiB | 1 KiB |
-| Extra plan | None | Rust 1,024 B / C++ 256 B |
+## 2. Images — choose by kernel size and memory budget
 
-Choose classical WHT for this workload: it was faster and required no extra plan. This is not a general comparison of programming languages or whole-process RAM.
+![Image convolution timings and buffer tradeoffs for 7×7 and 63×63 kernels](docs/figures/adoption-image.svg)
 
-[Matched benchmark and memory accounting](docs/CPP_BENCHMARK.md) · [Raw CSV](results/raw/matched-cpp-rust.csv)
+The same 1,024² image contract changes its fastest implementation from vImage at 7×7 to vDSP FFT at 63×63. All pixels were checked against spatial convolution. The 63×63 FFT is about 7.27× faster than the spatial loop with a reused kernel, but needs more explicit buffer space. The crossover between the two tested widths is not measured.
 
-## 2. How the circuit became smaller
+![Seeded 128×128 image fixture crop and independently regenerated reference convolutions](docs/figures/image-fixture.svg)
 
-![Axis calls per row and timing for the NextFFTlab reference, transform sharing, path cancellation and classical WHT](docs/figures/phase4.svg)
+This is a crop of the seeded synthetic benchmark input and its regenerated **spatial reference**, with signed output colors on a shared scale. It is not an aesthetic image filter or a saved FFT output. The image study compares conventional methods; Newton-8 was **not** ported to 2D after failing the audio adoption gate.
 
-The NextFFTlab reference circuit uses 24 axis transforms per row. **Transform sharing (18 axes)** reuses intermediate results across paths. **Path cancellation (8 axes)** removes opposite-sign paths and redundant auxiliary transforms before execution. Between the latter two methods, the Rust benchmark dropped from 0.894 to 0.296 ms and extra scratch from 1,050,624 to 1,024 B.
+[Full size grid, first-use cost, accuracy and memory](docs/WORKLOAD_STUDY.md#image-convolution)
 
-Path cancellation still uses 8 axes, matching classical WHT, and misses the necessary recursion gate of fewer than 8. This is a fixed-size result, not a test of recursion at arbitrary widths.
+<a name="flags"></a>
 
-[Derivation and measurements (Japanese)](docs/PHASE4_ROUTING.md) · [Restricted lower bound (Japanese)](docs/LEVEL4_GATE.md) · [From gates to CPU code](docs/FROM_GATES_TO_RUST.en.md)
+## 3. Flags — choose by data distribution and requested output
 
-In a separate 256-point cyclic DFT experiment over a finite field, the outputs matched exactly. The ordinary radix-2 circuit needed **2,048 gates**, one level of the paper’s packing needed **105,534**, and the smallest of six two-level variants in the expanded screen needed **163,130**. [Exact cyclic DFT results](docs/CYCLIC_EXACT.md) · [Gate and amortized cost screen](docs/WORKLOAD_STUDY.md#bounded-recursion-cost-screen)
+![Exact XOR histogram timing matrix for four cohort types](docs/figures/adoption-flags.svg)
 
-## 3. Application examples
+Direct pairs win for small cohorts, sparse counting for eight occupied masks, and classical WHT for the dense 1,024 × 768 fixture. The experimental API now executes just three active transform rows rather than 1,024 padded rows; it still does not beat classical WHT on the dense fixture. For only 37 interaction coefficients, selected direct computation can win at 32 observations while WHT wins at 2,048.
 
-### Audio frequency analysis (complex FFT)
+[Flag workload, 37-output contract and count guard](docs/WORKLOAD_STUDY.md#flag-counts)
 
-![Spectrogram of a synthetic 48 kHz signal with a frequency change at 0.5 seconds](docs/audio-stft.svg)
+<a name="theory"></a>
 
-An FFT using the paper-derived geometric Newton factorization in 8-point leaves detects the same peaks as classical FFT. For 90 frames, the classical median was **1.007 ms** and the hybrid median was **1.921 ms**. Standalone factorization at 64 points reached 5.76% relative error.
+## 4. Theory — what has actually been implemented?
 
-**Finite-field WHT is not a drop-in replacement for complex FFT:** their bases differ. General complex FFT acceleration and stability remain unverified.
+The preprint gives an asymptotic upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$ on exact binary linear gates for Fourier transforms on finite abelian groups. Unlike the usual $O(n\log n)$ FFT/WHT count, this concerns a circuit model, not CPU instructions, memory traffic, floating-point error or end-to-end latency. The implementations below cover only bounded constructions.
 
-[Audio precision, timing and memory](docs/AUDIO_STFT.md)
+| Construction | Demonstrated | Not demonstrated |
+|---|---|---|
+| Finite-field WHT | 131,072 exact fixture outputs; 24 → 8 axes/row; scratch ~1 MiB → 1 KiB between experimental schedules | Fewer than the classical 8 axes; a saving recursion; classical-memory advantage |
+| Complex cyclic DFT | Geometric Newton factorization in 8-point leaves inside ordinary FFT | Full faster circuit or stable larger leaves at practical precision |
+| Exact cyclic DFT | All 256 basis vectors matched in eight bounded packing candidates | Fewer gates than classical radix-2 or a CPU-time gain |
 
-[Listen: original vs. radio band-pass (MP3)](docs/media/fourier-radio-ab.mp3) · [Audio effect demo and benchmark](docs/AUDIO_EFFECT.md)
+![Axis calls and time before and after routing cancellation, compared with classical WHT](docs/figures/phase4.svg)
 
-### 8-bit flag differences and interactions
+The 24→8 reduction removes work in the reproduced schedule, not from classical WHT (also 8 axes). In the matched-copy benchmark, cancellation remained slower in Rust and C++ with the same 1 KiB scratch plus a plan.
 
-| Task | Result |
-|---|---|
-| XOR differences between two cohorts | All 256 counts agree with direct counting. The active-row API executes two forward transforms and one inverse with zero padding rows. |
-| All binary-feature interactions | With native one-byte masks, classical WHT including aggregation took 0.267 ms vs 1.016 ms for eight fields |
+[Matched benchmark](docs/CPP_BENCHMARK.md) · [Derivation](docs/PHASE4_ROUTING.md) · [Recursion gate](docs/LEVEL4_GATE.md) · [Paper vs. CPU](docs/FROM_GATES_TO_RUST.en.md) · [Bounded cyclic gate screen](docs/WORKLOAD_STUDY.md#recursion-screen)
 
-The latter uses synthetic observations (512 groups × 2,048 observations). Packing after ingestion has its own cost. Neither example demonstrates a new-method speedup over classical WHT.
+<a name="reproduce"></a>
 
-[Two application examples](docs/TWO_APPLICATIONS.md) · [Input-format benchmark (Japanese)](docs/USE_CASES.md)
+## 5. Verify and reproduce
 
-## 4. Run the checks
-
-From the repository root, with Rust/Cargo, `clang++` with C++20 support and Python 3. The runner invokes `clang++`; the recorded Rust version is 1.100.0. No upstream checkout, external Rust crates or Python packages required.
-
-```sh
-python3 scripts/matched_cpp_rust.py --check
-python3 scripts/matched_cpp_rust.py > target/matched-cpp-rust.csv
-cargo test --locked --offline --release --all-targets
-```
-
-Exact output equality is the correctness criterion, not reproducing a particular CPU timing.
-
-To check the derived application metrics against the saved samples, using only Python:
+From the repository root (Python 3 for saved-evidence checks; Rust/Cargo and C++20 clang++ for builds):
 
 ```sh
 python3 scripts/check_application_results.py
+cargo test --locked --offline --release --all-targets
+python3 scripts/matched_cpp_rust.py --check
 ```
+
+Optional figure regeneration uses Node.js without npm packages: `node scripts/application_figures.mjs --check` (or `--write`). This does not run native benchmarks.
+
+[Full reproduction guide](REPRODUCE.md) · [Raw samples](results/raw/) · [Derived metrics](results/derived/) · [Architecture (Japanese)](docs/ARCHITECTURE.md) · [Initial adoption review (historical)](docs/APPLICATION_DECISIONS.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Original benchmark report (Japanese)](docs/BENCHMARK_REPORT.md)
 
 <a name="有限体上の新しいフーリエ変換の再現研究"></a>
 <a name="phase-4-の追試"></a>
 <a name="rust-を再現する"></a>
 <a name="上流pythonの再現"></a>
 <a name="論文pdfの再取得"></a>
-
-**[Full reproduction guide, upstream Python setup and pinned versions](REPRODUCE.md)**
-
-## 5. Measurements and methods
-
-| Topic | Document |
-|---|---|
-| Baseline benchmark and operation counts | [Benchmark report (Japanese)](docs/BENCHMARK_REPORT.md) |
-| Paper, Lean and attribution | [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) |
-| Implementation architecture | [Architecture (Japanese)](docs/ARCHITECTURE.md) |
-| Recorded data | [results/raw/](results/raw/) |
-
 <a name="ソースと成果物"></a>
 <a name="入出力形式と用途"></a>
 <a name="2行の混合による再帰条件の検証"></a>

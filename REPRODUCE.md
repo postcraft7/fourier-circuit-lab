@@ -53,6 +53,14 @@ python3 scripts/bounded.py --seconds 15 -- python3 scripts/coded_axes_rank.py
 
 ## Reproduce the application decisions
 
+Optionally verify or regenerate the figures with Node.js (no npm dependencies). The image fixture is reconstructed using exact integer spatial sums and checked against the recorded checksums. Raw results and timings are not modified.
+
+```sh
+node scripts/application_figures.mjs --check
+# Regenerate figures
+node scripts/application_figures.mjs --write
+```
+
 Run `python3 scripts/check_application_results.py` for a single portable check of the original and new evidence. The following individual commands verify each study's samples and source digests. On macOS the same scripts accept `--run` to collect fresh data under `target/` using the installed SDK and offline Rust toolchain. Native workers are capped at 60 seconds and 900 MiB sampled RSS. [Audio protocol and accuracy](docs/AUDIO_BACKENDS.md) · [Image, flags and recursion protocol](docs/WORKLOAD_STUDY.md)
 
 ```sh

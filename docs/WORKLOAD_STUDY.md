@@ -4,7 +4,15 @@ English · [日本語](WORKLOAD_STUDY.ja.md) · [Project](../README.md)
 
 On this M4 Pro, **kernel size changed the image choice, and cohort size and density changed the flag choice**. The experimental WHT became usable on a single row, while classical WHT retained the lowest time on the dense XOR fixture. None of the eight exact packing candidates saved work. All timings below are end to end for their stated in-memory output. [Raw observations and manifest](../results/raw/workload-study.jsonl) · [Machine-readable results](../results/derived/workload-study.json)
 
+<a name="image-convolution"></a>
+
 ## One nonseparable image convolution
+
+![Image convolution times and explicit buffers](figures/adoption-image.svg)
+
+![Seeded input and regenerated spatial reference](figures/image-fixture.svg)
+
+The figure reconstructs the measured 128² fixture and displays its top-left 48² crop. The full spatial-reference checksum agrees, at the C++ output's six significant digits, with all three recorded spatial trials for both kernels. Output colors share a signed scale. These are not saved Accelerate outputs.
 
 All methods return the centered, input-sized crop of true linear convolution of a single binary32 plane, with zero exterior. The fixture fixes a nonzero 2×2 minor in an asymmetric kernel and uses dyadic values whose spatial accumulation is exact in binary32 at these sizes. Every output pixel was compared with direct spatial convolution before timing. The 16×16 check also includes a corner impulse and all-zero image. vImage matched the reference exactly on these fixtures. The largest absolute FFT error was 2.09e-7. At 1,024² with a 63² kernel its relative L2 was 2.16e-7. The predeclared limit for relative L2 and peak-scaled maximum error was 3e-5. [Implementation and oracle](../cpp/image_convolution.cpp)
 
@@ -23,7 +31,11 @@ At 1,024²/63², the FFT took 45.155 ms for its first result versus 196.133 ms f
 
 The FFT branch includes padding each dimension to the next power of two ≥ side + kernel − 1, the native row/column transform, complex multiplication, inverse, scaling and crop. Setup includes transforming the kernel. vImage includes its queried temporary storage and disables internal tiling. The spatial loop includes padding and the output buffer. The source image and destination are already resident for all three. Image decoding, GPU execution and backend-private storage are outside the explicit buffer counts. These results compare conventional image algorithms. The Newton hybrid failed the audio adoption criterion, so the study stopped before porting it to 2D. [Audio decision](AUDIO_BACKENDS.md)
 
+<a name="flag-counts"></a>
+
 ## Count flag differences or request 37 interactions
+
+![XOR counting times by cohort size and distribution](figures/adoption-flags.svg)
 
 The new row API accepts any number of complete 256-element rows, validates the input before writing and reuses one 1,024 B scratch row. The fixed 512-row entry point is still available. XOR on nonempty cohorts now executes two forward and one inverse transform, **3 useful rows / 24 axis calls**. The original demonstration padded to 1,024 executed rows. Its 256 integer outputs and the bound `|A| × |B| < 998244353` are preserved. Checked arithmetic rejects overflow and modular wrap. [Row API](../src/square.rs) · [Example and tests](../examples/flag_xor.rs)
 
@@ -38,7 +50,11 @@ Medians are microseconds from native event bytes to all 256 cross-pair counts. D
 
 A second product requires only the constant, eight first-order and 28 pairwise signed Walsh coefficients in natural mask order. All 37 match independent parity sums. With **32 native byte events**, direct selected-output accumulation took **44 ns** versus **232 ns** for histogram + classical WHT + select. At **2,048 events** that ordering reversed to **2,609 ns** and **716 ns**. For 2,048 eight-field records, fusing packing into histogramming took 1,276 ns versus 2,112 ns to materialize masks then transform, with reusable packing storage. Direct accumulation for eight fields took 2,898 ns. The precomputed sign table uses 9,509 B including mask indices and took 4.042 µs median to construct. Fixture generation is excluded. All required per-call ingestion and packing are timed. No cohort threshold was fitted between these points. The gains here come from representation, density or the requested output. [Flag benchmark](../examples/flag_xor/study.rs) · [All 31 flag groups](../results/derived/workload-study.json)
 
+<a name="recursion-screen"></a>
+
 ## Bounded recursion cost screen
+
+![Classical and cheapest one- and two-level gate counts](figures/adoption-recursion.svg)
 
 The screen exercises the positive-characteristic Newton → fixed convolution → packed auxiliary transforms route for a 256-point cyclic DFT over F998244353. In the existing builder it enumerates supported (extension degree, address count) pairs (2,3), (1,7), (1,119), with 8n ≤ erA ≤ 9n, no aliasing and strictly shorter occupied child operands. At the outer level it also requires 6er < n. This leaves widths 18 and 19 at A=119. For each, a direct inner product or one further packing level gives eight candidates total. All candidates and the radix-2 control matched all 256 basis vectors and six other inputs. Each uses exact field arithmetic. [Screen implementation](../examples/cyclic_exact.rs) · [Derivation and limits](CYCLIC_EXACT.md)
 

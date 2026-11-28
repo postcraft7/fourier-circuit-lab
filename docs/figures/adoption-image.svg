@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="518" viewBox="0 0 960 518" role="img" aria-labelledby="title desc"><title id="title">Images: kernel size changes the winner</title><desc id="desc">Two different linear scales for small and large kernels. vImage wins at 7, vDSP FFT at 63; FFT uses more memory.</desc><rect width="960" height="518" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP',sans-serif"><text x="30" y="40" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">Images: kernel size changes the winner</text>
+<text x="30" y="70" font-size="19" font-weight="400" fill="#526477" text-anchor="start">1,024 × 1,024 · float32 · reused kernel · ms/image, lower is better</text>
+<text x="30" y="112" font-size="25" font-weight="700" fill="#172b41" text-anchor="start">7 × 7</text>
+<text x="440" y="112" font-size="16" font-weight="500" fill="#526477" text-anchor="end">Scale 0–30 ms</text>
+<text x="30" y="158" font-size="18" font-weight="500" fill="#172b41" text-anchor="start">Spatial loop</text>
+<rect x="175" y="139" width="21.0293391" height="25" rx="4" fill="#8e9eb0"/>
+<text x="440" y="158" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">2.731</text>
+<text x="30" y="212" font-size="18" font-weight="750" fill="#172b41" text-anchor="start">vImage</text>
+<rect x="175" y="193" width="16.6275032" height="25" rx="4" fill="#087d79"/>
+<text x="440" y="212" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">2.159</text>
+<text x="30" y="266" font-size="18" font-weight="500" fill="#172b41" text-anchor="start">vDSP 2D FFT</text>
+<rect x="175" y="247" width="206.25283910000002" height="25" rx="4" fill="#8e9eb0"/>
+<text x="440" y="266" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">26.786</text>
+<line x1="175" y1="298" x2="406" y2="298" stroke="#dce5ed" stroke-width="1"/>
+<text x="175" y="320" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0</text>
+<text x="406" y="320" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">30</text>
+<text x="493" y="112" font-size="25" font-weight="700" fill="#172b41" text-anchor="start">63 × 63</text>
+<text x="903" y="112" font-size="16" font-weight="500" fill="#526477" text-anchor="end">Scale 0–250 ms</text>
+<text x="493" y="158" font-size="18" font-weight="500" fill="#172b41" text-anchor="start">Spatial loop</text>
+<rect x="638" y="139" width="180.493735884" height="25" rx="4" fill="#8e9eb0"/>
+<text x="903" y="158" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">195.340</text>
+<text x="493" y="212" font-size="18" font-weight="500" fill="#172b41" text-anchor="start">vImage</text>
+<rect x="638" y="193" width="215.13649911599998" height="25" rx="4" fill="#8e9eb0"/>
+<text x="903" y="212" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">232.832</text>
+<text x="493" y="266" font-size="18" font-weight="750" fill="#172b41" text-anchor="start">vDSP 2D FFT</text>
+<rect x="638" y="247" width="24.835003116" height="25" rx="4" fill="#087d79"/>
+<text x="903" y="266" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">26.878</text>
+<line x1="638" y1="298" x2="869" y2="298" stroke="#dce5ed" stroke-width="1"/>
+<text x="638" y="320" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0</text>
+<text x="869" y="320" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">250</text>
+<line x1="480" y1="92" x2="480" y2="324" stroke="#dce5ed" stroke-width="1"/>
+<line x1="30" y1="340" x2="930" y2="340" stroke="#dce5ed" stroke-width="1"/>
+<text x="30" y="371" font-size="21" font-weight="700" fill="#172b41" text-anchor="start">63 × 63: speed vs. memory</text>
+<text x="30" y="410" font-size="30" font-weight="750" fill="#087d79" text-anchor="start">7.27×</text>
+<text x="30" y="437" font-size="17" font-weight="500" fill="#526477" text-anchor="start">faster vs. spatial loop</text>
+<text x="340" y="410" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">72.0 MiB</text>
+<text x="340" y="437" font-size="17" font-weight="500" fill="#526477" text-anchor="start">FFT explicit buffers</text>
+<text x="665" y="410" font-size="26" font-weight="750" fill="#172b41" text-anchor="start">12.5 / 8.0 MiB</text>
+<text x="665" y="437" font-size="17" font-weight="500" fill="#526477" text-anchor="start">Spatial / vImage buffers</text>
+<text x="30" y="471" font-size="17" font-weight="500" fill="#526477" text-anchor="start">Only conventional engines measured. Panels have different scales; no Newton 2D timing.</text>
+<text x="30" y="496" font-size="17" font-weight="400" fill="#526477" text-anchor="start">Explicit buffers exclude hidden library allocations; not process RSS.</text></g></svg>

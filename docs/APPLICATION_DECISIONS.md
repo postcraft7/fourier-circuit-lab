@@ -1,5 +1,8 @@
 # Practical value and adoption decisions
 
+
+> **Historical review (PR #2):** statements below about missing measurements and planned work describe the original review. See the [current README](../README.md), [audio report](AUDIO_BACKENDS.md) and [workload report](WORKLOAD_STUDY.md) for the subsequent experiments and figures.
+
 English · [日本語](APPLICATION_DECISIONS.ja.md) · [Project](../README.md)
 
 **Keep the current paper-derived implementations as experimental alternatives. The recorded workloads favor conventional transforms for production use.** The useful result today is a clearer account of which costs and numerical obstacles an improved implementation must overcome. No recorded experiment establishes a new-method speedup for audio or images.

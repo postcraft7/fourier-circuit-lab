@@ -12,6 +12,8 @@ The controls are the project's complex radix-2 FFT and Apple's real FFT in nativ
 
 ## Accuracy before timing
 
+![Pass counts and worst finite relative L2 by Newton width and precision](figures/adoption-precision.svg)
+
 All **18/18** backend × precision × transform-length configurations qualified at 256, 1,024 and 2,048 points. Each was checked on zero, an off-center impulse, DC, Nyquist, an off-bin tone, mixed amplitudes and three noise seeds. Each precision received inputs rounded to that type. An independent 70-decimal-digit implementation supplied every one-sided bin, an independent inverse input and a finite-clip reference for magnitudes and reconstructed waveform, including the partial final hop and tail. Four bins per transform were independently checked by direct summation. Reference values were rounded to binary64 for comparison. [Oracle](../scripts/audio_reference.py) · [Validation code](../examples/audio_stft/study_check.rs)
 
 The limit was relative L2 ≤ 2e-5 (binary32) or 2e-11 (binary64), and maximum absolute error ≤ the same tolerance × max(1, reference peak). An all-zero reference requires exact zero. All samples must be finite. Over these checks the hybrid's worst relative L2 was 1.49e-6 / 2.46e-15, and its worst waveform absolute error was 1.82e-7 / 7.49e-16. The same thresholds also define this **standalone leaf** screen. Nine complex test rows at each width were compared with a 70-digit direct DFT across every bin. The radix-2 control passed all 90 width/precision/input combinations. [Leaf harness](../examples/newton_width.rs) · [Per-input errors](../results/raw/audio-limits.json)
@@ -27,6 +29,8 @@ The limit was relative L2 ≤ 2e-5 (binary32) or 2e-11 (binary64), and maximum a
 Even the failing cases returned finite bins. Eight was the largest tested leaf passing all inputs in both precisions. Keep the leaf fixed for this implementation. The paper's exact linear-gate bound also covers complex DFTs. Binary floating-point accuracy and execution time need their own evidence. [Earlier 128-point precision diagnosis](TWO_APPLICATIONS.md) · [Pinned theorem](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/379.md)
 
 ## Preparation, transforms and deadlines
+
+![Audio block median and p99 at 32 channels and float64](figures/adoption-audio.svg)
 
 Single channel, 2,048 points, binary64. Medians in microseconds. Transform-only timing includes conversion between real waveform and canonical one-sided complex bins. Block timing measures the entire service described above.
 
