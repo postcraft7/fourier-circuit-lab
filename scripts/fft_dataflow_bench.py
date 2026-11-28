@@ -40,6 +40,29 @@ def check(examples, fixtures, out):
             check_job(job, examples / "image_hybrid", ["p5-check-" + method, *shape])
 
 
+def latency(examples, out):
+    # Individual short calls are especially sensitive to scheduling. Repeat the
+    # same binaries in fresh processes, rotating methods and baseline order.
+    jobs = [("audio_stft", ["--backend-study", "bench", method, "64", "2048", "1"], "blocks_ns")
+            for method in ("p5-radix2", "p5-newton8", "vdsp")]
+    jobs.extend(("phase5", ["wht", "v4", method], "samples_ns") for method in ("classical", "contracted"))
+    with out.open("w") as f:
+        binaries = {f"{b}/{name}": sha256((folder/name).read_bytes()).hexdigest()
+                    for b, folder in examples.items() for name in ("audio_stft", "phase5")}
+        print(json.dumps(dict(trials=16, runner_commit=run("git", "rev-parse", "HEAD").strip(),
+                              sha256=binaries)), file=f)
+        for trial in range(16):
+            for position in range(len(jobs)):
+                i = (trial + position) % len(jobs)
+                name, args, field = jobs[i]
+                order = ("main", "optimized") if (trial+i) % 2 == 0 else ("optimized", "main")
+                for build in order:
+                    d = json.loads(run(examples[build]/name, *args))
+                    assert d["alloc_calls"] == 0
+                    print(json.dumps(dict(trial=trial, position=position, build=build, args=args,
+                                          samples_ns=d[field]), separators=(",", ":")), file=f)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("baseline", "candidate", "baseline-forward", "candidate-forward", "libraries", "out"):
@@ -105,6 +128,7 @@ def main():
                     assert data["alloc_calls"] == 0
                     record(dict(trial=trial, position=position, build=build, workload=kind, args=args, data=data))
     check(examples["optimized"], a.fixtures.resolve(), a.out / "fft-dataflow-accuracy.jsonl")
+    latency(examples, a.out / "fft-dataflow-latency.jsonl")
 
 
 if __name__ == "__main__":
