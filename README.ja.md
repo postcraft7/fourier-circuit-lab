@@ -53,6 +53,8 @@ OpenAIの2026年11月24日公開の[論文](https://github.com/openai/math/blob/
 
 [音声の精度・時間・メモリ](docs/AUDIO_STFT.ja.md)
 
+[原音とラジオ風フィルターを聴き比べる（MP3）](docs/media/fourier-radio-ab.mp3) · [音声エフェクトの実験・ベンチマーク](docs/AUDIO_EFFECT.ja.md)
+
 ### 8ビットフラグの差分・相互作用
 
 | 用途 | 結果 |

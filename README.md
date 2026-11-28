@@ -53,6 +53,8 @@ An FFT using the paper-derived geometric Newton factorization in 8-point leaves 
 
 [Audio precision, timing and memory](docs/AUDIO_STFT.md)
 
+[Listen: original vs. radio band-pass (MP3)](docs/media/fourier-radio-ab.mp3) · [Audio effect demo and benchmark](docs/AUDIO_EFFECT.md)
+
 ### 8-bit flag differences and interactions
 
 | Task | Result |

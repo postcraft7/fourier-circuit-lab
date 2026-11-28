@@ -1,4 +1,6 @@
 //! Dependency-free audio STFT demonstration using a conventional radix-2 FFT.
+#[path = "audio_stft/effect_demo.rs"]
+mod effect_demo;
 #[path = "audio_stft/newton.rs"]
 mod newton;
 use newton::Newton;
@@ -279,10 +281,18 @@ fn compare_complex_frames(
 
 fn main() -> std::io::Result<()> {
     let mut args = std::env::args_os().skip(1);
-    let path = args
+    let arg = args
         .next()
-        .map(PathBuf::from)
-        .expect("usage: audio_stft OUTPUT_CSV");
+        .expect("usage: audio_stft OUTPUT_CSV | --effect-demo OUTPUT_DIR");
+    if arg == "--effect-demo" {
+        let dir = args.next().map(PathBuf::from).expect("missing OUTPUT_DIR");
+        assert!(
+            args.next().is_none(),
+            "usage: audio_stft --effect-demo OUTPUT_DIR"
+        );
+        return effect_demo::demo(&dir);
+    }
+    let path = PathBuf::from(arg);
     assert!(args.next().is_none(), "usage: audio_stft OUTPUT_CSV");
     let signal = signal();
     let start = Instant::now();
