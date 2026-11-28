@@ -96,8 +96,10 @@ def main():
     parser.add_argument("--images", type=int, help="number of images sharing one plan (default: warm ms/image)")
     parser.add_argument("--memory-mib", type=float, help="numerical data cap, including caller I/O")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--platform", choices=("macos", "windows"), default="macos")
     args = parser.parse_args()
-    source = ROOT / "results/derived/image-hybrid.json"
+    name = "image-hybrid-windows.json" if args.platform == "windows" else "image-hybrid.json"
+    source = ROOT / "results/derived" / name
     rows = json.loads(source.read_text())["measurements"]
     if args.list:
         for side in sorted({r["side"] for r in rows}):
@@ -120,13 +122,14 @@ def main():
     else:
         print(f"Estimated total ms for {args.images} image(s) sharing a kernel. "
               "Observed cold batches shown when recorded.")
-    print("method        FFT side   cost ms   observed ms   explicit MiB   peak RSS MiB")
+    peak = "peak set MiB" if args.platform == "windows" else "peak RSS MiB"
+    print(f"method        FFT side   cost ms   observed ms   explicit MiB   {peak}")
     for row in result["ranked"]:
         actual = row["observed_batch_ms"]
         observed = "—" if actual is None else f"{actual:.3f}"
         print(f"{row['method']:<13} {row['fft_side'] or '—':>8} {row['cost_ms']:>9.3f} "
               f"{observed:>13} {row['explicit_bytes'] / MIB:>14.3f} {row['rss_peak_bytes'] / MIB:>14.3f}")
-    print("SDK-private storage is included only in process RSS. Ranking uses matched in-memory output.")
+    print("Library-private storage contributes to the process peak. Ranking uses matched in-memory output.")
     pair = result["hybrid_vs_conventional"]
     if pair is None:
         return

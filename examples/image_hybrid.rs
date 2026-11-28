@@ -4,10 +4,16 @@
 mod apple;
 #[path = "audio_stft/fft.rs"]
 mod fft;
+#[cfg(all(windows, feature = "fftw"))]
+#[path = "image_hybrid/fftw.rs"]
+mod fftw;
 #[path = "audio_stft/newton.rs"]
 mod newton;
 #[path = "image_hybrid/rust_fft.rs"]
 mod rust_fft;
+#[cfg(windows)]
+#[path = "image_hybrid/windows.rs"]
+mod windows;
 use rust_fft::Rust2d;
 use std::{env, error::Error, hint::black_box, time::Instant};
 
@@ -227,6 +233,8 @@ fn validate_all(f: &Fixture, l: usize, case: &str) {
     validate(Rust2d::new(l, true), "newton8", case, f, l, &reference);
     #[cfg(target_os = "macos")]
     validate(apple::Apple2d::new(l), "vdsp_real", case, f, l, &reference);
+    #[cfg(all(windows, feature = "fftw"))]
+    validate(fftw::Fftw2d::default(), "fftw_real", case, f, l, &reference);
 }
 fn bench<B: Backend>(build: impl FnOnce() -> B, f: &Fixture, l: usize) {
     let mut out = vec![0.; f.n * f.n];
@@ -254,7 +262,9 @@ fn bench<B: Backend>(build: impl FnOnce() -> B, f: &Fixture, l: usize) {
     let sum: f64 = out.iter().map(|&v| f64::from(v)).sum();
     #[cfg(target_os = "macos")]
     let rss = apple::peak_rss().to_string();
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    let rss = windows::peak_working_set().to_string();
+    #[cfg(not(any(target_os = "macos", windows)))]
     let rss = "null";
     println!(
         r#"{{"plan_ns":{prepared},"first_total_ns":{first},"first_batch_ns":{prefixes:?},"reuse_ns":{samples:?},"explicit_bytes":{},"process_max_rss_bytes":{rss},"checksum":{sum:e},"profile_ns":{{"pack":{},"forward":{},"product":{},"inverse":{},"crop":{}}}}}"#,
@@ -291,7 +301,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
     let [mode, n, k, l] = args.as_slice() else {
-        return Err("usage: image_hybrid check|newton8|radix2|vdsp_real SIDE ODD_KERNEL FFT_SIDE, or preview".into());
+        return Err("usage: image_hybrid check|newton8|radix2|vdsp_real|fftw_real SIDE ODD_KERNEL FFT_SIDE, or preview".into());
     };
     let (n, k, l) = (
         n.parse::<usize>()?,
@@ -335,6 +345,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         "radix2" | "newton8" => bench(|| Rust2d::new(l, mode == "newton8"), &f, l),
         #[cfg(target_os = "macos")]
         "vdsp_real" => bench(|| apple::Apple2d::new(l), &f, l),
+        #[cfg(all(windows, feature = "fftw"))]
+        "fftw_real" => bench(fftw::Fftw2d::default, &f, l),
         _ => return Err("unsupported backend or mode".into()),
     }
     Ok(())
@@ -362,7 +374,7 @@ mod tests {
     fn both_forward_axes_match_direct_complex_bins() {
         rust_fft::check_spectrum();
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", all(windows, feature = "fftw")))]
     #[test]
     fn native_real_packing_includes_dc_nyquist_and_corner() {
         let mut f = Fixture::new(33, 5);
@@ -375,13 +387,16 @@ mod tests {
                 };
         }
         f.image[32] = 1.;
-        validate(
-            apple::Apple2d::new(16),
-            "vdsp_real",
-            "dc_and_nyquist",
-            &f,
-            16,
-            &f.direct(),
-        );
+        #[cfg(target_os = "macos")]
+        let backend = apple::Apple2d::new(16);
+        #[cfg(all(windows, feature = "fftw"))]
+        let backend = fftw::Fftw2d::default();
+        let mut plan = Plan::new(backend, &f, 16);
+        let mut output = vec![f32::NAN; f.n * f.n];
+        for _ in 0..2 {
+            plan.apply::<false>(&f.image, &mut output);
+            errors(&f.direct(), &output);
+            f.image.rotate_right(7);
+        }
     }
 }

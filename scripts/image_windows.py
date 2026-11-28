@@ -9,6 +9,8 @@ from time import perf_counter_ns
 import cv2
 import numpy as np
 
+from bounded_windows import peak_working_set_bytes
+
 METHODS = ("spatial", "filter2d", "opencv_dft")
 
 
@@ -98,6 +100,7 @@ def measure(method, spatial, image, kernel, out):
                 samples.append(elapsed)
     print(json.dumps(dict(plan_ns=ready-start, first_total_ns=first-start, reuse_ns=samples,
                           explicit_bytes=workspace+image.nbytes+kernel.nbytes+out.nbytes,
+                          process_max_rss_bytes=peak_working_set_bytes(),
                           checksum=float(out.sum(dtype=np.float64)))))
 
 
