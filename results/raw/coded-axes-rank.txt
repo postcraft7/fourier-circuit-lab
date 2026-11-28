@@ -1,0 +1,1 @@
+sqrt2=882049182, three_call_plans=1728, exact=0, four_call_basis=8/8

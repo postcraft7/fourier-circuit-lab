@@ -1,0 +1,79 @@
+   Compiling fft_research v0.1.0 (<repo>)
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src/lib.rs (target/release/build/fft_research/4751e0f3de605d80/out/fft_research-4751e0f3de605d80)
+
+running 3 tests
+test square::tests::contracted_executes_four_pairs_per_row ... ok
+test square::tests::shared_stage_is_diagonal_across_labels_on_each_pencil_edge ... ok
+test square::tests::schedules_execute_the_reported_number_of_pairs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/release/build/fft_research/5093dddccb379abe/out/fft_research-5093dddccb379abe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact.rs (target/release/build/fft_research/10987133b50042a3/out/exact-10987133b50042a3)
+
+running 4 tests
+test rejects_noncanonical_and_incompatible_inputs ... ok
+test general_wht_matches_signed_sum_and_round_trips ... ok
+test fixed_wht_matches_pinned_python_fixture_in_every_coordinate ... ok
+test fixed_wht_matches_signed_sum_and_round_trips ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/phase4.rs (target/release/build/fft_research/be3dce3b6b3aa308/out/phase4-be3dce3b6b3aa308)
+
+running 4 tests
+test contracted_guards_validate_inputs_before_mutating_destination ... ok
+test contracted_matches_dense_fixture_direct_oracle_and_old_route ... ok
+test contracted_singleton_rows_do_not_leak_to_other_rows_or_labels ... ok
+test contracted_basis_covers_every_address_at_every_row_position ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running unittests examples/audio_stft.rs (target/release/build/fft_research/a984098c0a990b1b/out/audio_stft-a984098c0a990b1b)
+
+running 2 tests
+test eight_point_newton_agrees_with_direct_complex_dft ... ok
+test short_fft_agrees_with_direct_complex_dft ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/coded_axes.rs (target/release/build/fft_research/400be79894f4eb7f/out/coded_axes-400be79894f4eb7f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/flag_xor.rs (target/release/build/fft_research/7e1d9f8bb63f61e7/out/flag_xor-7e1d9f8bb63f61e7)
+
+running 3 tests
+test rejects_wrap_and_accepts_modulus_minus_one ... ok
+test empty_and_independent_generated_inputs_match ... ok
+test documented_counts_match_every_cell ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/interactions.rs (target/release/build/fft_research/79a24371bd061901/out/interactions-79a24371bd061901)
+
+running 1 test
+test all_interaction_paths_match_observations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/matched.rs (target/release/build/fft_research/cd4f8935c0552f20/out/matched-cd4f8935c0552f20)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/repair.rs (target/release/build/fft_research/4b1a907daa624ec4/out/repair-4b1a907daa624ec4)
+
+running 1 test
+test repairs_all_basis_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,3 @@
+exact checks passed: all 131072 outputs per variant and input size
+sampled_peak_kib=16512 exit=0
+maximum_child_rss_bytes=17694720

@@ -1,0 +1,15 @@
+cargo build --locked --offline --release --example matched
+    Finished `release` profile [optimized] target(s) in 0.00s
+clang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror cpp/matched.cpp -o target/release/examples/matched-cpp
+Rust exact checks passed (fixture, basis batches, p-1, zero)
+sampled_peak_kib=4160 exit=0
+C++ exact checks passed (fixture, basis batches, p-1, zero)
+sampled_peak_kib=4048 exit=0
+C++ exact checks passed (fixture, basis batches, p-1, zero)
+sampled_peak_kib=4048 exit=0
+Rust exact checks passed (fixture, basis batches, p-1, zero)
+sampled_peak_kib=4704 exit=0
+Rust exact checks passed (fixture, basis batches, p-1, zero)
+sampled_peak_kib=4704 exit=0
+C++ exact checks passed (fixture, basis batches, p-1, zero)
+sampled_peak_kib=4576 exit=0

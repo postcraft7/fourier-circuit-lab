@@ -1,0 +1,31 @@
+{
+  "environment": {
+    "os": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64",
+    "cpu": "arm",
+    "python": "3.12.16",
+    "threads": 1
+  },
+  "rows": 512,
+  "size": 256,
+  "cold_setup_ns": 1317958,
+  "samples_ns": [
+    3979875667,
+    4012988834,
+    4054887292
+  ],
+  "median_ns": 4012988834,
+  "peak_process_bytes": 50987008,
+  "counts": {
+    "axis_calls": 163840,
+    "pencil_stages": 16,
+    "pair_kernel_calls": 81920,
+    "pair_kernel_add_sub": 36700160,
+    "pair_kernel_multiplications": 41943040,
+    "cross_row_mix_mac": 3276800,
+    "charged_gather_scalar_accumulations": 12582912,
+    "free_output_scalar_accumulations": 4194304,
+    "matrix_coefficient_slots": 65536
+  }
+}

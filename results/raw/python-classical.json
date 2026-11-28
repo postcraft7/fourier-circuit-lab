@@ -1,0 +1,24 @@
+{
+  "environment": {
+    "os": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64",
+    "cpu": "arm",
+    "python": "3.12.16",
+    "threads": 1
+  },
+  "rows": 512,
+  "size": 256,
+  "cold_setup_ns": 250,
+  "samples_ns": [
+    44411959,
+    43649292,
+    43983958
+  ],
+  "median_ns": 43983958,
+  "peak_process_bytes": 40222720,
+  "counts": {
+    "axis_calls": 4096,
+    "walsh_add_sub": 1048576
+  }
+}

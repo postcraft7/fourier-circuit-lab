@@ -1,0 +1,45 @@
+{
+  "upstream_plan_build_ns": 184834,
+  "symbolic_audit_ns": 377125,
+  "revision": "cf5de0a83461a0df993ef98908bdf969f246dc2f",
+  "p": 998244353,
+  "f": 1,
+  "A": 8,
+  "W": 512,
+  "stages": 4,
+  "queries": [
+    {
+      "query": 0,
+      "paths_before_combining": 24,
+      "weighted_coefficient_updates": 20,
+      "distinct_coefficient_sums": 12,
+      "opposite_label_blocks_cancelled": 8,
+      "diagonal_blocks": 4
+    },
+    {
+      "query": 1,
+      "paths_before_combining": 24,
+      "weighted_coefficient_updates": 20,
+      "distinct_coefficient_sums": 12,
+      "opposite_label_blocks_cancelled": 8,
+      "diagonal_blocks": 4
+    },
+    {
+      "query": 2,
+      "paths_before_combining": 24,
+      "weighted_coefficient_updates": 20,
+      "distinct_coefficient_sums": 12,
+      "opposite_label_blocks_cancelled": 8,
+      "diagonal_blocks": 4
+    }
+  ],
+  "unit_pencil_edges_per_label": 128,
+  "four_step_closed_rows": 512,
+  "surviving_pair_masks": {
+    "15": 512
+  },
+  "axis_calls_after_label_cancellation": 6144,
+  "axis_calls_after_auxiliary_folding": 4096,
+  "sigma_over_W": 8.0,
+  "strictly_below_A": false
+}

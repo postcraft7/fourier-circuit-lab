@@ -1,0 +1,31 @@
+   Compiling fft_research v0.1.0 (<repo>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (target/debug/build/fft_research/79cfe3692cab4d92/out/fft_research-79cfe3692cab4d92)
+
+running 1 test
+test square::tests::schedules_execute_the_reported_number_of_pairs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running unittests src/main.rs (target/debug/build/fft_research/61e23e5f0b1ed00a/out/fft_research-61e23e5f0b1ed00a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact.rs (target/debug/build/fft_research/7a75aaea0993db97/out/exact-7a75aaea0993db97)
+
+running 4 tests
+test rejects_noncanonical_and_incompatible_inputs ... ok
+test general_wht_matches_signed_sum_and_round_trips ... ok
+test fixed_wht_matches_pinned_python_fixture_in_every_coordinate ... ok
+test fixed_wht_matches_signed_sum_and_round_trips ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.55s
+
+     Running unittests examples/repair.rs (target/debug/build/fft_research/bf5aca645dc0b6a2/out/repair-bf5aca645dc0b6a2)
+
+running 1 test
+test repairs_all_basis_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

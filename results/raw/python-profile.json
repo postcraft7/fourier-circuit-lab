@@ -1,0 +1,9 @@
+{
+  "variant": "compact",
+  "rows": 512,
+  "length": 256,
+  "profile_by_self_time": "         951345 function calls in 0.512 seconds\n\n   Ordered by: internal time\n   List reduced from 17 to 15 due to restriction <15>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n     6144    0.242    0.000    0.267    0.000 binary_kernel.py:24(_pair_query)\n    11264    0.137    0.000    0.137    0.000 compact_template.py:13(_accumulate)\n     1024    0.063    0.000    0.088    0.000 binary_kernel.py:53(binary_endpoint)\n   393216    0.023    0.000    0.023    0.000 {built-in method builtins.sum}\n        4    0.015    0.004    0.419    0.105 compact_template.py:40(stage)\n   262144    0.014    0.000    0.014    0.000 {method 'bit_count' of 'int' objects}\n   262144    0.010    0.000    0.010    0.000 binary_kernel.py:11(_sign)\n        1    0.005    0.005    0.512    0.512 compact_template.py:84(apply)\n     6144    0.002    0.000    0.002    0.000 {method 'copy' of 'list' objects}\n     8197    0.000    0.000    0.000    0.000 {built-in method builtins.len}\n     1024    0.000    0.000    0.000    0.000 binary_kernel.py:15(_shape)\n        8    0.000    0.000    0.000    0.000 {method 'union' of 'set' objects}\n        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}\n        8    0.000    0.000    0.000    0.000 {built-in method builtins.sorted}\n       16    0.000    0.000    0.000    0.000 {method 'items' of 'dict' objects}\n\n\n",
+  "traced_apply_peak_bytes": 16853388,
+  "live_output_and_other_bytes": 5280440,
+  "output_sha256": "ce35435a0a4b7dcbfaf418ac965607678000d12e903d0fa3e0d64a876673c574"
+}

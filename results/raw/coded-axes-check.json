@@ -1,0 +1,26 @@
+{
+  "p": 998244353,
+  "sqrt2": 882049182,
+  "checks": [
+    {
+      "f": 1,
+      "row_length": 4,
+      "independent_rows": 2,
+      "basis_vectors": 8,
+      "dense_batches": 1,
+      "sigma": 4,
+      "mode_gap": 4,
+      "target_difference_determinant": 16
+    },
+    {
+      "f": 2,
+      "row_length": 16,
+      "independent_rows": 2,
+      "basis_vectors": 32,
+      "dense_batches": 1,
+      "sigma": 4,
+      "mode_gap": 8,
+      "target_difference_determinant": 64
+    }
+  ]
+}

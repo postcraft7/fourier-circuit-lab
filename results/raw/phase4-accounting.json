@@ -1,0 +1,1098 @@
+{
+  "N": 256,
+  "W": 512,
+  "fixed_f": 1,
+  "direction": "forward",
+  "negative_phase_sites_per_row": 120,
+  "conventions": {
+    "unit": "One full 512-row call. Inputs are valid canonical residues; reads include validation.",
+    "arithmetic": "Rust field-helper invocations, including one modular correction site per add/sub/half and one remainder per mul. Integer work, compile-time constants and CPU instructions use different units.",
+    "traffic": "reads/writes count explicit u32 field-array element accesses. copied is a subset of writes for plain (including permuted) payload copies; zeroed is a subset for explicit fill. Values held in loop locals need no array reload. No cache/DRAM inference.",
+    "metadata": "phase_reads and permutation_reads count indexed bool/u8 plan table elements only. Scalar register, iterator, bounds, address calculation and fixed topology accesses excluded.",
+    "plan": "FixedPlan::new builds one sign table and three swap tables once, even when contracted only uses signs. HALF/NEG_HALF/forward scale are compile-time constants. Init/reset are logical slots outside timed apply.",
+    "symbolic_diagonal": "Six pair passes on each prephased row (three Q), before Ta^2 contraction. Setup/traffic assume the same one-row workspace, fixed plan and endpoints as contracted. This intermediate was not run or timed.",
+    "python_counts": "Archived Python schedule counts come from pinned nextfft_lab/bench_optimization.py. _pair_query charges three additions + four subtractions and eight multiplications per four-point fiber (including four doublings), plus four remainders. Separate whole-pass source estimates are in results/raw/python-counts.json (scripts/python_counts.py); list copies and Python remainders use their own convention. Axis and pair cardinalities compare directly to the Rust schedule.",
+    "gate": "Each T pair call represents two paper axis calls for this template. A classical axis call is one binary axis. No minimum linear-gate count or CPU timing inferred."
+  },
+  "algebra": {
+    "field": 998244353,
+    "integer_identity": "(2T)^2=4I",
+    "pair_matrix_entries_checked": 16,
+    "routing_entries_checked_on_two_active_digit_pairs": 4096,
+    "route_result": "delta(source,destination) T_j T_aux",
+    "cycle": "Each independent lane traverses Q0,Q1,Q2 once. Distinct digit pairs commute.",
+    "reduction": "(T0 Ta)(T1 Ta)(T2 Ta)=T0 T1 T2 Ta, via Ta^2=I",
+    "scope": "Binary four-label standard zero-exception template, f=1; A=8."
+  },
+  "checked_csv_rows": [
+    {
+      "csv": "rust-release.csv",
+      "mode": "classical",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "faithful",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "compact",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "optimized",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "classical",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "faithful",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "compact",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "rust-release.csv",
+      "mode": "optimized",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "classical",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "compact",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "optimized",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "contracted",
+      "blocks": 1,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "classical",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "compact",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "optimized",
+      "blocks": 4,
+      "matched": 13
+    },
+    {
+      "csv": "phase4-release.csv",
+      "mode": "contracted",
+      "blocks": 4,
+      "matched": 13
+    }
+  ],
+  "checked_upstream_python": [
+    {
+      "upstream_file": "python-classical.json",
+      "rust_schedule": "classical",
+      "matched_counts": {
+        "axis_calls": 4096,
+        "walsh_add_sub": 1048576
+      },
+      "archived_python_totals_file": "python-counts.json",
+      "archived_python_counts": {
+        "add": 524288,
+        "sub": 524288,
+        "mul": 0,
+        "remainder": 1179648,
+        "axis_calls": 4096,
+        "pair_list_copies": 0,
+        "copied_list_slots": 0
+      }
+    },
+    {
+      "upstream_file": "python-baseline.json",
+      "rust_schedule": "faithful",
+      "matched_counts": {
+        "axis_calls": 163840,
+        "pair_kernel_calls": 81920,
+        "pair_kernel_add_sub": 36700160,
+        "pair_kernel_multiplications": 41943040
+      },
+      "archived_python_totals_file": "python-counts.json",
+      "archived_python_counts": {
+        "add": 35782656,
+        "sub": 20971520,
+        "mul": 49807360,
+        "remainder": 41549824,
+        "axis_calls": 163840,
+        "pair_list_copies": 81920,
+        "copied_list_slots": 20971520
+      }
+    },
+    {
+      "upstream_file": "python-compact.json",
+      "rust_schedule": "compact",
+      "matched_counts": {
+        "axis_calls": 12288,
+        "pair_kernel_calls": 6144,
+        "pair_kernel_add_sub": 2752512,
+        "pair_kernel_multiplications": 3145728
+      },
+      "archived_python_totals_file": "python-counts.json",
+      "archived_python_counts": {
+        "add": 4063232,
+        "sub": 1572864,
+        "mul": 6422528,
+        "remainder": 4980736,
+        "axis_calls": 12288,
+        "pair_list_copies": 6144,
+        "copied_list_slots": 1572864
+      }
+    }
+  ],
+  "schedules": {
+    "classical": {
+      "status": "implemented",
+      "axis_calls_per_independent_row": 8,
+      "scratch_bytes": 0,
+      "input_plus_output_plus_scratch_bytes": 1048576,
+      "plan_table_setup": {
+        "phase_bool_entries_written": 0,
+        "swap_u8_entries_written": 0,
+        "runtime_field_coefficient_generations": 0
+      },
+      "fresh_benchmark_setup": {
+        "zero_initialized_u32_slots": 0,
+        "copied_input_u32_slots": 131072
+      },
+      "untimed_reset_copy_u32_slots": 131072,
+      "by_section": {
+        "axis": {
+          "additions": 524288,
+          "subtractions": 524288,
+          "multiplications": 0,
+          "halvings": 0,
+          "modular_remainders": 0,
+          "modular_corrections": 1048576,
+          "pair_transforms": 0,
+          "axis_calls": 4096,
+          "reads": 1048576,
+          "writes": 1048576,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        },
+        "outside_axis": {
+          "additions": 0,
+          "subtractions": 0,
+          "multiplications": 0,
+          "halvings": 0,
+          "modular_remainders": 0,
+          "modular_corrections": 0,
+          "pair_transforms": 0,
+          "axis_calls": 0,
+          "reads": 131072,
+          "writes": 0,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        }
+      },
+      "totals": {
+        "additions": 524288,
+        "subtractions": 524288,
+        "multiplications": 0,
+        "halvings": 0,
+        "modular_remainders": 0,
+        "modular_corrections": 1048576,
+        "pair_transforms": 0,
+        "axis_calls": 4096,
+        "reads": 1179648,
+        "writes": 1048576,
+        "copied": 0,
+        "zeroed": 0,
+        "phase_reads": 0,
+        "permutation_reads": 0
+      },
+      "events": [
+        {
+          "name": "canonical input validation (successful)",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1
+          }
+        },
+        {
+          "name": "butterflies",
+          "section": "axis",
+          "units": 524288,
+          "per_unit": {
+            "additions": 1,
+            "subtractions": 1,
+            "reads": 2,
+            "writes": 2
+          }
+        },
+        {
+          "name": "binary axes",
+          "section": "axis",
+          "units": 4096,
+          "per_unit": {
+            "axis_calls": 1
+          }
+        }
+      ]
+    },
+    "faithful": {
+      "status": "implemented",
+      "axis_calls_per_independent_row": 320,
+      "scratch_bytes": 1310720,
+      "input_plus_output_plus_scratch_bytes": 2359296,
+      "plan_table_setup": {
+        "phase_bool_entries_written": 256,
+        "swap_u8_entries_written": 768,
+        "runtime_field_coefficient_generations": 0
+      },
+      "fresh_benchmark_setup": {
+        "zero_initialized_u32_slots": 458752,
+        "copied_input_u32_slots": 0
+      },
+      "untimed_reset_copy_u32_slots": 0,
+      "by_section": {
+        "axis": {
+          "additions": 36700160,
+          "subtractions": 20971520,
+          "multiplications": 20971520,
+          "halvings": 0,
+          "modular_remainders": 20971520,
+          "modular_corrections": 57671680,
+          "pair_transforms": 81920,
+          "axis_calls": 163840,
+          "reads": 20971520,
+          "writes": 20971520,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        },
+        "outside_axis": {
+          "additions": 11272192,
+          "subtractions": 122880,
+          "multiplications": 5111808,
+          "halvings": 0,
+          "modular_remainders": 5111808,
+          "modular_corrections": 11395072,
+          "pair_transforms": 0,
+          "axis_calls": 0,
+          "reads": 29622272,
+          "writes": 24510464,
+          "copied": 6684672,
+          "zeroed": 6291456,
+          "phase_reads": 262144,
+          "permutation_reads": 7471104
+        }
+      },
+      "totals": {
+        "additions": 47972352,
+        "subtractions": 21094400,
+        "multiplications": 26083328,
+        "halvings": 0,
+        "modular_remainders": 26083328,
+        "modular_corrections": 69066752,
+        "pair_transforms": 81920,
+        "axis_calls": 163840,
+        "reads": 50593792,
+        "writes": 45481984,
+        "copied": 6684672,
+        "zeroed": 6291456,
+        "phase_reads": 262144,
+        "permutation_reads": 7471104
+      },
+      "events": [
+        {
+          "name": "canonical input validation (successful)",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1
+          }
+        },
+        {
+          "name": "input phase and output scaled, swapped phase",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 2,
+            "writes": 2,
+            "multiplications": 1,
+            "phase_reads": 2
+          }
+        },
+        {
+          "name": "negative sites in both phase maps",
+          "section": "outside_axis",
+          "units": 122880,
+          "per_unit": {
+            "subtractions": 1
+          }
+        },
+        {
+          "name": "clear next stage",
+          "section": "outside_axis",
+          "units": 2097152,
+          "per_unit": {
+            "writes": 1,
+            "zeroed": 1
+          }
+        },
+        {
+          "name": "copy identity lanes",
+          "section": "outside_axis",
+          "units": 1703936,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1
+          }
+        },
+        {
+          "name": "sum charged label pair",
+          "section": "outside_axis",
+          "units": 6291456,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "additions": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "charged destinations (two independent updates)",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 4,
+            "writes": 2,
+            "additions": 2,
+            "multiplications": 2,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "free first block copy",
+          "section": "outside_axis",
+          "units": 4194304,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1
+          }
+        },
+        {
+          "name": "free mixed block clear",
+          "section": "outside_axis",
+          "units": 4194304,
+          "per_unit": {
+            "writes": 1,
+            "zeroed": 1
+          }
+        },
+        {
+          "name": "active free permuted lanes",
+          "section": "outside_axis",
+          "units": 786432,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "free destination updates",
+          "section": "outside_axis",
+          "units": 4194304,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "additions": 1,
+            "multiplications": 1
+          }
+        },
+        {
+          "name": "four-entry pair fibers",
+          "section": "axis",
+          "units": 5242880,
+          "per_unit": {
+            "reads": 4,
+            "writes": 4,
+            "additions": 7,
+            "subtractions": 4,
+            "multiplications": 4,
+            "halvings": 0
+          }
+        },
+        {
+          "name": "pair-to-axis convention",
+          "section": "axis",
+          "units": 81920,
+          "per_unit": {
+            "pair_transforms": 1,
+            "axis_calls": 2
+          }
+        }
+      ]
+    },
+    "compact": {
+      "status": "implemented",
+      "axis_calls_per_independent_row": 24,
+      "scratch_bytes": 1053696,
+      "input_plus_output_plus_scratch_bytes": 2102272,
+      "plan_table_setup": {
+        "phase_bool_entries_written": 256,
+        "swap_u8_entries_written": 768,
+        "runtime_field_coefficient_generations": 0
+      },
+      "fresh_benchmark_setup": {
+        "zero_initialized_u32_slots": 394496,
+        "copied_input_u32_slots": 0
+      },
+      "untimed_reset_copy_u32_slots": 0,
+      "by_section": {
+        "axis": {
+          "additions": 1179648,
+          "subtractions": 1572864,
+          "multiplications": 0,
+          "halvings": 393216,
+          "modular_remainders": 0,
+          "modular_corrections": 3145728,
+          "pair_transforms": 6144,
+          "axis_calls": 12288,
+          "reads": 1572864,
+          "writes": 1572864,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        },
+        "outside_axis": {
+          "additions": 1572864,
+          "subtractions": 516096,
+          "multiplications": 131072,
+          "halvings": 786432,
+          "modular_remainders": 131072,
+          "modular_corrections": 2875392,
+          "pair_transforms": 0,
+          "axis_calls": 0,
+          "reads": 4456448,
+          "writes": 3276800,
+          "copied": 524288,
+          "zeroed": 524288,
+          "phase_reads": 262144,
+          "permutation_reads": 1179648
+        }
+      },
+      "totals": {
+        "additions": 2752512,
+        "subtractions": 2088960,
+        "multiplications": 131072,
+        "halvings": 1179648,
+        "modular_remainders": 131072,
+        "modular_corrections": 6021120,
+        "pair_transforms": 6144,
+        "axis_calls": 12288,
+        "reads": 6029312,
+        "writes": 4849664,
+        "copied": 524288,
+        "zeroed": 524288,
+        "phase_reads": 262144,
+        "permutation_reads": 1179648
+      },
+      "events": [
+        {
+          "name": "canonical input validation (successful)",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1
+          }
+        },
+        {
+          "name": "input phase and output scaled, swapped phase",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 2,
+            "writes": 2,
+            "multiplications": 1,
+            "phase_reads": 2
+          }
+        },
+        {
+          "name": "negative sites in both phase maps",
+          "section": "outside_axis",
+          "units": 122880,
+          "per_unit": {
+            "subtractions": 1
+          }
+        },
+        {
+          "name": "clear next stage",
+          "section": "outside_axis",
+          "units": 524288,
+          "per_unit": {
+            "writes": 1,
+            "zeroed": 1
+          }
+        },
+        {
+          "name": "copy identity lanes",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1
+          }
+        },
+        {
+          "name": "sum charged label pair",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "additions": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "charged value shared between two destinations",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 3,
+            "writes": 2,
+            "additions": 2,
+            "halvings": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "free first row copies",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1
+          }
+        },
+        {
+          "name": "free permuted label sum",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "additions": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "free destination updates",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "subtractions": 1,
+            "halvings": 1
+          }
+        },
+        {
+          "name": "four-entry pair fibers",
+          "section": "axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 4,
+            "writes": 4,
+            "additions": 3,
+            "subtractions": 4,
+            "multiplications": 0,
+            "halvings": 1
+          }
+        },
+        {
+          "name": "pair-to-axis convention",
+          "section": "axis",
+          "units": 6144,
+          "per_unit": {
+            "pair_transforms": 1,
+            "axis_calls": 2
+          }
+        }
+      ]
+    },
+    "optimized": {
+      "status": "implemented",
+      "axis_calls_per_independent_row": 18,
+      "scratch_bytes": 1050624,
+      "input_plus_output_plus_scratch_bytes": 2099200,
+      "plan_table_setup": {
+        "phase_bool_entries_written": 256,
+        "swap_u8_entries_written": 768,
+        "runtime_field_coefficient_generations": 0
+      },
+      "fresh_benchmark_setup": {
+        "zero_initialized_u32_slots": 393728,
+        "copied_input_u32_slots": 0
+      },
+      "untimed_reset_copy_u32_slots": 0,
+      "by_section": {
+        "axis": {
+          "additions": 884736,
+          "subtractions": 1179648,
+          "multiplications": 0,
+          "halvings": 294912,
+          "modular_remainders": 0,
+          "modular_corrections": 2359296,
+          "pair_transforms": 4608,
+          "axis_calls": 9216,
+          "reads": 1179648,
+          "writes": 1179648,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        },
+        "outside_axis": {
+          "additions": 1376256,
+          "subtractions": 516096,
+          "multiplications": 131072,
+          "halvings": 589824,
+          "modular_remainders": 131072,
+          "modular_corrections": 2482176,
+          "pair_transforms": 0,
+          "axis_calls": 0,
+          "reads": 3670016,
+          "writes": 2883584,
+          "copied": 327680,
+          "zeroed": 524288,
+          "phase_reads": 262144,
+          "permutation_reads": 983040
+        }
+      },
+      "totals": {
+        "additions": 2260992,
+        "subtractions": 1695744,
+        "multiplications": 131072,
+        "halvings": 884736,
+        "modular_remainders": 131072,
+        "modular_corrections": 4841472,
+        "pair_transforms": 4608,
+        "axis_calls": 9216,
+        "reads": 4849664,
+        "writes": 4063232,
+        "copied": 327680,
+        "zeroed": 524288,
+        "phase_reads": 262144,
+        "permutation_reads": 983040
+      },
+      "events": [
+        {
+          "name": "canonical input validation (successful)",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1
+          }
+        },
+        {
+          "name": "input phase and output scaled, swapped phase",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 2,
+            "writes": 2,
+            "multiplications": 1,
+            "phase_reads": 2
+          }
+        },
+        {
+          "name": "negative sites in both phase maps",
+          "section": "outside_axis",
+          "units": 122880,
+          "per_unit": {
+            "subtractions": 1
+          }
+        },
+        {
+          "name": "clear next stage",
+          "section": "outside_axis",
+          "units": 524288,
+          "per_unit": {
+            "writes": 1,
+            "zeroed": 1
+          }
+        },
+        {
+          "name": "copy identity lanes",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1
+          }
+        },
+        {
+          "name": "sum charged label pair",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "additions": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "charged value shared between two destinations",
+          "section": "outside_axis",
+          "units": 393216,
+          "per_unit": {
+            "reads": 3,
+            "writes": 2,
+            "additions": 2,
+            "halvings": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "free parity sum",
+          "section": "outside_axis",
+          "units": 196608,
+          "per_unit": {
+            "reads": 2,
+            "writes": 1,
+            "additions": 1
+          }
+        },
+        {
+          "name": "free parity permutation",
+          "section": "outside_axis",
+          "units": 196608,
+          "per_unit": {
+            "reads": 1,
+            "writes": 1,
+            "copied": 1,
+            "permutation_reads": 1
+          }
+        },
+        {
+          "name": "free value shared between two destinations",
+          "section": "outside_axis",
+          "units": 196608,
+          "per_unit": {
+            "reads": 3,
+            "writes": 2,
+            "subtractions": 2,
+            "halvings": 1
+          }
+        },
+        {
+          "name": "four-entry pair fibers",
+          "section": "axis",
+          "units": 294912,
+          "per_unit": {
+            "reads": 4,
+            "writes": 4,
+            "additions": 3,
+            "subtractions": 4,
+            "multiplications": 0,
+            "halvings": 1
+          }
+        },
+        {
+          "name": "pair-to-axis convention",
+          "section": "axis",
+          "units": 4608,
+          "per_unit": {
+            "pair_transforms": 1,
+            "axis_calls": 2
+          }
+        }
+      ]
+    },
+    "symbolic_diagonal": {
+      "status": "symbolic evaluation only",
+      "axis_calls_per_independent_row": 12,
+      "scratch_bytes": 1024,
+      "input_plus_output_plus_scratch_bytes": 1049600,
+      "plan_table_setup": {
+        "phase_bool_entries_written": 256,
+        "swap_u8_entries_written": 768,
+        "runtime_field_coefficient_generations": 0
+      },
+      "fresh_benchmark_setup": {
+        "zero_initialized_u32_slots": 131328,
+        "copied_input_u32_slots": 0
+      },
+      "untimed_reset_copy_u32_slots": 0,
+      "by_section": {
+        "axis": {
+          "additions": 589824,
+          "subtractions": 786432,
+          "multiplications": 0,
+          "halvings": 196608,
+          "modular_remainders": 0,
+          "modular_corrections": 1572864,
+          "pair_transforms": 3072,
+          "axis_calls": 6144,
+          "reads": 786432,
+          "writes": 786432,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        },
+        "outside_axis": {
+          "additions": 0,
+          "subtractions": 122880,
+          "multiplications": 131072,
+          "halvings": 0,
+          "modular_remainders": 131072,
+          "modular_corrections": 122880,
+          "pair_transforms": 0,
+          "axis_calls": 0,
+          "reads": 393216,
+          "writes": 262144,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 262144,
+          "permutation_reads": 0
+        }
+      },
+      "totals": {
+        "additions": 589824,
+        "subtractions": 909312,
+        "multiplications": 131072,
+        "halvings": 196608,
+        "modular_remainders": 131072,
+        "modular_corrections": 1695744,
+        "pair_transforms": 3072,
+        "axis_calls": 6144,
+        "reads": 1179648,
+        "writes": 1048576,
+        "copied": 0,
+        "zeroed": 0,
+        "phase_reads": 262144,
+        "permutation_reads": 0
+      },
+      "events": [
+        {
+          "name": "canonical input validation (successful)",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1
+          }
+        },
+        {
+          "name": "input phase and output scaled, swapped phase",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 2,
+            "writes": 2,
+            "multiplications": 1,
+            "phase_reads": 2
+          }
+        },
+        {
+          "name": "negative sites in both phase maps",
+          "section": "outside_axis",
+          "units": 122880,
+          "per_unit": {
+            "subtractions": 1
+          }
+        },
+        {
+          "name": "four-entry pair fibers",
+          "section": "axis",
+          "units": 196608,
+          "per_unit": {
+            "reads": 4,
+            "writes": 4,
+            "additions": 3,
+            "subtractions": 4,
+            "multiplications": 0,
+            "halvings": 1
+          }
+        },
+        {
+          "name": "pair-to-axis convention",
+          "section": "axis",
+          "units": 3072,
+          "per_unit": {
+            "pair_transforms": 1,
+            "axis_calls": 2
+          }
+        }
+      ]
+    },
+    "contracted": {
+      "status": "implemented",
+      "axis_calls_per_independent_row": 8,
+      "scratch_bytes": 1024,
+      "input_plus_output_plus_scratch_bytes": 1049600,
+      "plan_table_setup": {
+        "phase_bool_entries_written": 256,
+        "swap_u8_entries_written": 768,
+        "runtime_field_coefficient_generations": 0
+      },
+      "fresh_benchmark_setup": {
+        "zero_initialized_u32_slots": 131328,
+        "copied_input_u32_slots": 0
+      },
+      "untimed_reset_copy_u32_slots": 0,
+      "by_section": {
+        "axis": {
+          "additions": 393216,
+          "subtractions": 524288,
+          "multiplications": 0,
+          "halvings": 131072,
+          "modular_remainders": 0,
+          "modular_corrections": 1048576,
+          "pair_transforms": 2048,
+          "axis_calls": 4096,
+          "reads": 524288,
+          "writes": 524288,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 0,
+          "permutation_reads": 0
+        },
+        "outside_axis": {
+          "additions": 0,
+          "subtractions": 122880,
+          "multiplications": 131072,
+          "halvings": 0,
+          "modular_remainders": 131072,
+          "modular_corrections": 122880,
+          "pair_transforms": 0,
+          "axis_calls": 0,
+          "reads": 393216,
+          "writes": 262144,
+          "copied": 0,
+          "zeroed": 0,
+          "phase_reads": 262144,
+          "permutation_reads": 0
+        }
+      },
+      "totals": {
+        "additions": 393216,
+        "subtractions": 647168,
+        "multiplications": 131072,
+        "halvings": 131072,
+        "modular_remainders": 131072,
+        "modular_corrections": 1171456,
+        "pair_transforms": 2048,
+        "axis_calls": 4096,
+        "reads": 917504,
+        "writes": 786432,
+        "copied": 0,
+        "zeroed": 0,
+        "phase_reads": 262144,
+        "permutation_reads": 0
+      },
+      "events": [
+        {
+          "name": "canonical input validation (successful)",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 1
+          }
+        },
+        {
+          "name": "input phase and output scaled, swapped phase",
+          "section": "outside_axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 2,
+            "writes": 2,
+            "multiplications": 1,
+            "phase_reads": 2
+          }
+        },
+        {
+          "name": "negative sites in both phase maps",
+          "section": "outside_axis",
+          "units": 122880,
+          "per_unit": {
+            "subtractions": 1
+          }
+        },
+        {
+          "name": "four-entry pair fibers",
+          "section": "axis",
+          "units": 131072,
+          "per_unit": {
+            "reads": 4,
+            "writes": 4,
+            "additions": 3,
+            "subtractions": 4,
+            "multiplications": 0,
+            "halvings": 1
+          }
+        },
+        {
+          "name": "pair-to-axis convention",
+          "section": "axis",
+          "units": 2048,
+          "per_unit": {
+            "pair_transforms": 1,
+            "axis_calls": 2
+          }
+        }
+      ]
+    }
+  }
+}

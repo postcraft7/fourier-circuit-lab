@@ -1,0 +1,201 @@
+    Checking fft_research v0.1.0 (<repo>)
+       Fixed src/square.rs (5 fixes)
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> src/square.rs:232:77
+    |
+232 |         for (source, target) in input.as_chunks::<N>().0.iter().zip(current.chunks_exact_mut(N)) {
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks_mut::<N>()` instead
+   --> src/square.rs:232:77
+    |
+232 |         for (source, target) in input.as_chunks::<N>().0.iter().zip(current.chunks_exact_mut(N)) {
+    |                                                                             ^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> src/square.rs:242:78
+    |
+242 |         for (source, target) in current.as_chunks::<N>().0.iter().zip(output.chunks_exact_mut(N)) {
+    |                                                                              ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks_mut::<N>()` instead
+   --> src/square.rs:242:78
+    |
+242 |         for (source, target) in current.as_chunks::<N>().0.iter().zip(output.chunks_exact_mut(N)) {
+    |                                                                              ^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> src/square.rs:352:58
+    |
+352 |                         .zip(block_mut(next, dest_label).chunks_exact_mut(N))
+    |                                                          ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks_mut::<N>()` instead
+   --> src/square.rs:352:58
+    |
+352 |                         .zip(block_mut(next, dest_label).chunks_exact_mut(N))
+    |                                                          ^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: `fft_research` (lib) generated 3 warnings
+warning: `fft_research` (lib test) generated 3 warnings (3 duplicates)
+error: errors present after applying fixes to crate `exact`
+ --> tests/exact.rs
+  = cause: error[E0277]: the trait bound `[u8; 4]: std::convert::TryFrom<&[u8; 4]>` is not satisfied
+              --> tests/exact.rs:175:45
+               |
+           175 |         .map(|word| u32::from_le_bytes(word.try_into().unwrap()))
+               |                                             ^^^^^^^^ the trait `std::convert::From<&[u8; 4]>` is not implemented for `[u8; 4]`
+               |
+               = help: the following other types implement trait `std::convert::From<T>`:
+                         `[T; 1]` implements `std::convert::From<(T,)>`
+                         `[T; 2]` implements `std::convert::From<(T, T)>`
+                         `[T; 3]` implements `std::convert::From<(T, T, T)>`
+                         `[T; 4]` implements `std::convert::From<(T, T, T, T)>`
+                         `[T; 5]` implements `std::convert::From<(T, T, T, T, T)>`
+                         `[T; 6]` implements `std::convert::From<(T, T, T, T, T, T)>`
+                         `[T; 7]` implements `std::convert::From<(T, T, T, T, T, T, T)>`
+                         `[T; 8]` implements `std::convert::From<(T, T, T, T, T, T, T, T)>`
+                       and 7 others
+               = note: required for `&[u8; 4]` to implement `std::convert::Into<[u8; 4]>`
+               = note: required for `[u8; 4]` to implement `std::convert::TryFrom<&[u8; 4]>`
+               = note: required for `&[u8; 4]` to implement `std::convert::TryInto<[u8; 4]>`
+
+
+           error: aborting due to 1 previous error
+
+
+           For more information about this error, try `rustc --explain E0277`.
+help: to report this as a bug, open an issue at https://github.com/rust-lang/rust-clippy/issues, quoting the full output of this command
+help: to possibly apply more fixes, pass in the `--broken-code` flag
+note: original diagnostics will follow:
+warning: using `chunks_exact_mut` with a constant chunk size
+  --> tests/exact.rs:58:25
+   |
+58 |     for row in expected.chunks_exact_mut(FIXED_ROW_LEN) {
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<FIXED_ROW_LEN>().0`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+   = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> tests/exact.rs:137:35
+    |
+137 |     for (row_index, row) in basis.chunks_exact_mut(FIXED_ROW_LEN).enumerate() {
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<FIXED_ROW_LEN>().0.iter_mut()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> tests/exact.rs:174:10
+    |
+174 |         .chunks_exact(4)
+    |          ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> tests/exact.rs:185:10
+    |
+185 |         .chunks_exact(FIXED_ROW_LEN)
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<FIXED_ROW_LEN>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> tests/exact.rs:186:23
+    |
+186 |         .zip(expected.chunks_exact(FIXED_ROW_LEN))
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks::<FIXED_ROW_LEN>()` instead
+   --> tests/exact.rs:186:23
+    |
+186 |         .zip(expected.chunks_exact(FIXED_ROW_LEN))
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: `fft_research` (test "exact") generated 5 warnings (run `cargo clippy --fix --test "exact" -p fft_research -- --no-deps` to apply 4 suggestions)
+error: errors present after applying fixes to crate `fft_research`
+ --> src/main.rs
+  = cause: error[E0277]: the trait bound `[u8; 4]: std::convert::TryFrom<&[u8; 4]>` is not satisfied
+              --> src/main.rs:186:49
+               |
+           186 |             .map(|word| u32::from_le_bytes(word.try_into().unwrap())),
+               |                                                 ^^^^^^^^ the trait `std::convert::From<&[u8; 4]>` is not implemented for `[u8; 4]`
+               |
+               = help: the following other types implement trait `std::convert::From<T>`:
+                         `[T; 1]` implements `std::convert::From<(T,)>`
+                         `[T; 2]` implements `std::convert::From<(T, T)>`
+                         `[T; 3]` implements `std::convert::From<(T, T, T)>`
+                         `[T; 4]` implements `std::convert::From<(T, T, T, T)>`
+                         `[T; 5]` implements `std::convert::From<(T, T, T, T, T)>`
+                         `[T; 6]` implements `std::convert::From<(T, T, T, T, T, T)>`
+                         `[T; 7]` implements `std::convert::From<(T, T, T, T, T, T, T)>`
+                         `[T; 8]` implements `std::convert::From<(T, T, T, T, T, T, T, T)>`
+                       and 7 others
+               = note: required for `&[u8; 4]` to implement `std::convert::Into<[u8; 4]>`
+               = note: required for `[u8; 4]` to implement `std::convert::TryFrom<&[u8; 4]>`
+               = note: required for `&[u8; 4]` to implement `std::convert::TryInto<[u8; 4]>`
+
+
+           error: aborting due to 1 previous error
+
+
+           For more information about this error, try `rustc --explain E0277`.
+help: to report this as a bug, open an issue at https://github.com/rust-lang/rust-clippy/issues, quoting the full output of this command
+help: to possibly apply more fixes, pass in the `--broken-code` flag
+note: original diagnostics will follow:
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> src/main.rs:113:41
+    |
+113 |                 for row in self.outputs.chunks_exact_mut(FIXED_ROW_LEN) {
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<FIXED_ROW_LEN>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: using `chunks_exact` with a constant chunk size
+   --> src/main.rs:185:14
+    |
+185 |             .chunks_exact(4)
+    |              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+warning: `fft_research` (bin "fft_research") generated 2 warnings (run `cargo clippy --fix --bin "fft_research" -p fft_research -- --no-deps` to apply 2 suggestions)
+error: errors present after applying fixes to crate `fft_research`
+ --> src/main.rs
+  = cause: error[E0277]: the trait bound `[u8; 4]: std::convert::TryFrom<&[u8; 4]>` is not satisfied
+              --> src/main.rs:186:49
+               |
+           186 |             .map(|word| u32::from_le_bytes(word.try_into().unwrap())),
+               |                                                 ^^^^^^^^ the trait `std::convert::From<&[u8; 4]>` is not implemented for `[u8; 4]`
+               |
+               = help: the following other types implement trait `std::convert::From<T>`:
+                         `[T; 1]` implements `std::convert::From<(T,)>`
+                         `[T; 2]` implements `std::convert::From<(T, T)>`
+                         `[T; 3]` implements `std::convert::From<(T, T, T)>`
+                         `[T; 4]` implements `std::convert::From<(T, T, T, T)>`
+                         `[T; 5]` implements `std::convert::From<(T, T, T, T, T)>`
+                         `[T; 6]` implements `std::convert::From<(T, T, T, T, T, T)>`
+                         `[T; 7]` implements `std::convert::From<(T, T, T, T, T, T, T)>`
+                         `[T; 8]` implements `std::convert::From<(T, T, T, T, T, T, T, T)>`
+                       and 7 others
+               = note: required for `&[u8; 4]` to implement `std::convert::Into<[u8; 4]>`
+               = note: required for `[u8; 4]` to implement `std::convert::TryFrom<&[u8; 4]>`
+               = note: required for `&[u8; 4]` to implement `std::convert::TryInto<[u8; 4]>`
+
+
+           error: aborting due to 1 previous error
+
+
+           For more information about this error, try `rustc --explain E0277`.
+help: to report this as a bug, open an issue at https://github.com/rust-lang/rust-clippy/issues, quoting the full output of this command
+help: to possibly apply more fixes, pass in the `--broken-code` flag
+note: original diagnostics will follow:
+warning: `fft_research` (bin "fft_research" test) generated 2 warnings (2 duplicates)
+    Finished `release` profile [optimized] target(s) in 0.46s

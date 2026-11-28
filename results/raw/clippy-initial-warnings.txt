@@ -1,0 +1,45 @@
+    Checking fft_research v0.1.0 (<repo>)
+error: using `chunks_exact_mut` with a constant chunk size
+   --> src/square.rs:236:26
+    |
+236 |             .zip(current.chunks_exact_mut(N))
+    |                          ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks_mut::<N>()` instead
+   --> src/square.rs:236:26
+    |
+236 |             .zip(current.chunks_exact_mut(N))
+    |                          ^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: using `chunks_exact_mut` with a constant chunk size
+   --> src/square.rs:251:25
+    |
+251 |             .zip(output.chunks_exact_mut(N))
+    |                         ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks_mut::<N>()` instead
+   --> src/square.rs:251:25
+    |
+251 |             .zip(output.chunks_exact_mut(N))
+    |                         ^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+error: using `chunks_exact_mut` with a constant chunk size
+   --> src/square.rs:364:58
+    |
+364 |                         .zip(block_mut(next, dest_label).chunks_exact_mut(N))
+    |                                                          ^^^^^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks_mut::<N>()` instead
+   --> src/square.rs:364:58
+    |
+364 |                         .zip(block_mut(next, dest_label).chunks_exact_mut(N))
+    |                                                          ^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+
+error: could not compile `fft_research` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `fft_research` (lib test) due to 3 previous errors

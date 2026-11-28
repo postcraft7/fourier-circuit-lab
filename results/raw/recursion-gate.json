@@ -1,0 +1,36 @@
+{
+  "fixed_f": 1,
+  "schedules": [
+    {
+      "mode": "faithful",
+      "A": 8,
+      "W": 512,
+      "sigma": 163840,
+      "calls_per_row": 320.0,
+      "strictly_below_A": false
+    },
+    {
+      "mode": "compact",
+      "A": 8,
+      "W": 512,
+      "sigma": 12288,
+      "calls_per_row": 24.0,
+      "strictly_below_A": false
+    },
+    {
+      "mode": "optimized",
+      "A": 8,
+      "W": 512,
+      "sigma": 9216,
+      "calls_per_row": 18.0,
+      "strictly_below_A": false
+    }
+  ],
+  "first_odd_m_with_exceptions": 63,
+  "window": [
+    1,
+    62
+  ],
+  "single_explicit_u32_row_min_bytes": 340282366920938463463374607431768211456,
+  "m9_min_bytes_all_shifts_four_labels": 2147483648
+}

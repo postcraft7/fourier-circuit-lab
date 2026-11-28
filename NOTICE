@@ -1,0 +1,12 @@
+Fourier Circuit Lab
+
+Original project material is licensed under Apache-2.0. Third-party material
+retains its original licensing and notices; see THIRD_PARTY_NOTICES.md.
+
+This independent reproduction and benchmarking project is not affiliated with,
+endorsed by, or an official implementation from OpenAI or NextFFTlab.
+
+Research reference: OpenAI, "The logarithmic exponent of finite Fourier
+transforms," preprint, November 24, 2026. See CITATION.cff and the README.
+Implementation reference: so-s1m0n and NextFFTlab contributors, NextFFTlab
+v0.2.0, commit cf5de0a83461a0df993ef98908bdf969f246dc2f (MIT).

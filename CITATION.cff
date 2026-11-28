@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "When citing the mathematical result, cite the OpenAI preprint below. Cite this repository separately for its implementation and measurements."
+title: "Fourier Circuit Lab"
+type: software
+authors:
+  - name: "Fourier Circuit Lab contributors"
+license: Apache-2.0
+references:
+  - type: unpublished
+    title: "The logarithmic exponent of finite Fourier transforms"
+    authors:
+      - name: OpenAI
+    year: 2026
+    date-released: 2026-11-24
+    url: "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf"
+  - type: software
+    title: "NextFFTlab"
+    authors:
+      - name: "so-s1m0n and NextFFTlab contributors"
+    version: 0.2.0
+    url: "https://github.com/so-s1m0n/NextFFTlab/tree/cf5de0a83461a0df993ef98908bdf969f246dc2f"

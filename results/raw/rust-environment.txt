@@ -1,0 +1,18 @@
+rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: aarch64-apple-darwin
+release: 1.100.0
+LLVM version: 23.1.6
+cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew)
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+arm64
+machdep.cpu.brand_string: Apple M4 Pro
+hw.ncpu: 12
+hw.memsize: 25769803776
+RUSTFLAGS=
+CARGO_ENCODED_RUSTFLAGS=
+profile=release (default Cargo settings, one benchmark thread)

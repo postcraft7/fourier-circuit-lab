@@ -1,0 +1,22 @@
+{
+  "upstream": "cf5de0a83461a0df993ef98908bdf969f246dc2f",
+  "size": 128,
+  "sample_rate": 48000,
+  "hann": "symmetric",
+  "frequencies_hz": [
+    440,
+    1750
+  ],
+  "amplitudes": [
+    1,
+    0.6
+  ],
+  "q_binary64_hex": [
+    "0x1.ff621e3796d7ep-1",
+    "-0x1.91f65f10dd814p-5"
+  ],
+  "reference": "100-digit Horner at the exact binary64 q",
+  "relative_l2_binary64_factorization": 1412345627532670.5,
+  "relative_l2_decimal40_factorization": 1.3841067186648295e-09,
+  "relative_l2_q_rounding_only": 7.070198691351975e-14
+}

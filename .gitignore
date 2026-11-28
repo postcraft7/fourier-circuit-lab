@@ -1,0 +1,15 @@
+/target/
+/.venv/
+/.tmp/
+/references/NextFFTlab/
+/references/paper.pdf
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+/build/
+/cpp/build/
+/FFT_RESEARCH_BRIEF.md
+/.env
+/.env.*
+!/.env.example

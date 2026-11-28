@@ -1,0 +1,2 @@
+sampled_peak_kib=18144 exit=0
+maximum_rss_bytes=18579456

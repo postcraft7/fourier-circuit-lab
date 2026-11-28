@@ -1,0 +1,9 @@
+# 有限体上のWalsh変換をどこまで軽くできたか（公開用草稿）
+
+Apple M4 Proで、長さ256の独立な512行を変換するRust回路を検証した。素数998,244,353を法とする全131,072出力が、NextFFTlabのPython版と独立した直接計算に一致した。NextFFTlab v0.2.0の疎な固定回路は1行24回の軸変換を要する。本研究では同じ偶奇のラベル間で部分変換を共有し、18回に削減した。軸呼出しは25%、対応するRustの加算・減算・乗算・半分化の合計は19%減った。これが本プロジェクトの **Level 3**（既存の新方式に対する演算削減）の根拠である。[上流の固定回路](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/nextfft_lab/compact_template.py)・[計数と再現条件](BENCHMARK_REPORT.md)
+
+さらに逆符号の経路を消去すると8回まで減った。512行の変換時間中央値は、上流相当のRust版1.080 ms、共有版0.894 ms、消去後0.296 ms、通常WHT 0.173 msだった。消去後は通常WHTと同じ軸数で、再帰に必要な「8未満」に届かなかった。別途、独立な2行の線形結合を変換して戻す回路も調べた。この方式では各軸で2行分の独立な情報を変換するため、最低2回の呼出しが必要と分かった。いずれの結果も試した回路族に限られる。[実測標本](../results/raw/phase4-release.csv)・[2行を混合する回路の証明](LEVEL4_GATE.md)・[論文のゲートからRustの実測まで](FROM_GATES_TO_RUST.md)
+
+OpenAIの論文は、任意係数の二入力線形ゲート数について対数の指数を下げる上界を示す。本研究でこの上界を達成する実行可能な再帰や、一般の複素FFTでの高速化は未検証である。Jacob Sussmanの研究は別の小回路を組み合わせて $N\log_2 N$ の係数を改善する。著者が報告した上界は、加減算と定数倍を各1と数えると $N=8^j$ で $(5/6)N\log_2N+N$、定数倍付き加減算を1と数える規約では $N=2^k$ で $(3/4)N\log_2N+N/4$。これらは軸呼出し数とは異なる単位で、同一Macでの直接の速度比較は未実施である。[OpenAI原論文](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)・[Sussmanの固定版と計数規約](https://github.com/jacobalansussman/wht-fewer-operations/blob/bbb7f830d8c5612465a9922ace566750ce6d09d2/README.md)
+
+再現の基準は `e888e31`、経路消去版は `5681577`。同梱fixtureとRust/Cargo 1.100.0でオフライン検証できる。NextFFTlab独自部分はMIT、Sussman由来のH8回路データ2点は個別にApache-2.0で、この256点回路には使用していない。Sussmanリポジトリの第三者由来部分には個別のNOTICEがある。[再現手順](../README.md)・[出典と許諾](PAPER_ANALYSIS.md)・[H8データの帰属](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/results/record-circuits/NOTICE.md)・[SussmanのNOTICE](https://github.com/jacobalansussman/wht-fewer-operations/blob/bbb7f830d8c5612465a9922ace566750ce6d09d2/NOTICE)

@@ -1,0 +1,28 @@
+    Checking fft_research v0.1.0 (<repo>)
+error[E0277]: can't compare `&[u32; 256]` with `std::vec::Vec<u32>`
+   --> tests/exact.rs:198:9
+    |
+198 |         assert_eq!(observed, oracle(source), "Python fixture row {row_index}");
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no implementation for `&[u32; 256] == std::vec::Vec<u32>`
+    |
+    = help: the trait `std::cmp::PartialEq<std::vec::Vec<u32>>` is not implemented for `&[u32; 256]`
+    = help: the following other types implement trait `std::cmp::PartialEq<Rhs>`:
+              `&[T]` implements `std::cmp::PartialEq<[U; N]>`
+              `&[T]` implements `std::cmp::PartialEq<std::borrow::Cow<'_, [U]>>`
+              `&[T]` implements `std::cmp::PartialEq<std::vec::Vec<U, A>>`
+              `&[u8; N]` implements `std::cmp::PartialEq<std::bstr::ByteStr>`
+              `&[u8; N]` implements `std::cmp::PartialEq<std::bstr::ByteString>`
+              `&[u8]` implements `std::cmp::PartialEq<std::bstr::ByteStr>`
+              `&[u8]` implements `std::cmp::PartialEq<std::bstr::ByteString>`
+              `&mut [T]` implements `std::cmp::PartialEq<[U; N]>`
+            and 13 others
+    = note: `std::vec::Vec<u32>` implements `PartialEq<&[u32; 256]>`
+help: consider swapping the equality
+   --> /opt/homebrew/Cellar/rust/1.100.0/lib/rustlib/src/rust/library/core/src/macros/mod.rs:60:22
+    |
+ 60 -                 if !(*left_val == *right_val) {
+ 60 +                 if !(*right_val == *left_val) {
+    |
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `fft_research` (test "exact") due to 1 previous error

@@ -1,0 +1,29 @@
+{
+  "classical": {
+    "add": 524288,
+    "sub": 524288,
+    "mul": 0,
+    "remainder": 1179648,
+    "axis_calls": 4096,
+    "pair_list_copies": 0,
+    "copied_list_slots": 0
+  },
+  "baseline": {
+    "add": 35782656,
+    "sub": 20971520,
+    "mul": 49807360,
+    "remainder": 41549824,
+    "axis_calls": 163840,
+    "pair_list_copies": 81920,
+    "copied_list_slots": 20971520
+  },
+  "compact": {
+    "add": 4063232,
+    "sub": 1572864,
+    "mul": 6422528,
+    "remainder": 4980736,
+    "axis_calls": 12288,
+    "pair_list_copies": 6144,
+    "copied_list_slots": 1572864
+  }
+}
