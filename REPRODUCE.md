@@ -75,7 +75,7 @@ python3 scripts/image_hybrid_study.py --check
 python3 scripts/windows_benchmark.py --check
 ```
 
-Use `python3 scripts/image_hybrid_study.py --run` to repeat the native image comparisons. To rank saved results for four images sharing one kernel within 16 MiB of numerical data, run `python3 scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16`.
+Use `python3 scripts/image_hybrid_study.py --run` on macOS, or follow the [Windows image sweep instructions](docs/IMAGE_HYBRID_WINDOWS.md#reproduce-on-windows). To rank saved results for four images sharing one kernel within 16 MiB of numerical data, run `python3 scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16`. Add `--platform windows` to rank the Ryzen results.
 
 ## Audio DSP example
 

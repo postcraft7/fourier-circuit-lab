@@ -8,7 +8,7 @@ The Windows and Apple M4 Pro results compare complete implementations on each ma
 
 [Audio](#audio-with-fftw) · [Images](#image-convolution-with-opencv) · [WHT and flags](#exact-wht-and-flag-counts) · [Reproduce](#reproduce-on-windows)
 
-**Image scope:** Windows measured the original whole-image baseline, not the later [Mac tiled Newton-8 study](IMAGE_HYBRID.md).
+This page records the original whole-image comparisons. The [tiled image follow-up](IMAGE_HYBRID_WINDOWS.md) measures FFTW, Rust and OpenCV across a wider grid of sizes and kernel widths.
 
 ## Audio with FFTW
 

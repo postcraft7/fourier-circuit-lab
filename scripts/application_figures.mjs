@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPlatformFigures } from "./platform_figures.mjs";
 
-function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
+function buildFigures(audio, work, limits, raw, imageStudy, imageRaw, windowsImageStudy) {
   const out={};
   const C={ink:"#172b41",muted:"#526477",grid:"#dce5ed",blue:"#4777b9",teal:"#087d79",orange:"#bb633d",light:"#edf3f8",pale:"#e1f3ef",warn:"#f8e7df",gray:"#8e9eb0"};
   const check=(condition,msg)=>{if(!condition)throw Error(msg)};
@@ -138,21 +138,24 @@ function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
   }
   const imageRows = imageStudy.measurements.filter(row => row.side === 1024);
   const widths = [...new Set(imageRows.map(row => row.kernel))].sort((a,b) => a-b);
-  const atTile = method => widths.map(k =>
-    one(imageRows, r => r.kernel === k && r.method === method && r.fft_side === 256).reuse_ns / 1e6);
+  const atTile = (rows, method) => widths.map(k =>
+    one(rows, r => r.kernel === k && r.method === method && r.fft_side === 256).reuse_ns / 1e6);
   const spatialTimes = widths.map(k => Math.min(...imageRows
     .filter(r => r.kernel === k && ["spatial","vimage"].includes(r.method)).map(r => r.reuse_ns)) / 1e6);
   const series = [
     {en:"Best spatial", ja:"速い方の空間法", color:C.muted, times:spatialTimes},
-    {en:"vDSP real", ja:"vDSP実数FFT", color:C.teal, times:atTile("vdsp_real")},
-    {en:"Radix-2", ja:"通常radix-2", color:C.blue, times:atTile("radix2")},
-    {en:"Newton-8", ja:"Newton8混成", color:C.orange, times:atTile("newton8")}
+    {en:"vDSP real", ja:"vDSP実数FFT", color:C.teal, times:atTile(imageRows,"vdsp_real")},
+    {en:"Radix-2", ja:"通常radix-2", color:C.blue, times:atTile(imageRows,"radix2")},
+    {en:"Newton-8", ja:"Newton8混成", color:C.orange, times:atTile(imageRows,"newton8")}
   ];
-  const times = series.flatMap(s => s.times);
-  const low = 2*Math.floor(Math.log2(Math.min(...times))/2);
-  const high = 2*Math.ceil(Math.log2(Math.max(...times))/2);
-  const px = k => 96 + 805*(k-widths[0])/(widths.at(-1)-widths[0]);
-  const py = ms => 335 - 205*(Math.log2(ms)-low)/(high-low);
+  const winRows = windowsImageStudy.measurements.filter(row => row.side === 1024);
+  const winSeries = [
+    {en:"OpenCV filter2D", ja:"OpenCV filter2D", color:C.muted,
+      times:widths.map(k=>one(winRows,r=>r.kernel===k&&r.method==="filter2d").reuse_ns/1e6)},
+    {en:"FFTW real", ja:"FFTW実数FFT", color:C.teal, times:atTile(winRows,"fftw_real")},
+    {...series[2], times:atTile(winRows,"radix2")},
+    {...series[3], times:atTile(winRows,"newton8")}
+  ];
   const cropRecord = one(imageRaw,r => r.kind === "crop").samples[0];
   const decoder = new DataView(new ArrayBuffer(4));
   const actual = cropRecord.hybrid_f32_bits.map(bits => {
@@ -168,13 +171,16 @@ function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
     tile(actual,diverge,v=>Math.round((v/amplitude+1)*7),360,108,32,7.5),
     tile(difference,diverge,v=>Math.round((v/error+1)*7),690,108,32,7.5)
   ];
-  for (const ja of [false,true]) {
+  function crossover(name, ja, curves, subtitle, context) {
     const L = (en,jp) => ja ? jp : en;
+    const times = curves.flatMap(s => s.times);
+    const low = 2*Math.floor(Math.log2(Math.min(...times))/2);
+    const high = 2*Math.ceil(Math.log2(Math.max(...times))/2);
+    const px = k => 96 + 805*(k-widths[0])/(widths.at(-1)-widths[0]);
+    const py = ms => 335 - 205*(Math.log2(ms)-low)/(high-low);
     const title = L("Image convolution as the kernel grows","カーネルを大きくすると画像処理時間はどう変わるか");
-    const chart = [t(30,41,title,29,750),t(30,71,L(
-      "1,024² · binary32 · reused kernel · 256² FFT tiles · M4 Pro, one thread",
-      "1,024四方・単精度・カーネル再利用・FFTタイル256四方・M4 Pro 1スレッド"),18,400,C.muted)];
-    series.forEach((s,i) => {
+    const chart = [t(30,41,title,29,750),t(30,71,L(...subtitle),18,400,C.muted)];
+    curves.forEach((s,i) => {
       const x=52+i*223;
       chart.push(rect(x,91,20,5,s.color,1),t(x+27,101,ja?s.ja:s.en,18,600));
     });
@@ -183,7 +189,7 @@ function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
       chart.push(line(92,y,910,y),t(84,y+5,String(tick),15,500,C.muted,"end"));
     }
     widths.forEach(k=>chart.push(t(px(k),357,String(k),15,500,C.muted,"middle")));
-    for (const s of series) {
+    for (const s of curves) {
       const coords=s.times.map((ms,i)=>[px(widths[i]),py(ms)]);
       chart.push('<polyline fill="none" stroke="'+s.color+'" stroke-width="2.2" points="'+
         coords.map(p=>p.map(v=>v.toFixed(2)).join(",")).join(" ")+'"/>');
@@ -193,11 +199,24 @@ function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
     chart.push(t(488,384,L("Kernel side (pixels)","カーネル辺長（画素）"),18,550,C.ink,"middle"),
       t(30,414,L("Vertical axis: median ms/image on a logarithmic scale. Lower is faster.",
                  "縦軸は1枚あたりの中央値（ms、対数目盛）。下ほど高速。"),17,450,C.muted),
-      t(30,438,L("Each marker is a measured width. Spatial takes the faster of the loop and vImage.",
-                 "点は実測した幅。空間法は自作ループとvImageのうち速い方。"),17,450,C.muted));
-    put("image-hybrid-crossover",ja,svg(457,title,L("End-to-end timing for four algorithms at thirteen measured filter widths.",
+      t(30,438,L(...context),17,450,C.muted));
+    put(name,ja,svg(457,title,L("End-to-end timing for four algorithms at thirteen measured filter widths.",
       "実測した13種類のカーネル幅における4方式の処理全体の時間。"),chart));
+  }
 
+  for (const ja of [false,true]) {
+    crossover("image-hybrid-crossover", ja, series,
+      ["1,024² · binary32 · reused kernel · 256² FFT tiles · M4 Pro, one thread",
+       "1,024四方・単精度・カーネル再利用・FFTタイル256四方・M4 Pro 1スレッド"],
+      ["Each marker is a measured width. Spatial takes the faster of the loop and vImage.",
+       "点は実測した幅。空間法は自作ループとvImageのうち速い方。"]);
+    crossover("image-hybrid-crossover-windows", ja, winSeries,
+      ["1,024² · binary32 · reused kernel · 256² FFT tiles · Ryzen 7 5825U, one thread",
+       "1,024四方・単精度・カーネル再利用・FFTタイル256四方・Ryzen 7 5825U 1スレッド"],
+      ["The three FFT backends use the same tiles. OpenCV filter2D processes the whole image.",
+       "3つのFFT方式は同じタイルを使用。OpenCV filter2Dは全画面を処理。"]);
+
+    const L = (en,jp) => ja ? jp : en;
     const outputTitle=L("The hybrid's actual image output","ハイブリッドで実際に計算した画像");
     const panels=[t(30,40,outputTitle,30,750),t(30,70,L(
       "128² input · 63² asymmetric kernel · 32² crop crossing the boundary of four tiles",
@@ -230,7 +249,8 @@ const figures=buildFigures(
   JSON.parse(read("results/raw/audio-limits.json")),
   read("results/raw/workload-study.jsonl").trim().split("\n").map(JSON.parse),
   JSON.parse(read("results/derived/image-hybrid.json")),
-  read("results/raw/image-hybrid.jsonl").trim().split("\n").map(JSON.parse)
+  read("results/raw/image-hybrid.jsonl").trim().split("\n").map(JSON.parse),
+  JSON.parse(read("results/derived/image-hybrid-windows.json"))
 );
 Object.assign(figures, buildPlatformFigures(
   JSON.parse(read("results/derived/audio-backends.json")),

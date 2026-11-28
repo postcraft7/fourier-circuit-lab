@@ -47,7 +47,7 @@ python3 scripts/image_hybrid_study.py --check
 python3 scripts/windows_benchmark.py --check
 ```
 
-画像の新規計測は `python3 scripts/image_hybrid_study.py --run`。既存の計測から同じカーネルで4枚、明示領域16 MiBという条件で比較する場合は `python3 scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16` を実行する。
+macOSでの画像の新規計測は `python3 scripts/image_hybrid_study.py --run`。Windowsでは[画像タイル比較の再現手順](docs/IMAGE_HYBRID_WINDOWS.ja.md#reproduce-on-windows)を参照する。保存済みの計測から同じカーネルで4枚、明示領域16 MiBという条件で比較する場合は `python3 scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16` を実行し、Ryzenの結果には `--platform windows` を追加する。
 
 ## 音声とフラグ差分の再現例
 

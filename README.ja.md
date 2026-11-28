@@ -11,7 +11,7 @@ OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/bl
 | 実測環境 | 音声の最速方式 | 画像の検証範囲 |
 |---|---|---|
 | macOS / Apple M4 Pro | Accelerate/vDSP | vImage・全画面FFT・タイル実数FFT・2D Newton混成 |
-| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D・明示的DFT・C++空間ループ |
+| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D・明示的DFT・C++空間ループ・FFTWタイル実数FFT |
 
 両機種とも1スレッド。CPU・OS・コンパイラ・ライブラリが異なるため、CPU単体の優劣は判定しません。
 
@@ -41,19 +41,19 @@ Windowsの1,024四方・幅63ではOpenCV `filter2D` が25.335 ms、明示的DFT
 
 [Windows全サイズ・初回費用・メモリ](docs/WINDOWS_BENCHMARK.ja.md#image-convolution-with-opencv) · [Macの初回比較](docs/WORKLOAD_STUDY.ja.md#image-convolution)
 
-### 2D Newton混成とタイル最適化：macOSのみ
+### macOSとWindowsの2D Newton混成・タイル最適化
 
 ![FFTタイルを256四方に揃えたときの、カーネル幅と画像1枚の処理時間](docs/figures/image-hybrid-crossover.ja.svg)
 
-Newton8混成を**画像の行・列の両方**に組み込みました。1,024四方、63四方のカーネル再利用時は、空間直接法 **194.79 ms/枚**、混成 **27.92 ms**、通常Rust radix-2 **19.60 ms**、実数vDSP **7.88 ms**。3つのFFTは同じ256四方タイルです。カーネル幅13種類で方式ごとの最速タイルを比べると、空間法を追い越す区間は実数vDSPで7～9画素、混成で19～21画素でした。同じタイルの通常Rustと混成を比べた64条件では、すべて通常Rustが速く、数値データも320 B少なく済みました。
+Newton8混成を**画像の行・列の両方**に組み込みました。M4 Proで1,024四方、63四方のカーネルを再利用したときは、空間直接法 **194.79 ms/枚**、混成 **27.92 ms**、通常Rust radix-2 **19.60 ms**、実数vDSP **7.88 ms**。3つのFFTは同じ256四方タイルです。カーネル幅13種類で方式ごとの最速タイルを比べると、空間法を追い越す区間は実数vDSPで7～9画素、混成で19～21画素でした。同じタイルの通常Rustと混成を比べた64条件では、すべて通常Rustが速く、数値データも320 B少なく済みました。
 
 ![4タイルの境界におけるNewton8の実出力と、厳密な空間畳み込みとの差の拡大](docs/figures/image-hybrid-output.ja.svg)
 
 パディングで選択が逆転する例もあります。963四方に幅63を適用すると、タイル混成は **19.37 ms・7.598 MiB**、従来の全画面・全複素vDSPは **26.87 ms・71.090 MiB** でした。同じタイルを実数vDSPに与えると **5.59 ms・7.590 MiB** で済みます。メモリは呼び出し側の入出力を含む数値データ量です。
 
-全画面方式比較とは別セッションの計測です。Windowsでの2D Newton混成・同条件タイル比較は未実施。
+Ryzen 7 5825Uでは、同じ1,024四方・63四方カーネル・256四方タイルで、FFTWが **10.51 ms/枚**、通常Rust radix-2が **37.21 ms**、Newton-8混成が **49.19 ms** でした。1,024四方の再利用時ではカーネル幅11から13の間で最速方式がOpenCV `filter2D` からタイルFFTWに変わりました。タイル方式は最初の全画面方式比較とは別のセッションで計測しています。
 
-[混成の実測・メモリ上限・逆転条件](docs/IMAGE_HYBRID.ja.md)
+[M4 Proの混成実測・メモリ上限・逆転条件](docs/IMAGE_HYBRID.ja.md) · [Ryzen 7 5825UでのFFTW・OpenCV比較](docs/IMAGE_HYBRID_WINDOWS.ja.md)
 
 <a name="flags"></a>
 

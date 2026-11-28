@@ -18,11 +18,27 @@ class MemoryCounters(ctypes.Structure):
     ]
 
 
-def measure(command, seconds):
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+def memory_query():
     query = ctypes.WinDLL("psapi", use_last_error=True).GetProcessMemoryInfo
     query.argtypes = (wintypes.HANDLE, ctypes.POINTER(MemoryCounters), wintypes.DWORD)
     query.restype = wintypes.BOOL
+    return query
+
+
+def peak_working_set_bytes():
+    process = ctypes.WinDLL("kernel32").GetCurrentProcess
+    process.argtypes = ()
+    process.restype = wintypes.HANDLE
+    info = MemoryCounters()
+    info.cb = ctypes.sizeof(info)
+    if not memory_query()(process(), ctypes.byref(info), info.cb):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return info.peak_working_set
+
+
+def measure(command, seconds):
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    query = memory_query()
     kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
     kernel.OpenProcess.restype = wintypes.HANDLE
     kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
