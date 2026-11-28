@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="595" viewBox="0 0 960 595" role="img" aria-labelledby="title desc"><title id="title">画像 | 初回の全画面方式比較</title><desc id="desc">初回の全画面方式を環境・カーネルごとに比較。</desc><rect width="960" height="595" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif"><text x="30" y="40" font-size="29" font-weight="750" fill="#172b41" text-anchor="start">画像 | 初回の全画面方式比較</text>
+<text x="30" y="70" font-size="18" font-weight="400" fill="#526477" text-anchor="start">1,024 × 1,024・単精度・カーネル再利用・中央値 ms/枚</text>
+<text x="30" y="98" font-size="17" font-weight="500" fill="#526477" text-anchor="start">緑 = 各環境・各カーネル内の最小中央値</text>
+<text x="30" y="136" font-size="23" font-weight="750" fill="#172b41" text-anchor="start">7 × 7</text>
+<text x="452" y="136" font-size="17" font-weight="500" fill="#526477" text-anchor="end">0〜60 ms</text>
+<text x="30" y="173" font-size="18" font-weight="700" fill="#172b41" text-anchor="start">macOS · M4 Pro</text>
+<text x="30" y="204" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">C++ loop</text>
+<rect x="168" y="185" width="9.33120025" height="23" rx="4" fill="#8e9eb0"/>
+<text x="452" y="203" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">2.731</text>
+<text x="30" y="238" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">vImage</text>
+<rect x="168" y="219" width="7.3780046666666665" height="23" rx="4" fill="#087d79"/>
+<text x="452" y="237" font-size="17" font-weight="650" fill="#087d79" text-anchor="end">2.159</text>
+<text x="30" y="272" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">vDSP FFT</text>
+<rect x="168" y="253" width="91.51911691666668" height="23" rx="4" fill="#8e9eb0"/>
+<text x="452" y="271" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">26.786</text>
+<text x="30" y="321" font-size="18" font-weight="700" fill="#172b41" text-anchor="start">Windows · Ryzen 7 5825U</text>
+<text x="30" y="352" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">C++ loop</text>
+<rect x="168" y="333" width="19.48593333333333" height="23" rx="4" fill="#8e9eb0"/>
+<text x="452" y="351" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">5.703</text>
+<text x="30" y="386" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">filter2D</text>
+<rect x="168" y="367" width="5.076141666666667" height="23" rx="4" fill="#087d79"/>
+<text x="452" y="385" font-size="17" font-weight="650" fill="#087d79" text-anchor="end">1.486</text>
+<text x="30" y="420" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">OpenCV DFT</text>
+<rect x="168" y="401" width="179.72281666666666" height="23" rx="4" fill="#8e9eb0"/>
+<text x="452" y="419" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">52.602</text>
+<line x1="168" y1="445" x2="373" y2="445" stroke="#dce5ed"/>
+<text x="168" y="468" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">0</text>
+<text x="373" y="468" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">60</text>
+<text x="490" y="136" font-size="23" font-weight="750" fill="#172b41" text-anchor="start">63 × 63</text>
+<text x="912" y="136" font-size="17" font-weight="500" fill="#526477" text-anchor="end">0〜450 ms</text>
+<text x="490" y="173" font-size="18" font-weight="700" fill="#172b41" text-anchor="start">macOS · M4 Pro</text>
+<text x="490" y="204" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">C++ loop</text>
+<rect x="628" y="185" width="88.98801312222221" height="23" rx="4" fill="#8e9eb0"/>
+<text x="912" y="203" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">195.340</text>
+<text x="490" y="238" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">vImage</text>
+<rect x="628" y="219" width="106.06777854444445" height="23" rx="4" fill="#8e9eb0"/>
+<text x="912" y="237" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">232.832</text>
+<text x="490" y="272" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">vDSP FFT</text>
+<rect x="628" y="253" width="12.244289655555555" height="23" rx="4" fill="#087d79"/>
+<text x="912" y="271" font-size="17" font-weight="650" fill="#087d79" text-anchor="end">26.878</text>
+<text x="490" y="321" font-size="18" font-weight="700" fill="#172b41" text-anchor="start">Windows · Ryzen 7 5825U</text>
+<text x="490" y="352" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">C++ loop</text>
+<rect x="628" y="333" width="185.70417" height="23" rx="4" fill="#8e9eb0"/>
+<text x="912" y="351" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">407.643</text>
+<text x="490" y="386" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">filter2D</text>
+<rect x="628" y="367" width="11.54168222222222" height="23" rx="4" fill="#087d79"/>
+<text x="912" y="385" font-size="17" font-weight="650" fill="#087d79" text-anchor="end">25.335</text>
+<text x="490" y="420" font-size="17" font-weight="500" fill="#172b41" text-anchor="start">OpenCV DFT</text>
+<rect x="628" y="401" width="24.989636666666666" height="23" rx="4" fill="#8e9eb0"/>
+<text x="912" y="419" font-size="17" font-weight="650" fill="#172b41" text-anchor="end">54.855</text>
+<line x1="628" y1="445" x2="833" y2="445" stroke="#dce5ed"/>
+<text x="628" y="468" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">0</text>
+<text x="833" y="468" font-size="15" font-weight="400" fill="#526477" text-anchor="middle">450</text>
+<line x1="480" y1="120" x2="480" y2="471" stroke="#dce5ed"/>
+<line x1="30" y1="490" x2="930" y2="490" stroke="#dce5ed"/>
+<text x="30" y="519" font-size="17" font-weight="500" fill="#526477" text-anchor="start">filter2Dは内部でDFTを使う場合がある。WindowsはPython呼び出しを含み、MacはC++。</text>
+<text x="30" y="545" font-size="17" font-weight="500" fill="#526477" text-anchor="start">7²と63²の目盛は異なる。WindowsのタイルNewtonは未計測。</text>
+<text x="30" y="571" font-size="17" font-weight="400" fill="#526477" text-anchor="start">Macの後続タイル実数FFT実験は別セッション。同一の計測として混ぜない。</text></g></svg>

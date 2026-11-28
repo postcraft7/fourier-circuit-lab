@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildPlatformFigures } from "./platform_figures.mjs";
 
 function buildFigures(audio, work, limits, raw, imageStudy, imageRaw) {
   const out={};
@@ -231,6 +232,12 @@ const figures=buildFigures(
   JSON.parse(read("results/derived/image-hybrid.json")),
   read("results/raw/image-hybrid.jsonl").trim().split("\n").map(JSON.parse)
 );
+Object.assign(figures, buildPlatformFigures(
+  JSON.parse(read("results/derived/audio-backends.json")),
+  JSON.parse(read("results/derived/workload-study.json")),
+  JSON.parse(read("results/derived/windows-benchmark.json")),
+  JSON.parse(read("results/derived/application-evidence.json"))
+));
 for(const [path,content] of Object.entries(figures)){
   const target=join(root,path);
   if(args[0]==="--write"){mkdirSync(dirname(target),{recursive:true});writeFileSync(target,content,"utf8");}
