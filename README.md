@@ -6,15 +6,17 @@ English · [日本語](README.ja.md)
 
 An independent Rust research library for fast real and complex FFTs, exact finite-field Walsh–Hadamard transforms, and reusable signal-processing plans. Dependency-free Rust core · NEON / AVX2+FMA / scalar paths · open benchmark protocols, accuracy checks and raw samples.
 
-**On M4 Pro, our float64 real forward FFT beat both RealFFT and vDSP at 13 of 15 power-of-two sizes.** It led from 128 through 524,288 points with warmed plans. In float32 it led both at 2,048 points. The planner also accepts odd and composite lengths. [Results by size, precision and direction](docs/TRANSFORM_RANGE.md)
+**Arbitrary-length real FFTs. On M4 Pro, our float64 forward path beats both RealFFT and vDSP medians at 13 of 15 power-of-two sizes.** The latest native Mac and Windows studies cover 32 lengths, both precisions and both directions, plus a separate Apple Metal batch experiment.
 
-![PR #11, 2,048-point real float64 FFT on M4 Pro: Newton-derived Rust 2.073 µs, classical Rust 2.067 µs, vDSP 2.288 µs, RealFFT 2.576 µs](docs/figures/launch-fft.svg)
+![Latest CPU FFT measurements: 13 of 15 float64 forward sizes on Mac beat both external medians; Ryzen 2048 is 3.27× faster than our prior implementation](docs/figures/range-overview.svg)
 
-**PR #11 reduced time by 9.4% against vDSP and was 2.81× faster than its predecessor.** Measured on Apple M4 Pro for a 2,048-point float64 real forward transform, one thread, reused plans, identical read-only input and caller-owned natural-order output. The Newton-derived path led vDSP in all four independent process medians. Our equally optimized classical FFT is just as fast.
+On M4 Pro, the 2,048-point float64 real forward FFT takes **1.877 µs** (vDSP 2.350, RealFFT 2.567); at 65,536 points it takes **119.195 µs** (vDSP 194.479, RealFFT 140.639). On Ryzen the new implementation is substantially faster than our previous one, but RealFFT leads Newton8 in all 60 power-of-two cases. The latest comparison uses the same read-only input and caller-owned output, with reused plans.
+
+[Full CPU measurements](docs/TRANSFORM_RANGE.md) · [Metal experiments](docs/METAL_STUDY.md)
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
-[Quick start](#quickstart) · [Benchmarks](#benchmarks) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support with BTC](#support)
+[Quick start](#quickstart) · [Benchmarks](#benchmarks) · [GPU](#gpu) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support with BTC](#support)
 
 <a name="quickstart"></a>
 
@@ -25,6 +27,7 @@ Recorded with Rust/Cargo 1.100.0. The core build and test need no external crate
 ```sh
 git clone https://github.com/postcraft7/fourier-circuit-lab.git
 cd fourier-circuit-lab
+cargo test --locked --offline --release --test real_lengths
 cargo test --locked --offline --release --test phase5
 cargo run --locked --offline --release --example phase5 -- fft 64 2048 v4 newton8 aos
 ```
@@ -39,14 +42,16 @@ The crate is named `fft_research`. Use a local checkout as a path dependency; it
 use fft_research::kernels::{Algorithm, Complex, Cpu, RealPlan};
 
 fn main() {
-    let n = 2048;
+    let n = 1009; // An odd prime length; no padding of the frequency grid.
     let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto)
         .expect("valid FFT size");
-    let input = vec![1.0_f64; n];
+    let input: Vec<f64> = (0..n).map(|i| (i as f64 * 0.03).sin()).collect();
     let mut bins = vec![Complex::<f64>::default(); n / 2 + 1];
+    let mut recovered = vec![0.0; n];
     plan.forward(&input, &mut bins);
-    // DC ... Nyquist; reuse plan and buffers for the next frame.
-    assert!((bins[0].re - n as f64).abs() < 1e-10);
+    plan.inverse(&bins, &mut recovered);
+    assert!(input.iter().zip(&recovered)
+        .all(|(a, b)| (a - b).abs() < 1e-10));
 }
 ```
 
@@ -56,23 +61,47 @@ Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scala
 
 ## Latest measurements
 
-The November 29 range study covers float32 and float64, forward and inverse, 64 to 1,048,576 points plus 17 non-power-of-two sizes. At 8,192 points the float64 forward medians were 9.777 µs for Newton8, 10.861 µs for vDSP and 12.702 µs for RealFFT. [All sizes and reproduction commands](docs/TRANSFORM_RANGE.md)
+### Real FFT: length, precision and direction
 
-### PR #11 measurements
+![Speed ratios for all 15 powers of two, two precisions and both directions on each CPU](docs/figures/range-matrix.svg)
 
-November 28, 2026 · M4 Pro · warm plans · float64 real forward FFT. Median µs/transform, four independent processes × 24 batches. Lower is better.
+Each cell is the fastest external median divided by the Newton8 median. Above one means our path is faster. On M4 Pro the float64 forward path leads both external libraries at **13/15** sizes and the inverse at **11/15**; float32 forward and inverse each lead at 1/15. On Ryzen, RealFFT leads Newton8 in all 60 power-of-two cases.
 
-| Real points | Earlier Newton-8 | Optimized Newton-derived | Optimized classical | RealFFT | vDSP |
+Selected float64 forward times (µs/transform; median of four process medians, eight batches per process).
+
+| Real points | Mac Newton8 | Mac RealFFT | Mac vDSP | Ryzen Newton8 | Ryzen RealFFT |
 |---:|---:|---:|---:|---:|---:|
-| 256 | 0.657 | 0.197 | **0.196** | 0.251 | 0.253 |
-| 2,048 | 5.818 | 2.073 | **2.067** | 2.576 | 2.288 |
-| 8,192 | 27.391 | 10.896 | 10.767 | 12.743 | 10.890 |
+| 2,048 | 1.877 | 2.567 | 2.350 | 2.788 | 2.746 |
+| 8,192 | 9.777 | 12.702 | 10.861 | 17.291 | 14.119 |
+| 65,536 | 119.195 | 140.639 | 194.479 | 216.048 | 177.002 |
+| 1,048,576 | 3,021.031 | 2,879.365 | 4,388.989 | 6,966.400 | 6,200.600 |
 
-In the PR #11 runs the 8,192-point Newton-derived and vDSP distributions overlapped. Keeping a library's native buffer format between stages changes the contract and needs separate measurement.
+For non-power-of-two lengths on Mac, Newton8 leads RealFFT in both precisions, both directions and all four processes at 127, 257, 1,009, 48,000 and 65,537. It loses at lengths including 480 and 960. On Windows it leads in 2 of the 68 irregular-length cases. The public complex `Plan` API remains power-of-two only.
 
-![PR #11 32-channel audio, image convolution and repeated exact WHT comparisons](docs/figures/launch-apps.svg)
+[Full range study and accuracy](docs/TRANSFORM_RANGE.md) · [Windows results](docs/TRANSFORM_RANGE.md#windows-measurements) · [Mac raw samples](results/raw/fft-range-powers.jsonl) · [Windows raw samples](results/raw/fft-range-windows-powers.jsonl)
 
-[PR #11 report](docs/FFT_DATAFLOW.md) · [Forward FFT raw CSV](results/raw/fft-dataflow-forward.csv) · [Application raw samples](results/raw/fft-dataflow-apps.jsonl) · [Independent latency follow-up](results/raw/fft-dataflow-latency.jsonl)
+<a name="gpu"></a>
+
+### GPU: Apple Metal batching experiment
+
+![CPU and synchronous Metal completion for batches of 1 to 2048 independent float32 real FFTs](docs/figures/range-metal.svg)
+
+For 2,048-point float32 real FFTs, a single transform is much faster on CPU. At 512 and 2,048 independent FFTs per batch, Metal wins even including submission and synchronous completion. In the repeat run, 512 FFTs took 637.042 µs for Rust CPU, 631.354 µs for vDSP and 399.938 µs for Metal; 2,048 FFTs took 2,815.958, 2,661.729 and 1,310.542 µs. A separate GPU-only control reduced 512-FFT completion time from 393.250 to 182.709 µs by fusing twelve dispatches into one.
+
+The GPU implementation is an experimental float32 forward FFT and exact 256-point WHT benchmark, not a general-purpose GPU library API. GPU execution and host-observed completion are different metrics. Input/output use shared memory with reused plans and buffers.
+
+[Metal initial and repeat runs, exact WHT and reproduction](docs/METAL_STUDY.md) · [GPU summary](results/raw/metal-m4-pro/repeat/measurements.json)
+
+<details>
+<summary>Earlier PR #11 measurements (separate session)</summary>
+
+![PR #11 real FFT comparison](docs/figures/launch-fft.svg)
+
+![PR #11 application comparison](docs/figures/launch-apps.svg)
+
+[Dataflow optimization report](docs/FFT_DATAFLOW.md) · [Experiment index](docs/EXPERIMENTS.md)
+
+</details>
 
 <a name="applications"></a>
 
@@ -82,9 +111,9 @@ In the PR #11 runs the 8,192-point Newton-derived and vDSP distributions overlap
 
 ### Audio — multi-channel, low-latency DSP
 
-In PR #11, at 48 kHz, 2,048 points and a 512-sample hop, the complete sequential 32-channel pipeline dropped from **445.646 to 230.041 µs** (matched vDSP: 248.083 µs). This includes windowing, FFT, magnitudes, EQ, inverse FFT and overlap-add. A three-hop ring also removes history shifts. The saved CPU time may leave more room for effects or analysis; device round-trip latency, maximum channel capacity and power are unmeasured. The additional one-channel study found p99 comparable to vDSP.
+The latest complete 48 kHz, 2,048-point, 512-sample-hop, 32-channel float64 stream takes **225.135 / 298.125 µs** (p50 / p99) on Mac, versus vDSP 247.292 / 332.000 µs. On Windows Newton8 takes 443.600 / 588.400 µs versus FFTW 432.050 / 611.000 µs: median and tail rankings differ. This includes windowing, FFT, magnitudes, EQ, inverse and overlap-add, with zero timed Rust heap allocations. The range study also measures 480- and 960-point windows. Device latency, maximum channel capacity and power remain unmeasured.
 
-[Earlier audio comparison](docs/AUDIO_BACKENDS.md) · [Listen to the radio-filter demo](docs/media/fourier-radio-ab.mp3)
+[Latest audio and accuracy](docs/TRANSFORM_RANGE.md#applications-and-accuracy) · [Windows audio](docs/TRANSFORM_RANGE.md#windows-measurements) · [Audio demo](docs/media/fourier-radio-ab.mp3)
 
 <a name="images"></a>
 
@@ -102,24 +131,30 @@ Earlier matched native-real-FFT studies found that tiling a 963² image reduced 
 
 ### Exact WHT and analytics — search for better schedules
 
-The schedule search now compares all 2,520 axis orders for a 256-point WHT. Reusing the selected row plan on both axes of a 65,536-point transform gave 95.708 µs, versus 118.375 µs for a conventional 16-stage WHT. [WHT measurements and raw samples](docs/TRANSFORM_RANGE.md#applications-and-accuracy)
+The exact 256-point WHT planner searches 2,520 axis schedules and reuses its row plan on two axes of a 65,536-point transform. All coefficients agree exactly, and the conventional 16-stage transform and composed transform both use 1,048,576 field additions/subtractions.
 
-In a separate PR #11 repeat of 16 process pairs, for the 256-point × 512-row finite-field WHT, the contraction-derived axis schedule had the lower process median in 15 pairs (pooled medians 85.375 vs 90.667 µs, both p99 111.625 µs). Local arithmetic counts are identical; axis order may affect data movement. All 131,072 fixture outputs match exactly.
+| Method (µs/transform) | M4 Pro | Ryzen 7 5825U |
+|---|---:|---:|
+| Conventional 16 stages | 118.375 | 196.950 |
+| Tuned axes | 95.708 | 127.388 |
+| Fixed contracted axes | 97.057 | **118.563** |
 
-Earlier flag-count experiments favored direct enumeration for small cohorts, sparse counts for sparse masks, and ordinary WHT for dense masks. The latest WHT kernel's impact on the whole flag pipeline remains to be measured. [Flag experiments](docs/WORKLOAD_STUDY.md#flag-counts)
+Tuning costs 7.259 ms on Mac and 16.668 ms on Ryzen for this square; amortize planning separately. Fixed contracted axes win on Ryzen, so tuning is not universally best. The latest WHT kernel's impact on the complete flag-count pipeline needs separate measurement.
+
+[Schedule study and validation](docs/TRANSFORM_RANGE.md#applications-and-accuracy) · [Windows](docs/TRANSFORM_RANGE.md#windows-measurements) · [Flag experiments](docs/WORKLOAD_STUDY.md#flag-counts)
 
 <a name="theory"></a>
 
 ## What actually made it faster?
 
-- Algebraically reduce the 8-point Newton leaf to a known DIF FFT8: 9.605 → 2.930 ns per leaf; classical also 2.930 ns.
-- Fuse six passes into two in the internal 1,024-point complex FFT, reducing logical read/write traffic in that interval from 192 to 64 KiB; share real-spectrum rotations across reflected bins.
-- Even with explicit SIMD disabled, the 2,048-point scalar-dispatch path improves from 8.106 to 2.832 µs (compiler auto-vectorization allowed).
-- Use NEON / AVX2+FMA, a ring for audio history, persistent transposed image spectra, and fuse WHT signs and permutations.
+- Finish 128-point subtransforms before writing the full array: remove 1 MiB of intermediate logical reads/writes for a 65,536-point float64 real FFT. Measured Mac cycles fall from 578,126 to 470,448. Logical array traffic is not measured DRAM traffic.
+- Select short odd butterflies, radix-3/5, Rader and Bluestein in the plan; preserve the original frequency grid and support both odd and even real FFTs in both directions.
+- In the GPU experiment, keep intermediate stages in threadgroup memory and reduce dispatches and global writes.
+- The earlier eight-point Newton leaf algebraically reduces to a known DIF FFT8. The equally optimized conventional path takes 1.869 µs at 2,048 float64 forward.
 
-The preprint proves an exact binary-linear-gate upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$. Our fixed-component and mixed-radix implementation remains $O(n\log n)$. The bounded 256-point cyclic DFT packing/recursion candidates also used more gates than classical. The latest wins do not establish the theorem's practical asymptotic advantage or a uniquely new FFT algorithm.
+The preprint establishes an exact binary-linear-gate upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$. Our implementation uses known FFT/WHT constructions and dataflow improvements and remains $O(n\log n)$. Bounded 256-point exact cyclic DFT recursion candidates used more gates than classical. The latest speedups do not establish the paper's practical asymptotic advantage.
 
-[Latest derivation](docs/FFT_DATAFLOW.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Recursion gate (Japanese)](docs/LEVEL4_GATE.md)
+[Latest range derivation](docs/TRANSFORM_RANGE.md) · [Earlier dataflow derivation](docs/FFT_DATAFLOW.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Recursion gate (Japanese)](docs/LEVEL4_GATE.md)
 
 <a name="roadmap"></a>
 
@@ -129,8 +164,9 @@ The long-term goal is a **circuit-to-CPU optimization lab** that searches comput
 
 | Research direction | Potential engineering benefit |
 |---|---|
-| Test learned WHT axis orders on other CPUs and explore FFT layouts | Reduce cache pressure, memory traffic and workspace |
-| Fuse transforms with surrounding audio/image stages | Reduce end-to-end compute and intermediate buffers |
+| Optimize standalone FFT/IFFT, especially AVX2 and float32 gaps | Faster transforms regardless of application |
+| Extend length, batch, CPU/GPU and cold-cost comparisons | Select a suitable path while accounting for setup, transfer and storage |
+| Optional fused application APIs, separate from the core | Additional acceleration for specific workloads |
 | Code generation, larger exact circuits and saving recursion | Test when the mathematical savings become CPU savings |
 
 These are research targets, not claims of delivered speed, energy savings or device latency. [Roadmap and acceptance criteria](docs/ROADMAP.md)

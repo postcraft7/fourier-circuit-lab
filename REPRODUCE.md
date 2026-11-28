@@ -69,6 +69,8 @@ Optionally verify or regenerate the figures with Node.js (no npm dependencies). 
 
 ```sh
 node scripts/application_figures.mjs --check
+# Verify archived Metal samples (no GPU required)
+python3 scripts/metal_study.py verify
 # Regenerate figures
 node scripts/application_figures.mjs --write
 ```

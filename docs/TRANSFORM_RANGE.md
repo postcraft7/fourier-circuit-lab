@@ -2,6 +2,10 @@
 
 English · [日本語・全数値表](TRANSFORM_RANGE.ja.md) · [Windows measurements](#windows-measurements)
 
+![Latest native CPU real FFT measurements](figures/range-overview.svg)
+
+![All power-of-two CPU speed ratios](figures/range-matrix.svg)
+
 On an Apple M4 Pro, the Newton8 real forward FFT had a lower median time than both RealFFT and vDSP at 13 of the 15 powers of two from 64 to 1,048,576 in float64. These were the consecutive sizes from 128 through 524,288. In float32 it led both at 2,048 points. At one million points RealFFT led in float64 and vDSP in float32. [All sizes, both directions and precisions](../results/raw/fft-range-powers.jsonl)
 
 ## Real FFT

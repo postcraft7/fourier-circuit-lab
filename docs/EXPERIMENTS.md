@@ -16,6 +16,14 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 | Early demos | [STFT](AUDIO_STFT.md) · [Audio effect](AUDIO_EFFECT.md) · [Flags and precision](TWO_APPLICATIONS.md) · [Input representation (Japanese)](USE_CASES.md) |
 | Original review | [Adoption review (historical)](APPLICATION_DECISIONS.md) · [Original benchmark (Japanese)](BENCHMARK_REPORT.md) |
 
+## Latest figures (#14)
+
+![Representative CPU results](figures/range-overview.svg)
+
+![Complete power-of-two grid](figures/range-matrix.svg)
+
+![Metal](figures/range-metal.svg)
+
 ## Historical figures
 
 <details>

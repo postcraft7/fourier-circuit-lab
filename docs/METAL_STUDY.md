@@ -2,6 +2,8 @@
 
 English · [日本語](METAL_STUDY.ja.md)
 
+![GPU batch completion and stage-fusion comparison](figures/range-metal.svg)
+
 A single 2,048-point float32 real forward FFT returned in about 1.1 µs on the M4 Pro CPU in both sessions. At a batch of 512, Metal was 1.42× faster than the in-house CPU plan in the first session and 1.59× faster in the repeat, including synchronous completion. Metal led both CPU implementations in every process at 512 and 2,048 transforms. The same PR contains a separate native Windows CPU study. [Initial samples](../results/raw/metal-m4-pro/initial) · [Repeat samples](../results/raw/metal-m4-pro/repeat) · [Ryzen 7 5825U measurements](TRANSFORM_RANGE.md#windows-measurements)
 
 ## Real forward FFT

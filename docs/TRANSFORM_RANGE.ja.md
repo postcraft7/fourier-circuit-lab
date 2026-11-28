@@ -2,6 +2,10 @@
 
 [English](TRANSFORM_RANGE.md) · 日本語
 
+![最新の両CPU実数FFT実測](figures/range-overview.ja.svg)
+
+![両CPUの全2冪・精度・方向の速度比](figures/range-matrix.ja.svg)
+
 Apple M4 Proの倍精度実数順変換では、128～524,288点の連続する13個の2冪で、Newton8経路の中央値が同じ入出力契約のRealFFTとvDSPを両方下回った。単精度順変換で両方を下回ったのは2,048点。1,048,576点では倍精度でRealFFT、単精度でvDSPが先行した。[全2冪の生ログ](../results/raw/fft-range-powers.jsonl)
 
 ## 測定条件と読み方

@@ -2,6 +2,8 @@
 
 [English](METAL_STUDY.md) · 日本語
 
+![GPUバッチの完了時間と段融合の比較](figures/range-metal.ja.svg)
+
 2,048点の単精度実数順FFTを1本実行する場合は、初回・再測定ともにCPUが約1.1 µsで結果を返した。512本をまとめると、GPUへの投入からCPUが完了を確認するまで含めて、初回はCPUの1.42倍、再測定は1.59倍の速さだった。測定した本数のうち、512本と2,048本では両セッションの各4プロセスすべてでMetalが自作CPU版とvDSPを上回った。Windows実機でのCPU比較は同じPRの別の実験である。[初回の集計・生ログ](../results/raw/metal-m4-pro/initial) · [再測定の集計・生ログ](../results/raw/metal-m4-pro/repeat) · [Ryzen 7 5825Uでの実測](TRANSFORM_RANGE.ja.md#windows-measurements)
 
 ## 実数FFT

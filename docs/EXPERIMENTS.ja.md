@@ -16,6 +16,14 @@
 | 初期の実用デモ | [STFT](AUDIO_STFT.ja.md) · [音声効果](AUDIO_EFFECT.ja.md) · [フラグ・精度](TWO_APPLICATIONS.ja.md) · [入力形式](USE_CASES.md) |
 | 当初の評価 | [採用レビュー（履歴）](APPLICATION_DECISIONS.ja.md) · [初期ベンチマーク](BENCHMARK_REPORT.md) |
 
+## 最新の図（#14）
+
+![代表値](figures/range-overview.ja.svg)
+
+![全条件](figures/range-matrix.ja.svg)
+
+![Metal](figures/range-metal.ja.svg)
+
 ## 過去の図
 
 <details>

@@ -41,6 +41,8 @@ python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp -
 
 ```sh
 node scripts/application_figures.mjs --check
+# Metalの保存済み計測値を検証（GPU不要）
+python3 scripts/metal_study.py verify
 # 図を再生成する場合
 node scripts/application_figures.mjs --write
 ```
