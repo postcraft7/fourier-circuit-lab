@@ -56,7 +56,8 @@ def summarize(doc):
         require(len(d["samples_ns"])==101 and min(d["samples_ns"])>0,"wrong sample count")
         require(0<d["rss_bytes"]<1024**3,"process limit")
         if l!="aos":
-            require(all(t==u+m+v for t,u,m,v in zip(d["samples_ns"],d["pack_ns"],d["kernel_ns"],d["unpack_ns"],strict=True)),
+            # At most two ns of rounding when the platform clock converts intervals separately.
+            require(all(abs(t-u-m-v)<=2 for t,u,m,v in zip(d["samples_ns"],d["pack_ns"],d["kernel_ns"],d["unpack_ns"],strict=True)),
                     "layouts timing partition")
         groups[key][r["trial"]]=d
     require(set(groups)==set(JOBS),"missing layout")
@@ -83,7 +84,7 @@ def main():
         print(formatted(data))
     else:
         data=summarize(json.loads(RAW.read_text(encoding="utf8")))
-        print(f"Verified {len(data)} layout configurations and exact timer partitions.")
+        print(f"Verified {len(data)} layout configurations and timer partitions.")
 
 if __name__=="__main__":
     main()

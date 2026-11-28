@@ -25,10 +25,13 @@ impl Batch {
         assert_eq!(self.input.len(), 2 * out.len());
         for ((a, b), rows) in pairs.iter().zip(self.input.chunks_exact_mut(2 * N)) {
             let (a, b) = (histogram(a), histogram(b));
-            guarded_pair_count(&a, &b)?;
+            if guarded_pair_count(&a, &b)? == 0 {
+                rows.fill(0);
+                continue;
+            }
+            // A positive product below p also bounds every input count.
             for (dst, v) in rows.iter_mut().zip(a.into_iter().chain(b)) {
-                // An empty partner can make the cross count zero even for a large histogram.
-                *dst = (v % u64::from(MODULUS)) as u32;
+                *dst = v as u32;
             }
         }
         self.plan.transform(&self.input, &mut self.freq)?;

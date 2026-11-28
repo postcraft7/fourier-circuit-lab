@@ -76,7 +76,7 @@ def sources():
              "examples/image_hybrid", "examples/image_hybrid.rs", "examples/support", "examples/phase5.rs",
              "benchmarks/fft-libraries", "scripts/phase5_study.py", "scripts/audio_reference.py",
              "scripts/audio_backend_study.py", "scripts/bounded.py", "scripts/bounded_windows.py",
-             "scripts/phase5_assembly.py", "tests/phase5.rs", "fixtures"]
+             "scripts/phase5_assembly.py", "tests/phase5.rs", "results/raw/python-input.u32le", "results/raw/python-output.u32le"]
     names = subprocess.check_output(["git", "ls-files", "--", *roots], cwd=ROOT, text=True).splitlines()
     return {name: sha(ROOT/name) for name in names}
 
@@ -160,6 +160,8 @@ def collect(out, fftw):
     require(system is not None, "record on macOS or Windows; --check is portable")
     out = out.resolve()
     out.mkdir(exist_ok=True, parents=True)
+    raw = out/"phase5-study.jsonl"
+    require(not raw.exists(), f"use a fresh --out directory to preserve {raw.name}")
     source = sources()
     commit = cmd("git", "rev-parse", "HEAD")
     # Use only committed measurement inputs, so the hash identifies an executable study.
@@ -185,8 +187,6 @@ def collect(out, fftw):
                     threads=1, profiles=PROFILES, trials=TRIALS, seed=SEED, wall_limit_s=60,
                     watchdog_kib=900*1024, sources=source, fftw_libraries={p.name:sha(p) for p in lib_files if "fftw" in p.name},
                     start_utc=datetime.now(timezone.utc).isoformat())
-    raw = out/"phase5-study.jsonl"
-    require(not raw.exists(), f"use a fresh --out directory to preserve {raw.name}")
     def emit(f, record):
         f.write(json.dumps(record,separators=(",",":"),allow_nan=False) + "\n")
         f.flush()

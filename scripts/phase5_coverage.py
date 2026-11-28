@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from image_hybrid_study import SHAPES, sides
-from phase5_study import ROOT, bounded, cmd, formatted, require, sha, valid_check
+from phase5_study import ROOT, bounded, cmd, formatted, native_lib, require, sha, valid_check
 from source_evidence import verify_sources
 
 RAW = ROOT/"results/raw/phase5-coverage.json"
@@ -36,17 +36,21 @@ def audit_baseline():
     return len(rows)
 
 
-def record(study_out):
+def record(study_out, fftw):
     with (study_out/"phase5-study.jsonl").open(encoding="utf8") as f:
         manifest=json.loads(next(f))
     system=manifest["platform"]
+    env=os.environ.copy()
+    if system=="windows":
+        require(fftw is not None, "Windows image executable needs --fftw pointing at its UCRT64 prefix")
+        env["PATH"]=str(native_lib(fftw).parent/"bin")+os.pathsep+env["PATH"]
     for name,digest in manifest["sources"].items():
         require(sha(ROOT/name)==digest, "built study and current sources differ: "+name)
     exe=study_out/"build-release/release/examples"/("image_hybrid.exe" if system=="windows" else "image_hybrid")
     rows=[]
     for job in jobs():
         _,m,*shape=job
-        data,peak=bounded(exe,["p5-check-"+m,*shape],os.environ,system)
+        data,peak=bounded(exe,["p5-check-"+m,*shape],env,system)
         valid_check(job,data)
         rows.append(dict(job=job,data=data,peak_kib=peak))
     return dict(kernel_commit=manifest["commit"],runner_commit=cmd("git","rev-parse","HEAD"),
@@ -75,10 +79,11 @@ def main():
     mode.add_argument("--check",action="store_true")
     mode.add_argument("--run",action="store_true")
     ap.add_argument("--study-out",type=Path,default=ROOT/"target/phase5/study")
+    ap.add_argument("--fftw",type=Path,help="FFTW prefix when rerunning on Windows")
     args=ap.parse_args()
     if args.run:
         out=args.study_out.resolve()
-        doc=record(out)
+        doc=record(out,args.fftw)
         dest=out/"phase5-coverage.json"
         with dest.open("x",encoding="utf8") as f:
             f.write(formatted(doc))

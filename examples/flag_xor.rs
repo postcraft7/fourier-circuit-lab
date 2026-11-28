@@ -106,7 +106,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         [arg] if arg == "--bench" => return study::bench(0),
         [arg, rotation] if arg == "--bench" => return study::bench(rotation.parse()?),
-        _ => return Err("usage: flag_xor [--bench [rotation]]".into()),
+        _ => return Err(
+            "usage: flag_xor [--bench [rotation] | --phase5 reference|classical|contracted 1|4|32]"
+                .into(),
+        ),
     }
     let counts = compare(&A, &B)?;
     let total: u32 = counts.iter().sum();

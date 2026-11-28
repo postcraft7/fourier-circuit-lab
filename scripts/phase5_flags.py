@@ -1,5 +1,10 @@
 """Time byte-event ingestion through exact XOR counts for one or more independent cohorts."""
-import argparse, json, os, random, subprocess, sys
+import argparse
+import json
+import os
+import random
+import subprocess
+import sys
 from pathlib import Path
 from statistics import median
 
@@ -20,6 +25,9 @@ def collect(out):
     exe=target/"release/examples"/("flag_xor.exe" if system=="windows" else "flag_xor")
     names=cmd("git","ls-files","--","src","examples/flag_xor.rs","examples/flag_xor","examples/support/allocations.rs",
               "Cargo.toml","Cargo.lock","scripts/phase5_study.py","scripts/phase5_flags.py","scripts/bounded.py","scripts/bounded_windows.py").splitlines()
+    source_commit=cmd("git","rev-parse","HEAD")
+    require(not subprocess.run(["git","diff","--quiet",source_commit,"--",*names],cwd=ROOT).returncode,
+            "commit measured sources before timing")
     records=[]
     for trial in range(TRIALS):
         order=JOBS.copy()
@@ -28,7 +36,7 @@ def collect(out):
             data,peak=bounded(exe,["--phase5",m,str(c)],env,system)
             row,=data
             records.append(dict(method=m,trial=trial,peak_kib=peak,**row))
-    return dict(commit=cmd("git","rev-parse","HEAD"),source_sha256={p:sha(ROOT/p) for p in names},
+    return dict(commit=source_commit,source_sha256={p:sha(ROOT/p) for p in names},
                 platform=system,profile="release",records=records)
 
 def summarize(d):
