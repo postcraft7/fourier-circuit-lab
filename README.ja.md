@@ -144,6 +144,7 @@ PR #11の256点×512行の有限体WHTでは、経路相殺由来の軸順の追
 | 知りたいこと | 資料 |
 |---|---|
 | サイズ別FFT・WHT軸順序・ハードウェアカウンタ | [測定結果とWindows再現手順](docs/TRANSFORM_RANGE.ja.md) |
+| M4 Pro GPUでの一括変換とFFTの段融合 | [Metalの実測と再現](docs/METAL_STUDY.ja.md) |
 | 最適化の各段階・過去の比較 | [Phase 5](docs/PHASE5.ja.md) · [実験一覧](docs/EXPERIMENTS.ja.md) |
 | Windowsでの従来版実測 | [Windows全体](docs/WINDOWS_BENCHMARK.ja.md) · [タイル画像](docs/IMAGE_HYBRID_WINDOWS.ja.md) |
 | 全実験の手順・保存値照合 | [REPRODUCE](REPRODUCE.ja.md) · [生データ](results/raw/) |

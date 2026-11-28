@@ -6,6 +6,7 @@
 
 | 段階 | 主な成果と資料 |
 |---|---|
+| Apple MetalのFFT・WHT一括処理 | [CPUとの完了時間比較・段融合の対照・初回と再測定](METAL_STUDY.ja.md) |
 | サイズ別FFTとWHTの軸順序 | [M4 Proの時間と実機カウンタ](TRANSFORM_RANGE.ja.md) · [Windows Ryzen 7 5825U](TRANSFORM_RANGE.ja.md#windows-measurements) |
 | データフロー最適化（#11） | [M4 Proの数式・実測・精度](FFT_DATAFLOW.ja.md) · [Windowsでの#11との比較](TRANSFORM_RANGE.ja.md#windows-measurements) |
 | Phase 5（#10） | [固定長・SIMD・レイアウト・融合](PHASE5.ja.md) — M4 Pro |

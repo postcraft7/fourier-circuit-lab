@@ -6,6 +6,7 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 
 | Stage | Evidence |
 |---|---|
+| Apple Metal FFT and WHT batches | [Synchronous CPU/GPU timings, fused-stage control and two recordings](METAL_STUDY.md) |
 | Transform range and Walsh schedules | [M4 Pro and hardware counters](TRANSFORM_RANGE.md) · [Windows Ryzen 7 5825U](TRANSFORM_RANGE.md#windows-measurements) |
 | Dataflow optimization (#11) | [Derivation, measurements and accuracy on M4 Pro](FFT_DATAFLOW.md) · [Windows comparison against #11](TRANSFORM_RANGE.md#windows-measurements) |
 | Phase 5 (#10) | [Fixed kernels, SIMD, layouts and fusion](PHASE5.md) — M4 Pro |

@@ -144,6 +144,7 @@ The size sweep, audio streaming and exact WHT studies ran natively on M4 Pro and
 | Find | Read |
 |---|---|
 | Size sweeps, WHT schedules and hardware counters | [Results and Windows commands](docs/TRANSFORM_RANGE.md) |
+| M4 Pro GPU batches and fused FFT stages | [Metal timings and reproduction](docs/METAL_STUDY.md) |
 | Optimization stages and older comparisons | [Phase 5](docs/PHASE5.md) · [Experiment index](docs/EXPERIMENTS.md) |
 | Earlier Windows hardware results | [Windows benchmarks](docs/WINDOWS_BENCHMARK.md) · [Tiled images](docs/IMAGE_HYBRID_WINDOWS.md) |
 | Full reproduction instructions and archived evidence | [REPRODUCE](REPRODUCE.md) · [Raw samples](results/raw/) |
