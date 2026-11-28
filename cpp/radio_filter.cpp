@@ -1,12 +1,17 @@
 // A waveform-only service. Both engines implement the same causal linear-phase
 // FIR.
+#ifdef _WIN32
+#include <fftw3.h>
+#else
 #include <Accelerate/Accelerate.h>
+#endif
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <memory>
 #include <numbers>
 #include <stdexcept>
 #include <string>
@@ -48,12 +53,58 @@ struct Direct final : Engine {
   Coeff h = design();
   void compute(Block &out) override {
     // Symmetry makes the forward coefficient order equal its reversal.
+#ifdef _WIN32
+    out.fill(0.f);
+    for (int tap = 0; tap < taps; ++tap)
+      for (int i = 0; i < hop; ++i)
+        out[i] += history[i + tap] * h[tap];
+#else
     vDSP_conv(history.data(), 1, h.data(), 1, out.data(), 1, hop, taps);
+#endif
   }
   size_t explicit_bytes() const override {
     return sizeof(history) + sizeof(h) + 2 * sizeof(Block);
   }
 };
+#ifdef _WIN32
+struct OverlapSave final : Engine {
+  alignas(64) Signal time{};
+  alignas(64) fftwf_complex bins[hop + 1]{};
+  alignas(64) fftwf_complex filter[hop + 1]{};
+  using Plan = std::unique_ptr<fftwf_plan_s, decltype(&fftwf_destroy_plan)>;
+  Plan forward{fftwf_plan_dft_r2c_1d(n, time.data(), bins, FFTW_ESTIMATE),
+               fftwf_destroy_plan};
+  Plan inverse{fftwf_plan_dft_c2r_1d(n, bins, time.data(), FFTW_ESTIMATE),
+               fftwf_destroy_plan};
+  OverlapSave() {
+    if (!forward || !inverse)
+      throw std::runtime_error("FFTW plan");
+    const auto h = design();
+    std::ranges::copy(h, time.begin());
+    fftwf_execute(forward.get());
+    for (int k = 0; k <= hop; ++k) {
+      filter[k][0] = bins[k][0];
+      filter[k][1] = bins[k][1];
+    }
+  }
+  void compute(Block &out) override {
+    time = history;
+    fftwf_execute(forward.get());
+    for (int k = 0; k <= hop; ++k) {
+      const float re = bins[k][0], im = bins[k][1];
+      bins[k][0] = re * filter[k][0] - im * filter[k][1];
+      bins[k][1] = re * filter[k][1] + im * filter[k][0];
+    }
+    fftwf_execute(inverse.get());
+    for (int i = 0; i < hop; ++i)
+      out[i] = time[hop + i] / n;
+  }
+  size_t explicit_bytes() const override {
+    return sizeof(history) + sizeof(time) + sizeof(bins) + sizeof(filter) +
+           2 * sizeof(Block);
+  }
+};
+#else
 struct Split {
   Block re{}, im{};
   DSPSplitComplex parts() { return {re.data(), im.data()}; }
@@ -103,6 +154,7 @@ struct OverlapSave final : Engine {
     return sizeof(history) + sizeof(x) + sizeof(filter) + 2 * sizeof(Block);
   }
 };
+#endif
 
 static float noise(uint32_t &s) {
   s ^= s << 13;

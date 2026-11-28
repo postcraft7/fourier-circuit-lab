@@ -13,6 +13,7 @@ import struct
 import subprocess
 import sys
 
+from source_evidence import verify_sources
 from workload_study import ROOT, CLANG, command, require, sha, worker
 
 METHODS = ("radix2", "newton8", "vdsp_real")
@@ -202,7 +203,9 @@ def main():
     if args.check:
         raw=ROOT/"results/raw/image-hybrid.jsonl"
         rows=[json.loads(line) for line in raw.read_text().splitlines()]
-        require(rows[0]["source_sha256"]=={s:sha(ROOT/s) for s in SOURCES},"measured sources differ")
+        manifest = rows[0]
+        require(set(manifest["source_sha256"]) == set(SOURCES), "recorded source list differs")
+        verify_sources(ROOT, manifest["commit"], manifest["source_sha256"])
         derived=summary(rows)
         require(json.loads((ROOT/"results/derived/image-hybrid.json").read_text())==
                 {"raw_sha256":sha(raw), **derived},"derived image evidence differs")

@@ -1,6 +1,8 @@
-// Single-channel float32, centered linear convolution with a zero exterior on
-// macOS.
+// Single-channel float32, centered linear convolution with a zero exterior.
+#ifndef _WIN32
 #include <Accelerate/Accelerate.h>
+#include <sys/resource.h>
+#endif
 #include <algorithm>
 #include <bit>
 #include <chrono>
@@ -8,17 +10,19 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
-#include <sys/resource.h>
 #include <vector>
 
 using Pixels = std::vector<float>;
+#ifndef _WIN32
 using Clock = std::chrono::steady_clock;
 static auto ns(Clock::time_point from, Clock::time_point to) {
   return std::chrono::duration_cast<std::chrono::nanoseconds>(to - from)
       .count();
 }
+#endif
 static uint32_t next(uint32_t &x) {
   x ^= x << 13;
   x ^= x >> 17;
@@ -42,7 +46,7 @@ struct Fixture {
 };
 struct Plan {
   virtual ~Plan() = default;
-  virtual void apply(const Pixels &, Pixels &) = 0;
+  virtual void apply(std::span<const float>, std::span<float>) = 0;
   virtual size_t storage() const = 0;
 };
 
@@ -52,10 +56,11 @@ struct Plan {
 struct Spatial final : Plan {
   int n, k, stride;
   Pixels padded, flipped;
-  explicit Spatial(const Fixture &f)
-      : n(f.n), k(f.k), stride(n + k - 1), padded(stride * stride),
-        flipped(f.kernel.rbegin(), f.kernel.rend()) {}
-  void apply(const Pixels &x, Pixels &out) override {
+  Spatial(int side, int width, std::span<const float> kernel)
+      : n(side), k(width), stride(n + k - 1), padded(stride * stride),
+        flipped(kernel.rbegin(), kernel.rend()) {}
+  explicit Spatial(const Fixture &f) : Spatial(f.n, f.k, f.kernel) {}
+  void apply(std::span<const float> x, std::span<float> out) override {
     std::fill(padded.begin(), padded.end(), 0.f);
     for (int y = 0; y < n; ++y)
       std::copy_n(x.data() + y * n, n,
@@ -78,11 +83,47 @@ struct Spatial final : Plan {
   }
 };
 
+#ifdef _WIN32
+// Thin C interface lets the Windows worker time the same control via ctypes.
+extern "C" {
+__declspec(dllexport) int spatial_fixture(int n, int k, float *image,
+                                         float *kernel) noexcept {
+  try {
+    const Fixture fixture(n, k);
+    std::ranges::copy(fixture.image, image);
+    std::ranges::copy(fixture.kernel, kernel);
+    return 0;
+  } catch (...) {
+    return -1;
+  }
+}
+__declspec(dllexport) Spatial *spatial_create(int n, int k,
+                                              const float *kernel) noexcept {
+  try {
+    return new Spatial(n, k, {kernel, size_t(k) * k});
+  } catch (...) {
+    return nullptr;
+  }
+}
+__declspec(dllexport) void spatial_apply(Spatial *plan, const float *image,
+                                        float *output) noexcept {
+  const size_t pixels = size_t(plan->n) * plan->n;
+  plan->apply({image, pixels}, {output, pixels});
+}
+__declspec(dllexport) size_t spatial_storage(const Spatial *plan) noexcept {
+  return plan->storage();
+}
+__declspec(dllexport) void spatial_destroy(Spatial *plan) noexcept {
+  delete plan;
+}
+}
+#else
 struct VImage final : Plan {
   int n, k;
   Pixels weights;
   std::vector<uint8_t> temp;
-  vImage_Error convolve(const Pixels &x, Pixels &out, vImage_Flags extra) {
+  vImage_Error convolve(std::span<const float> x, std::span<float> out,
+                        vImage_Flags extra) {
     vImage_Buffer src{const_cast<float *>(x.data()), size_t(n), size_t(n),
                       sizeof(float) * n};
     vImage_Buffer dst{out.data(), size_t(n), size_t(n), sizeof(float) * n};
@@ -97,7 +138,7 @@ struct VImage final : Plan {
       throw std::runtime_error("vImage temporary-buffer query failed");
     temp.resize(static_cast<size_t>(bytes));
   }
-  void apply(const Pixels &x, Pixels &out) override {
+  void apply(std::span<const float> x, std::span<float> out) override {
     if (convolve(x, out, 0) != kvImageNoError)
       throw std::runtime_error("vImage convolution failed");
   }
@@ -132,7 +173,7 @@ struct Fft final : Plan {
   Fft(const Fft &) = delete;
   Fft &operator=(const Fft &) = delete;
   ~Fft() override { vDSP_destroy_fftsetup(setup); }
-  void apply(const Pixels &x, Pixels &out) override {
+  void apply(std::span<const float> x, std::span<float> out) override {
     std::fill(data.re.begin(), data.re.end(), 0.f);
     std::fill(data.im.begin(), data.im.end(), 0.f);
     for (int y = 0; y < n; ++y)
@@ -244,3 +285,4 @@ int main(int argc, char **argv) {
     return 1;
   }
 }
+#endif
