@@ -17,6 +17,7 @@ def main():
         "phase5_assembly.py",
         "phase5_coverage.py",
         "phase5_layouts.py",
+        "phase5_flags.py",
         "phase5_figures.py",
     )
     for script in scripts:

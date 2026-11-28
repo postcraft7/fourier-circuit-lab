@@ -2,7 +2,7 @@
 use super::*;
 use std::{hint::black_box, time::Instant};
 
-fn events(seed: u32, len: usize, skew: bool) -> Vec<u8> {
+pub(super) fn events(seed: u32, len: usize, skew: bool) -> Vec<u8> {
     let mut state = seed;
     (0..len)
         .map(|_| {
