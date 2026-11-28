@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="644" viewBox="0 0 960 644" role="img" aria-labelledby="title desc"><title id="title">タイル2D FFT | 同じ構成で両環境を比較</title><desc id="desc">同じ256四方タイルによる3方式の比較と、各環境の最初の最速方式切替区間。</desc><rect width="960" height="644" rx="8" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif"><text x="30" y="40" font-size="29" font-weight="750" fill="#172b41" text-anchor="start">タイル2D FFT | 同じ構成で両環境を比較</text>
+<text x="30" y="70" font-size="18" font-weight="400" fill="#526477" text-anchor="start">1,024四方・63四方カーネル・256四方FFTタイル・単精度・1スレッド</text>
+<text x="930" y="100" font-size="17" font-weight="500" fill="#526477" text-anchor="end">再利用時の中央値 (ms/枚)・短いほど良い</text>
+<line x1="250" y1="123" x2="250" y2="371" stroke="#dce5ed"/>
+<text x="250" y="393" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">0</text>
+<line x1="362" y1="123" x2="362" y2="371" stroke="#dce5ed"/>
+<text x="362" y="393" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">10</text>
+<line x1="474" y1="123" x2="474" y2="371" stroke="#dce5ed"/>
+<text x="474" y="393" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">20</text>
+<line x1="586" y1="123" x2="586" y2="371" stroke="#dce5ed"/>
+<text x="586" y="393" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">30</text>
+<line x1="698" y1="123" x2="698" y2="371" stroke="#dce5ed"/>
+<text x="698" y="393" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">40</text>
+<line x1="810" y1="123" x2="810" y2="371" stroke="#dce5ed"/>
+<text x="810" y="393" font-size="16" font-weight="400" fill="#526477" text-anchor="middle">50</text>
+<text x="30" y="130" font-size="20" font-weight="750" fill="#172b41" text-anchor="start">macOS · M4 Pro</text>
+<text x="30" y="160" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">vDSP real</text>
+<rect x="250" y="141" width="88.21260000000001" height="23" rx="4" fill="#087d79"/>
+<text x="346.2126" y="159" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">7.88</text>
+<text x="30" y="192" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">Rust radix-2</text>
+<rect x="250" y="173" width="219.49480000000003" height="23" rx="4" fill="#4777b9"/>
+<text x="477.49480000000005" y="191" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">19.60</text>
+<text x="30" y="224" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">Newton-8</text>
+<rect x="250" y="205" width="312.7418" height="23" rx="4" fill="#bb633d"/>
+<text x="570.7418" y="223" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">27.92</text>
+<text x="30" y="260" font-size="20" font-weight="750" fill="#172b41" text-anchor="start">Windows · Ryzen 7 5825U</text>
+<text x="30" y="290" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">FFTW real</text>
+<rect x="250" y="271" width="117.73664000000001" height="23" rx="4" fill="#087d79"/>
+<text x="375.73664" y="289" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">10.51</text>
+<text x="30" y="322" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">Rust radix-2</text>
+<rect x="250" y="303" width="416.70832" height="23" rx="4" fill="#4777b9"/>
+<text x="674.70832" y="321" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">37.21</text>
+<text x="30" y="354" font-size="19" font-weight="600" fill="#172b41" text-anchor="start">Newton-8</text>
+<rect x="250" y="335" width="550.87984" height="23" rx="4" fill="#bb633d"/>
+<text x="808.87984" y="353" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">49.19</text>
+<line x1="30" y1="413" x2="930" y2="413" stroke="#dce5ed"/>
+<text x="30" y="441" font-size="21" font-weight="750" fill="#172b41" text-anchor="start">方式選択の境界はどこか？</text>
+<rect x="30" y="456" width="437" height="82" rx="6" fill="#e1f3ef"/>
+<text x="46" y="483" font-size="18" font-weight="600" fill="#172b41" text-anchor="start">macOS · M4 Pro</text>
+<text x="46" y="517" font-size="27" font-weight="750" fill="#087d79" text-anchor="start">7–9 px</text>
+<text x="451" y="517" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">vImage → vDSP</text>
+<rect x="493" y="456" width="437" height="82" rx="6" fill="#e1f3ef"/>
+<text x="509" y="483" font-size="18" font-weight="600" fill="#172b41" text-anchor="start">Windows · Ryzen 7 5825U</text>
+<text x="509" y="517" font-size="27" font-weight="750" fill="#087d79" text-anchor="start">11–13 px</text>
+<text x="914" y="517" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">filter2D → FFTW</text>
+<text x="30" y="562" font-size="17" font-weight="400" fill="#526477" text-anchor="start">方式ごとの最速構成で観測した最初の切替区間。連続的な閾値ではない。</text>
+<text x="30" y="592" font-size="18" font-weight="650" fill="#172b41" text-anchor="start">Newton-8は同条件のradix-2より遅い：Mac 64/64、Windows 64/64条件。</text>
+<text x="30" y="619" font-size="17" font-weight="400" fill="#526477" text-anchor="start">再利用時の中央値。CPU・ツールチェーン・ネイティブライブラリの差を含む。</text></g></svg>

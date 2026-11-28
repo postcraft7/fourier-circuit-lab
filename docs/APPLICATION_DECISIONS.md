@@ -1,6 +1,6 @@
 # Practical value and adoption decisions
 
-> **Later experiments:** [Windows native benchmarks](WINDOWS_BENCHMARK.md) and [Mac tiled 2D Newton](IMAGE_HYBRID.md) are now available. The review below is historical.
+> **Later experiments:** [Windows native benchmarks](WINDOWS_BENCHMARK.md), [Mac tiled 2D Newton](IMAGE_HYBRID.md) and [Windows tiled 2D Newton](IMAGE_HYBRID_WINDOWS.md) are now available. The review below is historical.
 
 
 

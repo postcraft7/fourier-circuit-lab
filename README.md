@@ -6,16 +6,16 @@ English · [日本語](README.ja.md)
 
 Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro and AMD Ryzen 7 5825U · exact arithmetic and floating-point tests.
 
-**Current result:** the tested Newton-8 audio hybrid and path-cancellation WHT lose to their conventional controls on both machines. Image convolution, tiling and real-data storage deliver practical benefits, separate from the paper's asymptotic construction.
+**Current result:** on both macOS and Windows, the tested Newton-8 audio and 2D image hybrids and path-cancellation WHT did not beat their matched conventional controls on reused processing. Real FFTs and tiling delivered practical speed and memory benefits on both machines, separate from the paper's asymptotic construction.
 
 | Measured platform | Fastest audio backend | Image study coverage |
 |---|---|---|
 | macOS / Apple M4 Pro | Accelerate/vDSP | vImage, whole-image FFT, tiled real FFT, 2D Newton hybrid |
-| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop, tiled FFTW |
+| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop, tiled FFTW, 2D Newton hybrid |
 
 Both runs use one thread. CPU, OS, compiler and libraries differ; these are complete implementation comparisons, not isolated CPU rankings.
 
-[Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce) · [Full Windows results](docs/WINDOWS_BENCHMARK.md)
+[Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce) · [Full Windows results](docs/WINDOWS_BENCHMARK.md) · [Support](#support)
 
 <a name="audio"></a>
 
@@ -33,27 +33,48 @@ For the separate waveform-only 513-tap FIR, FFT overlap-save won on reused proce
 
 ## 2. Images — choose by kernel size and memory budget
 
-### Whole-image baseline: macOS and Windows
+### Matched tiles: macOS and Windows
 
-![Whole-image convolution timings on both platforms](docs/figures/platform-image.svg)
+![Matched tiled 2D FFT warm times and first observed best-layout crossover on both platforms](docs/figures/platform-tiled-image.svg)
 
-At 1,024² with a reused 63² kernel, Windows `filter2D` took 25.335 ms, explicit DFT 54.855 ms and the C++ spatial loop 407.643 ms. OpenCV can use DFT internally for large kernels; filter2D is not necessarily a spatial algorithm. Explicit DFT won for the smaller 128² and 512² images at width 63. Both OpenCV paths passed full-pixel validation. Windows timings include Python dispatch.
+Newton-8 runs in the **forward row and column transforms** of the image and prepared kernel. At 1,024² with a reused 63² kernel and matched 256² tiles, real vDSP wins on Mac and real FFTW on Windows. The hybrid took about 1.42× and 1.32× the matched Rust radix-2 warm median, respectively. It was slower in all 64 geometries on each platform. All three backends passed full-pixel checks in 65 image/kernel/tile accuracy geometries on each machine; the Windows integer reference checksums matched the Mac archive.
 
-[Windows size grid, first-use cost and memory](docs/WINDOWS_BENCHMARK.md#image-convolution-with-opencv) · [Original Mac baseline](docs/WORKLOAD_STUDY.md#image-convolution)
+Across thirteen measured widths, using the best measured layout per method, the fastest implementation switched to a native real FFT between widths 7 and 9 on Mac and 11 and 13 on Windows. These intervals apply to the measured nonseparable kernels and machines. OpenCV `filter2D` can select a DFT internally for large kernels.
 
-### 2D Newton hybrid and tiled optimization on both platforms
+[Mac width sweep](docs/figures/image-hybrid-crossover.svg) · [Windows width sweep](docs/figures/image-hybrid-crossover-windows.svg) · [Mac report](docs/IMAGE_HYBRID.md) · [Windows report](docs/IMAGE_HYBRID_WINDOWS.md)
 
-![Whole-image convolution time as the filter grows, with each FFT using 256-square tiles](docs/figures/image-hybrid-crossover.svg)
+### Padding and the cost of a tile
 
-The Newton-8 hybrid now processes **both image axes**. On the M4 Pro, for a 1,024² image and a reused 63² filter, the spatial loop took **194.79 ms/image**, the hybrid **27.92 ms**, matched Rust radix-2 **19.60 ms**, and packed-real vDSP **7.88 ms**. All three FFT times use 256² tiles. Comparing the best tested layouts over thirteen widths, vDSP overtook the faster spatial method from 7 to 9 pixels, and the hybrid from 19 to 21. The matched radix-2 remained faster than the hybrid in all 64 layouts and used 320 fewer bytes.
+![Same native real FFT engine at 963²: whole-image versus tiled time and known data on both platforms](docs/figures/platform-tiled-padding.svg)
 
-![Actual Newton-8 output and amplified error against exact spatial convolution across four tiles](docs/figures/image-hybrid-output.svg)
+For a 63² kernel, increasing the image side from 962 to 963 doubles the padded whole-image FFT side from 1,024 to 2,048. At 963², switching to 256² tiles reduces vDSP's warm median from 42.11 to 5.59 ms and FFTW's from 41.61 to 7.25 ms. This is a layout benefit within each native backend, not a Newton-factorization gain. Known numerical data includes caller I/O but excludes private library storage and is not process RSS.
 
-Padding can reverse a deployment choice. At 963² with a 63² filter, the tiled hybrid took **19.37 ms and 7.598 MiB** of numerical data, versus **26.87 ms and 71.090 MiB** for whole-image, full-complex vDSP. Applying the same tiling to packed-real vDSP reduced this to **5.59 ms and 7.590 MiB**.
+The decision tool ranks archived results under a numerical storage budget and a specified number of images sharing a kernel (no fresh timing required):
 
-On the Ryzen 7 5825U, the same 1,024²/63² workload and 256² tiles took **10.51 ms/image** with FFTW, **37.21 ms** with Rust radix-2, and **49.19 ms** with Newton-8. At 1,024², the lowest warm median switched from OpenCV `filter2D` to tiled FFTW between kernel widths 11 and 13. The tiled studies were measured in separate sessions from the original whole-image baseline.
+```sh
+python scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16
+python scripts/image_choice.py --platform windows --side 1024 --kernel 63 --images 4 --memory-mib 16
+```
 
-[Hybrid measurements, memory limits and crossover conditions on M4 Pro](docs/IMAGE_HYBRID.md) · [Ryzen 7 5825U sweep with FFTW and OpenCV](docs/IMAGE_HYBRID_WINDOWS.md)
+<details>
+<summary>Actual output and numerical validation (saved Mac pixels)</summary>
+
+![Mac Newton-8 output and amplified error against exact spatial convolution across four tiles](docs/figures/image-hybrid-output.svg)
+
+The figure shows saved binary32 Mac output and amplified error against exact integer spatial convolution. On both platforms the maximum Newton-8 relative L2 error was 2.56e-6, below the 3e-5 limit.
+
+</details>
+
+<details>
+<summary>Earlier whole-image baseline (separate sessions)</summary>
+
+![Original whole-image convolution timings on both platforms](docs/figures/platform-image.svg)
+
+At 1,024²/63², the original whole-image vDSP FFT recorded 26.878 ms and Windows filter2D 25.335 ms. These are separate sessions from the later tiled study. Windows OpenCV and C++ controls include Python dispatch.
+
+[Original Mac study](docs/WORKLOAD_STUDY.md#image-convolution) · [Original Windows study](docs/WINDOWS_BENCHMARK.md#image-convolution-with-opencv)
+
+</details>
 
 <a name="flags"></a>
 
@@ -99,7 +120,7 @@ On macOS, use `python3` if needed. Node.js is optional, only for verifying or re
 | Fresh measurements | Instructions |
 |---|---|
 | macOS / Accelerate | [Build and reproduce all Mac experiments](REPRODUCE.md) |
-| Windows / FFTW and OpenCV | [Library setup and PowerShell commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows) |
+| Windows / FFTW and OpenCV | [Library setup and PowerShell commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows) · [Tiled image study](docs/IMAGE_HYBRID_WINDOWS.md#reproduce-on-windows) |
 
 [Raw samples](results/raw/) · [Derived metrics](results/derived/) · [Architecture (Japanese)](docs/ARCHITECTURE.md) · [Initial adoption review (historical)](docs/APPLICATION_DECISIONS.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Original benchmark report (Japanese)](docs/BENCHMARK_REPORT.md)
 
@@ -111,6 +132,22 @@ On macOS, use `python3` if needed. Node.js is optional, only for verifying or re
 <a name="ソースと成果物"></a>
 <a name="入出力形式と用途"></a>
 <a name="2行の混合による再帰条件の検証"></a>
+
+<a name="support"></a>
+
+## Support this project
+
+If this independent reproduction and benchmarking work is useful to you, optional contributions help support further implementation, experiments and development infrastructure. Source code and results remain available under the same license regardless of contributions.
+
+**Bitcoin (BTC) — Bitcoin mainnet only**
+
+```text
+33abqrsZxXWFh49yFpPBbwHgJcvaAPyWaL
+```
+
+<img src="docs/media/bitcoin-donation.svg" width="148" height="148" alt="QR code for the Bitcoin mainnet donation address above">
+
+Verify the network and address before sending. Do not send other assets or use another network.
 
 ## Citation, acknowledgments and license
 

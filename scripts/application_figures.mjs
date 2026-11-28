@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPlatformFigures } from "./platform_figures.mjs";
+import { buildTiledPlatformFigures } from "./tiled_platform_figures.mjs";
 
 function buildFigures(audio, work, limits, raw, imageStudy, imageRaw, windowsImageStudy) {
   const out={};
@@ -257,6 +258,10 @@ Object.assign(figures, buildPlatformFigures(
   JSON.parse(read("results/derived/workload-study.json")),
   JSON.parse(read("results/derived/windows-benchmark.json")),
   JSON.parse(read("results/derived/application-evidence.json"))
+));
+Object.assign(figures, buildTiledPlatformFigures(
+  JSON.parse(read("results/derived/image-hybrid.json")),
+  JSON.parse(read("results/derived/image-hybrid-windows.json"))
 ));
 for(const [path,content] of Object.entries(figures)){
   const target=join(root,path);
