@@ -6,13 +6,7 @@ English · [日本語](README.ja.md)
 
 An independent Rust research library for fast real and complex FFTs, exact finite-field Walsh–Hadamard transforms, and reusable signal-processing plans. Dependency-free Rust core · NEON / AVX2+FMA / scalar paths · open benchmark protocols, accuracy checks and raw samples.
 
-**Arbitrary-length real FFTs. On M4 Pro, our float64 forward path beats both RealFFT and vDSP medians at 13 of 15 power-of-two sizes.** The latest native Mac and Windows studies cover 32 lengths, both precisions and both directions, plus a separate Apple Metal batch experiment.
-
-![Latest CPU FFT measurements: 13 of 15 float64 forward sizes on Mac beat both external medians; Ryzen 2048 is 3.27× faster than our prior implementation](docs/figures/range-overview.svg)
-
-On M4 Pro, the 2,048-point float64 real forward FFT takes **1.877 µs** (vDSP 2.350, RealFFT 2.567); at 65,536 points it takes **119.195 µs** (vDSP 194.479, RealFFT 140.639). On Ryzen the new implementation is substantially faster than our previous one, but RealFFT leads Newton8 in all 60 power-of-two cases. The latest comparison uses the same read-only input and caller-owned output, with reused plans.
-
-[Full CPU measurements](docs/TRANSFORM_RANGE.md) · [Metal experiments](docs/METAL_STUDY.md)
+**Standalone FFT and IFFT now cover arbitrary-length real and complex rows, batches and multidimensional arrays.** On M4 Pro the real transform took less time than the merged PR #14 implementation in 125 of 148 size, precision and direction cases. The study includes independent inverse inputs, natural and transposed spectra, native 2D vDSP and the sizes where external libraries lead. [API, results and reproduction](docs/GENERAL_FFT.md) · [Full 1D comparison](results/general-fft-comparison.csv)
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
@@ -55,11 +49,15 @@ fn main() {
 }
 ```
 
-Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scalar` to disable explicit SIMD dispatch. See [RealPlan](src/kernels/real.rs), [complex FFT plans](src/kernels/mod.rs) and [exact WHT](src/wht_kernel.rs).
+Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scalar` to disable explicit SIMD dispatch. See [RealPlan](src/kernels/real.rs), [arbitrary-length complex and multidimensional plans](src/kernels/nd.rs) and [exact WHT](src/wht_kernel.rs).
 
 <a name="benchmarks"></a>
 
-## Latest measurements
+## Earlier CPU and GPU measurements from PR #14
+
+![PR #14 CPU FFT measurements: 13 of 15 float64 forward sizes on Mac beat both external medians; Ryzen 2048 is 3.27× faster than our prior implementation](docs/figures/range-overview.svg)
+
+[Current general-purpose FFT measurements](docs/GENERAL_FFT.md)
 
 ### Real FFT: length, precision and direction
 
@@ -166,7 +164,7 @@ The long-term goal is a **circuit-to-CPU optimization lab** that searches comput
 |---|---|
 | Optimize standalone FFT/IFFT, especially AVX2 and float32 gaps | Faster transforms regardless of application |
 | Extend length, batch, CPU/GPU and cold-cost comparisons | Select a suitable path while accounting for setup, transfer and storage |
-| Optional fused application APIs, separate from the core | Additional acceleration for specific workloads |
+| Extend the prepared convolution, filter and streaming STFT plans | Reduce the cost of repeated calls in specific workloads |
 | Code generation, larger exact circuits and saving recursion | Test when the mathematical savings become CPU savings |
 
 These are research targets, not claims of delivered speed, energy savings or device latency. [Roadmap and acceptance criteria](docs/ROADMAP.md)
@@ -175,7 +173,7 @@ These are research targets, not claims of delivered speed, energy savings or dev
 
 ## Reproduce, challenge, contribute
 
-The size sweep, audio streaming and exact WHT studies ran natively on M4 Pro and Ryzen 7 5825U. Debug and release each passed 44 tests on Mac and 42 on Windows. The test sets include platform-specific backends. [Native Windows results and commands](docs/TRANSFORM_RANGE.md#windows-measurements)
+The PR #14 size sweep, audio streaming and exact WHT studies ran natively on M4 Pro and Ryzen 7 5825U. Debug and release each passed 44 tests on Mac and 42 on Windows. The test sets include platform-specific backends. [Native Windows results and commands](docs/TRANSFORM_RANGE.md#windows-measurements)
 
 | Find | Read |
 |---|---|

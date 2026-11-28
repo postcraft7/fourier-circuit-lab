@@ -6,13 +6,7 @@
 
 高速な実数・複素FFT、厳密な有限体WHT、信号処理向けの再利用可能な計画を実装する、独立したRust研究プロジェクトです。依存crateなしのコア、NEON / AVX2+FMA / スカラー経路、公開した比較条件・精度検証・全測定標本を備えます。
 
-**実数FFTは任意長へ。M4 Proでは倍精度順変換15サイズ中13サイズでRealFFTとvDSPの両方を上回りました。** 最新の実測はMacとWindowsでそれぞれ32サイズ・2精度・順逆両方向。Apple Metalによる一括処理も別ベンチマークで検証しています。
-
-![両CPUの最新FFT実測。Mac倍精度順13/15サイズで外部2方式より短時間。Ryzenの2,048点は旧版比3.27倍](docs/figures/range-overview.ja.svg)
-
-M4 Proで2,048点の倍精度実数順変換は **1.877 µs**（vDSP 2.350 µs、RealFFT 2.567 µs）、65,536点は **119.195 µs**（vDSP 194.479 µs、RealFFT 140.639 µs）。Ryzenでは自作版が大きく高速化しましたが、2冪の全60条件でRealFFTがNewton8より速い結果です。最新計時は同じ読み取り専用入力・呼び出し側出力・計画再利用の比較です。
-
-[CPU全測定](docs/TRANSFORM_RANGE.ja.md) · [Metal実測](docs/METAL_STUDY.ja.md)
+**任意長の実数・複素FFTとIFFTを、1次元、バッチ、多次元のそれぞれで独立に呼び出せます。** M4 Proの実数変換は、長さ・精度・方向を組み合わせた148条件中125条件でPR #14の実装より短時間でした。自然順と転置順、vDSPのネイティブ2次元関数、外部ライブラリが勝った条件も掲載しています。[API・実測・再現手順](docs/GENERAL_FFT.ja.md) · [1次元の全比較表](results/general-fft-comparison.csv)
 
 OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まり、NextFFTlab v0.2.0を実装の参照とした非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
 
@@ -55,11 +49,15 @@ fn main() {
 }
 ```
 
-通常方式は `Algorithm::Classical`、明示的SIMDを無効にする場合は `Cpu::Scalar`。最新実装の入口は [RealPlan](src/kernels/real.rs)、[複素FFT計画](src/kernels/mod.rs)、[有限体WHT](src/wht_kernel.rs)です。
+通常方式は `Algorithm::Classical`、明示的SIMDを無効にする場合は `Cpu::Scalar`。最新実装の入口は [RealPlan](src/kernels/real.rs)、[任意長の複素・多次元計画](src/kernels/nd.rs)、[有限体WHT](src/wht_kernel.rs)です。
 
 <a name="benchmarks"></a>
 
-## 最新の実測
+## PR #14でのCPU・GPU実測
+
+![PR #14の両CPUのFFT実測。Mac倍精度順13/15サイズで外部2方式より短時間。Ryzenの2,048点は旧版比3.27倍](docs/figures/range-overview.ja.svg)
+
+[今回の汎用FFT・IFFTの実測](docs/GENERAL_FFT.ja.md)
 
 ### 実数FFT：長さ・精度・順逆変換
 
@@ -166,7 +164,7 @@ GPUは今回の単精度順変換・厳密256点WHTの実験用バックエン�
 |---|---|
 | 汎用FFT・IFFT単体の最適化、AVX2と単精度の弱点改善 | アプリケーションを問わず変換を高速化 |
 | 長さ・バッチ数・CPU/GPU別の比較、冷間費用 | 速い経路を選択し、準備・転送・領域の費用も削減 |
-| 専用融合API（汎用コアとは分離） | 必要な用途でのみ追加の高速化 |
+| 畳み込み・フィルター・ストリーミングSTFT計画の拡張 | 繰り返し利用する場面での処理時間を短縮 |
 | 自動コード生成・より大きな厳密回路と再帰 | 論文由来の演算削減が実機利益になる条件を探る |
 
 これらは今後の研究目標であり、速度向上・省電力・実デバイス性能の保証ではありません。[詳しい研究計画と評価基準](docs/ROADMAP.ja.md)
@@ -175,7 +173,7 @@ GPUは今回の単精度順変換・厳密256点WHTの実験用バックエン�
 
 ## 再現可能性・研究への参加
 
-サイズ別FFT、音声ストリーム、厳密WHTをM4 ProとRyzen 7 5825Uの両実機で計測しました。デバッグ・リリースでMacは各44テスト、Windowsは各42テストが通過しました。テストには各OS固有のバックエンドの検証が含まれます。 [Windowsの実測と再現手順](docs/TRANSFORM_RANGE.ja.md#windows-measurements)
+PR #14ではサイズ別FFT、音声ストリーム、厳密WHTをM4 ProとRyzen 7 5825Uの両実機で計測しました。デバッグ・リリースでMacは各44テスト、Windowsは各42テストが通過しました。テストには各OS固有のバックエンドの検証が含まれます。 [Windowsの実測と再現手順](docs/TRANSFORM_RANGE.ja.md#windows-measurements)
 
 | 知りたいこと | 資料 |
 |---|---|

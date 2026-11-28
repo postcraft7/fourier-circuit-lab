@@ -2,7 +2,9 @@
 
 [概要](README.ja.md) · [English](REPRODUCE.md)
 
-今回版とPR #11の実数FFTをWindowsでもmacOSでも同一のスクリプトで測れます。任意長の測定、WHTの軸順序探索、M4 Proの実機カウンタも収録しています。[サイズ別測定の再現手順](docs/TRANSFORM_RANGE.ja.md#再現とwindows実測)
+汎用FFT・IFFTの実測では、PR #14と今回版の単体順逆変換を比較し、複素数列・多次元・バッチ・畳み込みも測定しました。[比較条件・生ログ・再現コマンド](docs/GENERAL_FFT.ja.md#測定と再現)
+
+PR #14とPR #11の実数FFTをWindowsでもmacOSでも同一のスクリプトで測れます。任意長の測定、WHTの軸順序探索、M4 Proの実機カウンタも収録しています。[サイズ別測定の再現手順](docs/TRANSFORM_RANGE.ja.md#再現とwindows実測)
 
 Metalの一括変換をApple Siliconで再測定できます。保存した全標本の照合はWindowsを含む各OSでPythonから実行できます。[GPU測定と検証のコマンド](docs/METAL_STUDY.ja.md#再現)
 
