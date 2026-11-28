@@ -1,5 +1,8 @@
 # 実用分野で何を選び、次に何を確かめるか
 
+> **後続実験:** [Windowsネイティブ計測](WINDOWS_BENCHMARK.ja.md) と [Macの2D Newton混成](IMAGE_HYBRID.ja.md) が追加されました。以下は初回採用レビューの記録です。
+
+
 
 > **履歴資料（PR #2時点）:** 以下の未計測・未実施の記述は当初の状態です。現在の実験結果と図は [README](../README.ja.md)、[音声](AUDIO_BACKENDS.ja.md)、[画像・フラグ・再帰](WORKLOAD_STUDY.ja.md)、[2D混成と逆転条件](IMAGE_HYBRID.ja.md) を参照してください。
 

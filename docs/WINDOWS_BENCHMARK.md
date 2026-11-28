@@ -6,7 +6,13 @@ Measured November 28, 2026 (JST) on an HP Pavilion Aero 13-be1xxx, AMD Ryzen 7 5
 
 The Windows and Apple M4 Pro results compare complete implementations on each machine. Toolchains, architectures and native backends vary between the two runs.
 
+[Audio](#audio-with-fftw) · [Images](#image-convolution-with-opencv) · [WHT and flags](#exact-wht-and-flag-counts) · [Reproduce](#reproduce-on-windows)
+
+**Image scope:** Windows measured the original whole-image baseline, not the later [Mac tiled Newton-8 study](IMAGE_HYBRID.md).
+
 ## Audio with FFTW
+
+![Cross-platform audio timing](figures/platform-audio.svg)
 
 The Windows worker uses the same Rust streaming pipeline, fixture generator and independent Decimal oracle as the [Mac audio benchmark](AUDIO_BACKENDS.md). The three accuracy fixture hashes matched the Mac hashes in float32. The independently generated float64 files differed bytewise and were validated against their own Decimal references. The timed worker uses the same seeded Rust input generator on both platforms. FFTW uses single- and double-precision real transforms with aligned buffers and `FFTW_ESTIMATE` plans. Timing includes packing or copying, scaling, windowing, spectra and waveform output. Each timing group has five fresh processes with 512 timed blocks each. The worker runs in memory without pacing or an audio device.
 
@@ -21,6 +27,8 @@ All 18 accuracy configurations passed. FFTW had the lowest full-block median in 
 For the separate waveform-only workload, Windows FFTW overlap-save took **2.100 µs** per 512-frame hop with the original 513-tap FIR, compared with **21.100 µs** for the C++ direct loop. Both passed the waveform and frequency-response checks. FFTW's setup median was 2.733 ms. The Mac vDSP run recorded 0.917 µs for overlap-save and 6.417 µs for direct FIR. [Waveform-only protocol](AUDIO_BACKENDS.md#when-the-product-only-needs-a-filtered-waveform)
 
 ## Image convolution with OpenCV
+
+![Cross-platform whole-image convolution baseline](figures/platform-image.svg)
 
 The [Mac study](WORKLOAD_STUDY.md#image-convolution) supplies the seeded binary32 inputs and the spatial control. All methods produce the centered, image-sized crop of linear convolution with zero borders. OpenCV `filter2D` uses a pre-flipped kernel for true convolution and can select a DFT internally for large kernels. The explicit OpenCV `dft` path uses the same power-of-two padding rule, precomputes the kernel spectrum and includes padding, transforms, multiplication, scaling and cropping per application. Timing includes Python dispatch with resident arrays, including a `ctypes` call for the C++ spatial control. OpenCL is disabled. [OpenCV `filter2D` documentation](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html)
 
@@ -40,6 +48,10 @@ Both OpenCV methods passed every full-image check. The maximum absolute error wa
 `filter2D` had the lowest median for all three 7² workloads and for the largest 63² image. The explicit DFT path had the lowest medians for 128² and 512² with the 63² kernel. At 1,024²/63², `filter2D` returned the first image in 26.124 ms. Its explicit buffers occupied 8,420,360 bytes compared with 75,513,348 bytes for the explicit DFT path. The M4 Pro run favored vImage for all three 7² cases and explicit vDSP FFT for all three 63² cases.
 
 ## Exact WHT and flag counts
+
+![Cross-platform exact WHT](figures/platform-wht.svg)
+
+![Fastest XOR method in each fixture on both machines](figures/platform-flags.svg)
 
 The [matched Rust/C++ benchmark](CPP_BENCHMARK.md) compares 512 independent 256-point WHTs over $\mathbb F_{998244353}$. It checks all 131,072 outputs against the pinned fixture and direct parity sums. Each of the three rounds has 31 timed samples per method, alternating language order. The [flag benchmark](WORKLOAD_STUDY.md#flag-counts) uses the original method rotation, cohort fixtures and per-sample iteration counts. Each method checks its result against direct enumeration or independent parity sums before timing.
 
