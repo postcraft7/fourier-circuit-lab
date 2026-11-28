@@ -54,5 +54,5 @@
 <line x1="480" y1="120" x2="480" y2="471" stroke="#dce5ed"/>
 <line x1="30" y1="490" x2="930" y2="490" stroke="#dce5ed"/>
 <text x="30" y="519" font-size="17" font-weight="500" fill="#526477" text-anchor="start">filter2Dは内部でDFTを使う場合がある。WindowsはPython呼び出しを含み、MacはC++。</text>
-<text x="30" y="545" font-size="17" font-weight="500" fill="#526477" text-anchor="start">7²と63²の目盛は異なる。WindowsのタイルNewtonは未計測。</text>
-<text x="30" y="571" font-size="17" font-weight="400" fill="#526477" text-anchor="start">Macの後続タイル実数FFT実験は別セッション。同一の計測として混ぜない。</text></g></svg>
+<text x="30" y="545" font-size="17" font-weight="500" fill="#526477" text-anchor="start">7²と63²のパネルは目盛が異なる。</text>
+<text x="30" y="571" font-size="17" font-weight="400" fill="#526477" text-anchor="start">後続のmacOS・Windowsタイル実験は別セッションで計測。</text></g></svg>

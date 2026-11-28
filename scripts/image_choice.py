@@ -100,7 +100,7 @@ def main():
     args = parser.parse_args()
     name = "image-hybrid-windows.json" if args.platform == "windows" else "image-hybrid.json"
     source = ROOT / "results/derived" / name
-    rows = json.loads(source.read_text())["measurements"]
+    rows = json.loads(source.read_text(encoding="utf-8"))["measurements"]
     if args.list:
         for side in sorted({r["side"] for r in rows}):
             print(side, sorted({r["kernel"] for r in rows if r["side"] == side}))
@@ -122,13 +122,14 @@ def main():
     else:
         print(f"Estimated total ms for {args.images} image(s) sharing a kernel. "
               "Observed cold batches shown when recorded.")
-    peak = "peak set MiB" if args.platform == "windows" else "peak RSS MiB"
+    peak = "peak working set MiB" if args.platform == "windows" else "peak RSS MiB"
     print(f"method        FFT side   cost ms   observed ms   explicit MiB   {peak}")
+    width = max(14, len(peak))
     for row in result["ranked"]:
         actual = row["observed_batch_ms"]
-        observed = "—" if actual is None else f"{actual:.3f}"
-        print(f"{row['method']:<13} {row['fft_side'] or '—':>8} {row['cost_ms']:>9.3f} "
-              f"{observed:>13} {row['explicit_bytes'] / MIB:>14.3f} {row['rss_peak_bytes'] / MIB:>14.3f}")
+        observed = "-" if actual is None else f"{actual:.3f}"
+        print(f"{row['method']:<13} {row['fft_side'] or '-':>8} {row['cost_ms']:>9.3f} "
+              f"{observed:>13} {row['explicit_bytes'] / MIB:>14.3f} {row['rss_peak_bytes'] / MIB:>{width}.3f}")
     print("Library-private storage contributes to the process peak. Ranking uses matched in-memory output.")
     pair = result["hybrid_vs_conventional"]
     if pair is None:
@@ -136,7 +137,7 @@ def main():
     interval = pair["hybrid_strictly_faster_batches"]
     label = "none" if interval is None else f"{interval['from']} through {interval['through'] or 'infinity'}"
     print(f"For the fastest warm hybrid (FFT side {pair['hybrid_side']}) versus the fastest warm control "
-          f"({pair['control']}, FFT side {pair['control_side'] or '—'}), the model favors the hybrid "
+          f"({pair['control']}, FFT side {pair['control_side'] or '-'}), the model favors the hybrid "
           f"at batch sizes: {label}.")
     for name, model in result["forward_only"].items():
         factor = model["forward_speedup_to_tie"]

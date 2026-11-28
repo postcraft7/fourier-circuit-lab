@@ -2,7 +2,7 @@
 
 English · [日本語](IMAGE_HYBRID.ja.md) · [Project](../README.md#images)
 
-> **Scope:** This tiled 2D Newton study is M4 Pro only. The [Windows whole-image OpenCV baseline](WINDOWS_BENCHMARK.md#image-convolution-with-opencv) is a separate experiment.
+This page reports the M4 Pro run. See the [Ryzen 7 5825U run](IMAGE_HYBRID_WINDOWS.md) for the same tiled geometries with FFTW and OpenCV controls.
 
 For a 1,024 × 1,024 image and a reused 63 × 63 nonseparable filter on an M4 Pro, the hybrid took **27.92 ms/image** with 256 × 256 FFT tiles. The faster spatial method took **194.79 ms**. Using the same tiles, ordinary Rust radix-2 took **19.60 ms** and Apple’s packed-real vDSP took **7.88 ms**. Wide filters make FFT convolution useful here. Replacing the eight-point radix-2 calculation with Newton increased time in all 64 matched image/kernel/tile comparisons, both for a first image and with a prepared kernel. [Raw observations](../results/raw/image-hybrid.jsonl) · [Medians, quartiles and storage](../results/derived/image-hybrid.json)
 

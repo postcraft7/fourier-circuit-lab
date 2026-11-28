@@ -11,7 +11,7 @@ Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 prep
 | Measured platform | Fastest audio backend | Image study coverage |
 |---|---|---|
 | macOS / Apple M4 Pro | Accelerate/vDSP | vImage, whole-image FFT, tiled real FFT, 2D Newton hybrid |
-| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop |
+| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop, tiled FFTW |
 
 Both runs use one thread. CPU, OS, compiler and libraries differ; these are complete implementation comparisons, not isolated CPU rankings.
 
@@ -41,19 +41,19 @@ At 1,024² with a reused 63² kernel, Windows `filter2D` took 25.335 ms, explici
 
 [Windows size grid, first-use cost and memory](docs/WINDOWS_BENCHMARK.md#image-convolution-with-opencv) · [Original Mac baseline](docs/WORKLOAD_STUDY.md#image-convolution)
 
-### 2D Newton hybrid and tiled optimization: macOS only
+### 2D Newton hybrid and tiled optimization on both platforms
 
 ![Whole-image convolution time as the filter grows, with each FFT using 256-square tiles](docs/figures/image-hybrid-crossover.svg)
 
-The Newton-8 hybrid now processes **both image axes**. For a 1,024² image and a reused 63² filter, the spatial loop took **194.79 ms/image**, the hybrid **27.92 ms**, matched Rust radix-2 **19.60 ms**, and packed-real vDSP **7.88 ms**. All three FFT times use 256² tiles. Comparing the best tested layouts over thirteen widths, vDSP overtook the faster spatial method from 7 to 9 pixels, and the hybrid from 19 to 21. The matched radix-2 remained faster than the hybrid in all 64 layouts and used 320 fewer bytes.
+The Newton-8 hybrid now processes **both image axes**. On the M4 Pro, for a 1,024² image and a reused 63² filter, the spatial loop took **194.79 ms/image**, the hybrid **27.92 ms**, matched Rust radix-2 **19.60 ms**, and packed-real vDSP **7.88 ms**. All three FFT times use 256² tiles. Comparing the best tested layouts over thirteen widths, vDSP overtook the faster spatial method from 7 to 9 pixels, and the hybrid from 19 to 21. The matched radix-2 remained faster than the hybrid in all 64 layouts and used 320 fewer bytes.
 
 ![Actual Newton-8 output and amplified error against exact spatial convolution across four tiles](docs/figures/image-hybrid-output.svg)
 
 Padding can reverse a deployment choice. At 963² with a 63² filter, the tiled hybrid took **19.37 ms and 7.598 MiB** of numerical data, versus **26.87 ms and 71.090 MiB** for whole-image, full-complex vDSP. Applying the same tiling to packed-real vDSP reduced this to **5.59 ms and 7.590 MiB**.
 
-This is a separate measurement session from the original whole-image baseline. The 2D Newton hybrid and matched tiled comparison have not been measured on Windows.
+On the Ryzen 7 5825U, the same 1,024²/63² workload and 256² tiles took **10.51 ms/image** with FFTW, **37.21 ms** with Rust radix-2, and **49.19 ms** with Newton-8. At 1,024², the lowest warm median switched from OpenCV `filter2D` to tiled FFTW between kernel widths 11 and 13. The tiled studies were measured in separate sessions from the original whole-image baseline.
 
-[Hybrid measurements, memory limits and crossover conditions](docs/IMAGE_HYBRID.md)
+[Hybrid measurements, memory limits and crossover conditions on M4 Pro](docs/IMAGE_HYBRID.md) · [Ryzen 7 5825U sweep with FFTW and OpenCV](docs/IMAGE_HYBRID_WINDOWS.md)
 
 <a name="flags"></a>
 

@@ -6,7 +6,7 @@
 
 [全標本・測定環境](../results/raw/windows-benchmark.jsonl) · [派生指標](../results/derived/windows-benchmark.json)
 
-**音声・WHT・フラグ集計ではMacと同じ方向の判断が得られました。** 音声では環境に合う実数FFT、密なフラグ集計・有限体WHTでは従来方式が優位です。画像の選択はカーネル幅と実装によって異なります。CPU・OS・コンパイラ・ライブラリの差を含む実装全体の比較であり、CPU単体の性能差ではありません。Windowsでは[後続のMacタイルNewton実験](IMAGE_HYBRID.ja.md)は未実施です。
+**音声・WHT・フラグ集計ではMacと同じ方向の判断が得られました。** 音声では環境に合う実数FFT、密なフラグ集計・有限体WHTでは従来方式が優位です。画像の選択はカーネル幅と実装によって異なります。比較にはCPU・OS・コンパイラ・ライブラリの差が含まれます。画像のタイル方式と幅ごとの結果は[後続のWindowsタイル実験](IMAGE_HYBRID_WINDOWS.ja.md)にまとめています。
 
 [音声](#audio-with-fftw) · [画像](#image-convolution-with-opencv) · [WHT・フラグ](#exact-wht-and-flag-counts) · [再現](#reproduce-on-windows)
 
