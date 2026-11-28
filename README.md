@@ -41,6 +41,8 @@ Path cancellation still uses 8 axes, matching classical WHT, and misses the nece
 
 [Derivation and measurements (Japanese)](docs/PHASE4_ROUTING.md) · [Restricted lower bound (Japanese)](docs/LEVEL4_GATE.md) · [From gates to CPU code](docs/FROM_GATES_TO_RUST.en.md)
 
+In a separate 256-point cyclic DFT experiment over a finite field, the outputs matched exactly. The ordinary radix-2 circuit needed **2,048 gates**, one level of the paper’s packing needed **105,534**, and the cheaper of two recursive variants needed **168,128**. These are circuit counts, not CPU timings. [Exact cyclic DFT results](docs/CYCLIC_EXACT.md)
+
 ## 3. Application examples
 
 ### Audio frequency analysis (complex FFT)
@@ -86,16 +88,13 @@ Exact output equality is the correctness criterion, not reproducing a particular
 
 **[Full reproduction guide, upstream Python setup and pinned versions](REPRODUCE.md)**
 
-## 5. Explore the evidence
+## 5. Measurements and methods
 
 | Topic | Document |
 |---|---|
-| Short research summary | [Public summary draft](docs/PUBLIC_SUMMARY_DRAFT.en.md) |
 | Baseline benchmark and operation counts | [Benchmark report (Japanese)](docs/BENCHMARK_REPORT.md) |
 | Paper, Lean and attribution | [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) |
 | Implementation architecture | [Architecture (Japanese)](docs/ARCHITECTURE.md) |
-| Research decisions and experiment history | [Research log (Japanese)](docs/RESEARCH_LOG.md) |
-| Exact cyclic DFT and recursion costs | [Finite-field reproduction](docs/CYCLIC_EXACT.md) |
 | Recorded data | [results/raw/](results/raw/) |
 
 <a name="ソースと成果物"></a>

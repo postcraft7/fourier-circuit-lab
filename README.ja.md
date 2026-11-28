@@ -41,6 +41,8 @@ NextFFTlabを再現した回路は、1行あたり24回の軸変換を使いま�
 
 [縮約の導出と実測](docs/PHASE4_ROUTING.md) · [再帰条件と限定的な下界](docs/LEVEL4_GATE.md) · [論文のゲートとCPUの違い](docs/FROM_GATES_TO_RUST.md)
 
+別の有限体上の256点巡回DFT実験でも、出力は厳密に一致しました。ゲート数は通常のradix-2が **2,048**、論文の詰め込み1段が **105,534**、子積も再帰させた2方式のうち少ない方でも **168,128**。ここで比較したのはゲート数で、CPU時間ではありません。[巡回DFTの検証結果](docs/CYCLIC_EXACT.ja.md)
+
 ## 3. どんな用途に使えるか
 
 ### 音声の周波数分析（複素FFT）
@@ -85,16 +87,13 @@ cargo test --locked --offline --release --all-targets
 
 **[全実験の再現手順・上流Python環境・固定版情報](REPRODUCE.ja.md)**
 
-## 5. 詳細資料
+## 5. 実測データと検証方法
 
 | 知りたいこと | 資料 |
 |---|---|
-| 研究の要約 | [公開用要約](docs/PUBLIC_SUMMARY_DRAFT.md) |
 | 速度と演算数の全記録 | [ベンチマーク](docs/BENCHMARK_REPORT.md) |
 | 論文・Leanとの対応と許諾 | [論文分析](docs/PAPER_ANALYSIS.md) |
 | 実装の構造 | [アーキテクチャ](docs/ARCHITECTURE.md) |
-| 実験の経緯と判定条件 | [研究ログ](docs/RESEARCH_LOG.md) |
-| 巡回DFTの厳密再現と再帰のコスト | [有限体の追試](docs/CYCLIC_EXACT.ja.md) |
 | 生データ | [results/raw/](results/raw/) |
 
 <a name="ソースと成果物"></a>

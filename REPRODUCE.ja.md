@@ -31,11 +31,11 @@ python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp -
 
 ## Rust / C++20 の同条件比較
 
-512行×256点の入力に対し、両方式とも作業用バッファ1 KiBを使い、行の読み込みと書き出しを含めて測りました。ビルドから照合、計測まで実行するには `python3 scripts/matched_cpp_rust.py` を使います。直接計算との一致や基底・境界値の確認だけなら、`--check` を付けてください。[実測結果と再現手順](docs/CPP_BENCHMARK.ja.md) · [公開用英語要約](docs/PUBLIC_SUMMARY_DRAFT.en.md)
+512行×256点の入力に対し、両方式とも作業用バッファ1 KiBを使い、行の読み込みと書き出しを含めて測りました。ビルドから照合、計測まで実行するには `python3 scripts/matched_cpp_rust.py` を使います。直接計算との一致や基底・境界値の確認だけなら、`--check` を付けてください。[実測結果と再現手順](docs/CPP_BENCHMARK.ja.md)
 
 ## 2行の混合による再帰条件の検証
 
-[採否条件・探索範囲・階数下界・再現手順](docs/LEVEL4_GATE.md) と [公開用要約の草稿](docs/PUBLIC_SUMMARY_DRAFT.md)。
+[採否条件・探索範囲・階数下界・再現手順](docs/LEVEL4_GATE.md)。
 
 ## 入出力形式と用途
 

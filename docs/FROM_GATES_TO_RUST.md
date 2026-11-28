@@ -43,4 +43,4 @@ M4 Pro、単一スレッド、Rust release。固定256点×512独立行、素数
 3. **次の候補も一つ切り分けた：** 固定された軸に対し、全アドレスで同じように行を混ぜてから各呼出しで独立な1方向を変換するモデルでは、各軸に行数分の呼出しが必要。呼出しが影響できる行方向の階数を数えると、行混合だけで再帰条件を満たせない。2行×4点の限定列挙でも3回以下の219,661列に解はなかった。アドレスごとに混ぜ方を変える構成や例外訂正を許した場合はこの証明の対象外。[モデル内の下界と再現](LEVEL4_GATE.md)
 4. **現在の境界：** 固定256点での演算削減は再現した。標準窓では例外0件。非ゼロ例外は別の小例で厳密に確認したが、経路相殺方式と一体にした結果ではない。一般幅の節約再帰と実機での複素FFTは未確認。
 
-[原論文・固定版](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf) · [再現手順](../REPRODUCE.md#rust-を再現する) · [研究記録](RESEARCH_LOG.md)
+[原論文・固定版](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf) · [再現手順](../REPRODUCE.md#rust-を再現する)

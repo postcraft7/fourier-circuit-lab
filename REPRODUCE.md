@@ -93,7 +93,7 @@ Each fixture is 524,288 bytes of little-endian u32 words. The SHA-256 hashes are
 
 <a name="論文pdfの再取得"></a>
 
-## Paper and detailed research notes
+## Paper and validation references
 
 ```sh
 curl --max-time 30 -fsSL https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf -o references/paper.pdf
@@ -102,10 +102,10 @@ shasum -a 256 references/paper.pdf
 
 The expected SHA-256 is `275bf75a814d5dcffb57ee906e5b7b90d817fbfb0eef66dfd89940b118047523`. The OpenAI source repository provides an Apache-2.0 license. [Pinned manuscript](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf) · [License](references/openai-math-LICENSE.txt)
 
-- Baseline benchmark, paper and Lean review, architecture and experiment log (Japanese). [Benchmark](docs/BENCHMARK_REPORT.md) · [Paper and attribution](docs/PAPER_ANALYSIS.md) · [Architecture](docs/ARCHITECTURE.md) · [Log](docs/RESEARCH_LOG.md)
+- [Benchmark](docs/BENCHMARK_REPORT.md) · [Paper and attribution](docs/PAPER_ANALYSIS.md) · [Architecture](docs/ARCHITECTURE.md) (Japanese).
 - Route cancellation and the restricted Level 4 lower bound (Japanese). [Routing](docs/PHASE4_ROUTING.md) · [Rank argument and search](docs/LEVEL4_GATE.md)
 - Binary-feature interactions and the effect of input format (Japanese). [Use cases](docs/USE_CASES.md) · [Reproduction](results/USE_CASES_REPRODUCTION.md)
-- Original Japanese design article and summary draft. [Design](docs/FROM_GATES_TO_RUST.md) · [Summary](docs/PUBLIC_SUMMARY_DRAFT.md)
+- [Exact cyclic DFT and recursion costs](docs/CYCLIC_EXACT.md) · [From gates to CPU code](docs/FROM_GATES_TO_RUST.en.md).
 
 <a name="ソースと成果物"></a>
 <a name="入出力形式と用途"></a>
