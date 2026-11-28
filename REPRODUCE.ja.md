@@ -35,13 +35,17 @@ node scripts/application_figures.mjs --check
 node scripts/application_figures.mjs --write
 ```
 
-一括検査は `python3 scripts/check_application_results.py`。既存値と今回の標本をPython 3で照合する。次の3コマンドは今回の各実験を個別に検査し、精度判定・集計・測定元ソースのハッシュを確認する。macOSで `--check` を `--run` に変えると、付属SDKとオフラインRustで新しい標本を `target/` に出力する。各ネイティブ実行は60秒を上限とし、RSSを監視して900 MiBで停止する。[音声・精度の条件](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の条件](docs/WORKLOAD_STUDY.ja.md)
+一括検査は `python3 scripts/check_application_results.py`。既存値と今回の標本をPython 3で照合する。次のコマンドは各実験の精度判定・集計・計測元ソースのハッシュを照合する。計測後に変更されたソースは当時のコミットから参照するため、計測時の履歴を含むGitチェックアウトを使う。macOS用の実験はmacOSで `--run` を指定すると、付属SDKとオフラインRustで新しい標本を `target/` に出力する。Windowsの再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows)に従う。各ネイティブ実行は60秒を上限とし、RSSを監視して900 MiBで停止する。[音声・精度の条件](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の条件](docs/WORKLOAD_STUDY.ja.md) · [2D Newton混成と逆転条件](docs/IMAGE_HYBRID.ja.md)
 
 ```sh
 python3 scripts/audio_backend_study.py --check
 python3 scripts/audio_limits.py --check
 python3 scripts/workload_study.py --check
+python3 scripts/image_hybrid_study.py --check
+python3 scripts/windows_benchmark.py --check
 ```
+
+画像の新規計測は `python3 scripts/image_hybrid_study.py --run`。既存の計測から同じカーネルで4枚、明示領域16 MiBという条件で比較する場合は `python3 scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16` を実行する。
 
 ## 音声とフラグ差分の再現例
 

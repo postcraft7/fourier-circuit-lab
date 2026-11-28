@@ -63,13 +63,17 @@ node scripts/application_figures.mjs --check
 node scripts/application_figures.mjs --write
 ```
 
-Run `python3 scripts/check_application_results.py` for a single portable check of the original and new evidence. The following individual commands verify each study's samples and source digests. On macOS the same scripts accept `--run` to collect fresh data under `target/` using the installed SDK and offline Rust toolchain. Native workers are capped at 60 seconds and 900 MiB sampled RSS. [Audio protocol and accuracy](docs/AUDIO_BACKENDS.md) · [Image, flags and recursion protocol](docs/WORKLOAD_STUDY.md)
+Run `python3 scripts/check_application_results.py` for a single portable check of the original and new evidence. The individual commands below verify samples and source digests. Use a Git checkout with the measured source commits in its history so the checks can retrieve source files that have since changed. Run the macOS studies with `--run` on macOS to collect fresh data under `target/`. The [Windows reproduction commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows) cover the toolchain and FFTW arguments for a fresh Windows run. Native workers are capped at 60 seconds and 900 MiB sampled RSS. [Audio protocol and accuracy](docs/AUDIO_BACKENDS.md) · [Image, flags and recursion protocol](docs/WORKLOAD_STUDY.md) · [2D Newton hybrid and crossover models](docs/IMAGE_HYBRID.md)
 
 ```sh
 python3 scripts/audio_backend_study.py --check
 python3 scripts/audio_limits.py --check
 python3 scripts/workload_study.py --check
+python3 scripts/image_hybrid_study.py --check
+python3 scripts/windows_benchmark.py --check
 ```
+
+Use `python3 scripts/image_hybrid_study.py --run` to repeat the native image comparisons. To rank saved results for four images sharing one kernel within 16 MiB of numerical data, run `python3 scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16`.
 
 ## Audio DSP example
 

@@ -1,7 +1,7 @@
 # Practical value and adoption decisions
 
 
-> **Historical review (PR #2):** statements below about missing measurements and planned work describe the original review. See the [current README](../README.md), [audio report](AUDIO_BACKENDS.md) and [workload report](WORKLOAD_STUDY.md) for the subsequent experiments and figures.
+> **Historical review (PR #2):** statements below about missing measurements and planned work describe the original review. See the [current README](../README.md), [audio report](AUDIO_BACKENDS.md), [workload report](WORKLOAD_STUDY.md) and [2D hybrid and crossover study](IMAGE_HYBRID.md) for the subsequent experiments and figures.
 
 English · [日本語](APPLICATION_DECISIONS.ja.md) · [Project](../README.md)
 
