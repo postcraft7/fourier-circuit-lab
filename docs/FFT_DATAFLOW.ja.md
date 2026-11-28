@@ -1,6 +1,10 @@
 # 実数FFTの計算とメモリ転送をどこまで削れたか
 
+[English](FFT_DATAFLOW.md) · 日本語 · [概要](../README.ja.md)
+
 2026年11月28日、Apple M4 Pro・macOS 26.6.2・1スレッドで、`main` の `65363b7` と最適化版を比較した。2,048点の倍精度実数順変換で、Newton8由来の経路は **5.818 → 2.073 µs**、同じ入出力を渡すvDSPは **2.288 µs** だった。8,192点では **10.896 µsと10.890 µs** で分布が重なる。1,024²画像の畳み込みではvDSPがなお速い。以下のNewton8は、元の8点式を代数的に簡約したV4を指す。[順変換の全標本](../results/raw/fft-dataflow-forward.csv) · [アプリの全標本と実行ファイルのハッシュ](../results/raw/fft-dataflow-apps.jsonl)
+
+![最新の同条件実数FFT比較](figures/launch-fft.ja.svg)
 
 ## 8点のNewton式を最後まで展開する
 
@@ -50,6 +54,8 @@ X₃, X₇ = (d₀ + i d₂) ± q³ (d₁ + i d₃)
 各方式は同じ変更不可の入力と同じアドレスの出力を受け取り、自然順・非正規化の片側全ビンを返す。vDSPは偶奇の分割、特殊配置の両端の展開、0.5倍を含む。RealFFTは変更可能な作業入力へのコピーを含む。計画と領域は再利用した。ライブラリ固有のバッファを前後工程でも保持する場合は別条件になる。[Appleの実数FFTの配置と倍率](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/vDSP_Programming_Guide/UsingFourierTransforms/UsingFourierTransforms.html)
 
 ## 音声、画像、有限体WHT
+
+![実用処理・追加WHT反復比較](figures/launch-apps.ja.svg)
 
 全処理1回の中央値 / p99。音声は48 kHz、2,048点、512サンプルの1ホップで、窓、順変換、振幅、EQ、逆変換、重畳加算を含む。画像は単精度1,024²、63²カーネル、256²タイル。カーネルのスペクトルを再利用し、タイルの充填から有効画素の書き戻しまでを測った。
 

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="742" viewBox="0 0 960 742" role="img" aria-labelledby="title desc"><title id="title">実用処理 | 実測結果</title><desc id="desc">音声・画像全体と、追加反復の厳密WHT比較。</desc><rect width="960" height="742" rx="12" fill="#fff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif"><text x="30" y="43" font-size="30" font-weight="750" fill="#172b41" text-anchor="start">実用処理 | 実測結果</text>
+<text x="30" y="75" font-size="18" font-weight="400" fill="#526477" text-anchor="start">Apple M4 Pro・計画再利用・1スレッド・短いほど良い</text>
+<text x="30" y="112" font-size="22" font-weight="750" fill="#172b41" text-anchor="start">音声・32チャンネル</text>
+<text x="930" y="112" font-size="17" font-weight="500" fill="#526477" text-anchor="end">µs</text>
+<text x="30" y="137" font-size="16" font-weight="400" fill="#526477" text-anchor="start">512サンプルのホップ全体・ch逐次</text>
+<text x="30" y="168" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">vDSP</text>
+<rect x="270" y="149" width="510" height="22" rx="4" fill="#4777b9"/>
+<text x="930" y="168" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">248.08</text>
+<text x="30" y="202" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">Rust通常</text>
+<rect x="270" y="183" width="475.7386439215908" height="22" rx="4" fill="#087d79"/>
+<text x="930" y="202" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">231.42</text>
+<text x="30" y="236" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">Newton由来</text>
+<rect x="270" y="217" width="472.9109410963266" height="22" rx="4" fill="#087d79"/>
+<text x="930" y="236" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">230.04</text>
+<text x="30" y="269" font-size="17" font-weight="500" fill="#526477" text-anchor="start">この測定では中央値・p99ともvDSPより短い。</text>
+<line x1="30" y1="286" x2="930" y2="286" stroke="#dce5ed"/>
+<text x="30" y="314" font-size="22" font-weight="750" fill="#172b41" text-anchor="start">画像・タイル畳み込み</text>
+<text x="930" y="314" font-size="17" font-weight="500" fill="#526477" text-anchor="end">ms</text>
+<text x="30" y="339" font-size="16" font-weight="400" fill="#526477" text-anchor="start">1,024四方・63四方カーネル・256四方タイル・単精度</text>
+<text x="30" y="370" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">vDSP</text>
+<rect x="270" y="351" width="468.1685662816813" height="22" rx="4" fill="#4777b9"/>
+<text x="930" y="370" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">7.942</text>
+<text x="30" y="404" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">Rust通常</text>
+<rect x="270" y="385" width="491.3733168255953" height="22" rx="4" fill="#087d79"/>
+<text x="930" y="404" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">8.336</text>
+<text x="30" y="438" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">Newton由来</text>
+<rect x="270" y="419" width="496.7692488439806" height="22" rx="4" fill="#bb633d"/>
+<text x="930" y="438" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">8.428</text>
+<text x="30" y="472" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">RealFFT</text>
+<rect x="270" y="453" width="510" height="22" rx="4" fill="#8e9eb0"/>
+<text x="930" y="472" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">8.652</text>
+<text x="30" y="505" font-size="17" font-weight="500" fill="#526477" text-anchor="start">vDSPが最速。最適化Rustは近い水準。</text>
+<line x1="30" y1="522" x2="930" y2="522" stroke="#dce5ed"/>
+<text x="30" y="550" font-size="22" font-weight="750" fill="#172b41" text-anchor="start">厳密WHT・512 × 256</text>
+<text x="930" y="550" font-size="17" font-weight="500" fill="#526477" text-anchor="end">µs</text>
+<text x="30" y="575" font-size="16" font-weight="400" fill="#526477" text-anchor="start">追加16プロセス対・有限体変換</text>
+<text x="30" y="606" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">通常の軸順</text>
+<rect x="270" y="587" width="510" height="22" rx="4" fill="#4777b9"/>
+<text x="930" y="606" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">90.67</text>
+<text x="30" y="640" font-size="18" font-weight="550" fill="#172b41" text-anchor="start">経路相殺由来</text>
+<rect x="270" y="621" width="480.23260943893587" height="22" rx="4" fill="#087d79"/>
+<text x="930" y="640" font-size="18" font-weight="650" fill="#172b41" text-anchor="end">85.38</text>
+<text x="30" y="673" font-size="17" font-weight="500" fill="#526477" text-anchor="start">15/16プロセス対で優位。全標本p99は同値。</text>
+<line x1="30" y1="690" x2="930" y2="690" stroke="#dce5ed"/>
+<text x="30" y="718" font-size="17" font-weight="450" fill="#526477" text-anchor="start">各パネルは別の線形目盛。最新AVX2版のWindows実機再計測は未実施。</text></g></svg>
