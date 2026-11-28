@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 621" role="img" aria-labelledby="title desc">
+<title id="title">M4 Pro・2D画像畳み込み</title>
+<desc id="desc">棒が中央値、縦線がp99。小さいほど短時間。</desc>
+<style>text{font-family:system-ui,sans-serif;fill:#182a37}.small{font-size:14px}.row{font-size:15px}.num{font:14px ui-monospace,monospace}</style>
+<rect width="920" height="621" fill="#fafaf7"/>
+<text x="26" y="42" font-size="28" font-weight="700">M4 Pro・2D画像畳み込み</text>
+<text x="26" y="73" class="row">1,024² 画像・63² カーネル・256² タイル・単一スレッド・汎用 release</text>
+<text x="775" y="98" class="small">中央値 / p99 (ms)</text>
+<line x1="170.00" x2="170.00" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="170.00" y="587" text-anchor="middle" class="small">0</text>
+<line x1="266.67" x2="266.67" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="266.67" y="587" text-anchor="middle" class="small">5</text>
+<line x1="363.33" x2="363.33" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="363.33" y="587" text-anchor="middle" class="small">10</text>
+<line x1="460.00" x2="460.00" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="460.00" y="587" text-anchor="middle" class="small">15</text>
+<line x1="556.67" x2="556.67" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="556.67" y="587" text-anchor="middle" class="small">20</text>
+<line x1="653.33" x2="653.33" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="653.33" y="587" text-anchor="middle" class="small">25</text>
+<line x1="750.00" x2="750.00" y1="108" y2="552" stroke="#dcdedc"/>
+<text x="750.00" y="587" text-anchor="middle" class="small">30</text>
+<text x="24" y="128" class="row">V0  通常</text>
+<rect x="170" y="115" width="388.54" height="16" rx="2" fill="#007d77"/>
+<line x1="574.49" x2="574.49" y1="114" y2="132" stroke="#172837" stroke-width="2"/>
+<text x="778" y="128" class="num">20.10 / 20.92</text>
+<text x="24" y="160" class="row">V0  Newton8</text>
+<rect x="170" y="147" width="547.56" height="16" rx="2" fill="#a8522e"/>
+<line x1="733.16" x2="733.16" y1="146" y2="164" stroke="#172837" stroke-width="2"/>
+<text x="778" y="160" class="num">28.32 / 29.13</text>
+<text x="24" y="192" class="row">V1  通常</text>
+<rect x="170" y="179" width="342.23" height="16" rx="2" fill="#007d77"/>
+<line x1="580.44" x2="580.44" y1="178" y2="196" stroke="#172837" stroke-width="2"/>
+<text x="778" y="192" class="num">17.70 / 21.23</text>
+<text x="24" y="224" class="row">V1  Newton8</text>
+<rect x="170" y="211" width="463.34" height="16" rx="2" fill="#a8522e"/>
+<line x1="655.06" x2="655.06" y1="210" y2="228" stroke="#172837" stroke-width="2"/>
+<text x="778" y="224" class="num">23.97 / 25.09</text>
+<text x="24" y="256" class="row">V2  通常</text>
+<rect x="170" y="243" width="345.40" height="16" rx="2" fill="#007d77"/>
+<line x1="531.48" x2="531.48" y1="242" y2="260" stroke="#172837" stroke-width="2"/>
+<text x="778" y="256" class="num">17.87 / 18.70</text>
+<text x="24" y="288" class="row">V2  Newton8</text>
+<rect x="170" y="275" width="392.90" height="16" rx="2" fill="#a8522e"/>
+<line x1="580.91" x2="580.91" y1="274" y2="292" stroke="#172837" stroke-width="2"/>
+<text x="778" y="288" class="num">20.32 / 21.25</text>
+<text x="24" y="320" class="row">V3  通常</text>
+<rect x="170" y="307" width="335.77" height="16" rx="2" fill="#007d77"/>
+<line x1="516.68" x2="516.68" y1="306" y2="324" stroke="#172837" stroke-width="2"/>
+<text x="778" y="320" class="num">17.37 / 17.93</text>
+<text x="24" y="352" class="row">V3  Newton8</text>
+<rect x="170" y="339" width="359.75" height="16" rx="2" fill="#a8522e"/>
+<line x1="541.83" x2="541.83" y1="338" y2="356" stroke="#172837" stroke-width="2"/>
+<text x="778" y="352" class="num">18.61 / 19.23</text>
+<text x="24" y="384" class="row">V4  通常</text>
+<rect x="170" y="371" width="306.01" height="16" rx="2" fill="#007d77"/>
+<line x1="489.70" x2="489.70" y1="370" y2="388" stroke="#172837" stroke-width="2"/>
+<text x="778" y="384" class="num">15.83 / 16.54</text>
+<text x="24" y="416" class="row">V4  Newton8</text>
+<rect x="170" y="403" width="320.30" height="16" rx="2" fill="#a8522e"/>
+<line x1="501.55" x2="501.55" y1="402" y2="420" stroke="#172837" stroke-width="2"/>
+<text x="778" y="416" class="num">16.57 / 17.15</text>
+<text x="24" y="448" class="row">RustFFT</text>
+<rect x="170" y="435" width="453.66" height="16" rx="2" fill="#5a679a"/>
+<line x1="657.86" x2="657.86" y1="434" y2="452" stroke="#172837" stroke-width="2"/>
+<text x="778" y="448" class="num">23.47 / 25.23</text>
+<text x="24" y="480" class="row">realfft</text>
+<rect x="170" y="467" width="164.46" height="16" rx="2" fill="#5a679a"/>
+<line x1="343.57" x2="343.57" y1="466" y2="484" stroke="#172837" stroke-width="2"/>
+<text x="778" y="480" class="num">8.51 / 8.98</text>
+<text x="24" y="512" class="row">FFTW R2C</text>
+<rect x="170" y="499" width="194.17" height="16" rx="2" fill="#5a679a"/>
+<line x1="388.51" x2="388.51" y1="498" y2="516" stroke="#172837" stroke-width="2"/>
+<text x="778" y="512" class="num">10.04 / 11.30</text>
+<text x="24" y="544" class="row">vDSP R2C</text>
+<rect x="170" y="531" width="147.07" height="16" rx="2" fill="#5a679a"/>
+<line x1="326.81" x2="326.81" y1="530" y2="548" stroke="#172837" stroke-width="2"/>
+<text x="778" y="544" class="num">7.61 / 8.11</text>
+<text x="170" y="612" class="small">準備済みカーネルでの処理時間 (ms)</text>
+</svg>

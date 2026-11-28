@@ -30,7 +30,7 @@ CARGO = ["cargo", "build", "--locked", "--offline", "--release", "--example", "f
 SOURCES = sorted({"Cargo.toml", "Cargo.lock", "cpp/image_convolution.cpp", "examples/flag_xor.rs",
                   "examples/flag_xor/study.rs", "examples/cyclic_exact.rs", "scripts/bounded.py",
                   "scripts/workload_study.py"} |
-                 {str(p.relative_to(ROOT)) for folder in ("src", "examples/cyclic_exact")
+                 {str(p.relative_to(ROOT)) for folder in ("src", "examples/cyclic_exact", "examples/flag_xor", "examples/support")
                   for p in (ROOT/folder).rglob("*.rs")})
 
 

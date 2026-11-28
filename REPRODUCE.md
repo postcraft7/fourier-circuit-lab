@@ -8,6 +8,8 @@ For native Windows builds, library setup and sample collection, see the [Windows
 
 ## macOS quick start: build and check offline
 
+For the optimized FFT, application trials, precision checks and optional library controls, use the [Phase 5 single-core reproduction commands](docs/PHASE5.md#measurement-and-reproduction).
+
 Run from the repository root. Tested on Apple Silicon macOS with Rust/Cargo 1.100.0 (Rust 2024 edition), Apple Clang 21 (C++20), and Python 3. No upstream checkout, external Rust crates, or Python packages are needed for these checks.
 
 ```sh
