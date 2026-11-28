@@ -116,3 +116,29 @@ fn tiled_complex_rows_match_shifted_impulses_in_both_directions() {
         }
     }
 }
+
+#[test]
+fn fermat_prime_plans_cover_every_nonzero_residue() {
+    for n in [17, 257, 65537] {
+        let mut plan = RealPlan::<f64>::new(n, 1, Algorithm::Newton8, Cpu::Auto).unwrap();
+        let mut x = vec![0.; n];
+        let shift = 11;
+        x[shift] = 1.;
+        let mut bins = vec![Complex::default(); n / 2 + 1];
+        plan.forward(&x, &mut bins);
+        for (k, z) in bins.iter().enumerate() {
+            let want =
+                Complex::<f64>::cis(-std::f64::consts::TAU * ((shift * k) % n) as f64 / n as f64);
+            assert!((z.re - want.re).hypot(z.im - want.im) < 1e-13);
+        }
+        bins.fill(Complex::default());
+        let k = n / 2;
+        bins[k] = Complex { re: 0., im: 1. };
+        plan.inverse(&bins, &mut x);
+        for (j, got) in x.into_iter().enumerate() {
+            let phase = (k as u64 * j as u64) % n as u64;
+            let want = -2. * (std::f64::consts::TAU * phase as f64 / n as f64).sin();
+            assert!((got * n as f64 - want).abs() < 1e-13);
+        }
+    }
+}

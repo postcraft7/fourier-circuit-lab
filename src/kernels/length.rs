@@ -41,7 +41,7 @@ pub(super) enum LengthPlan<T: KernelFloat> {
     Power(Plan<T>),
     Short(Vec<C<T>>),
     Mixed(Box<Mixed<T>>),
-    Chirp(Box<Chirp<T>>),
+    Convolution(Box<Convolution<T>>),
 }
 
 impl<T: KernelFloat> LengthPlan<T> {
@@ -57,7 +57,7 @@ impl<T: KernelFloat> LengthPlan<T> {
         if let Some(radix) = [3, 5].into_iter().find(|&r| n.is_multiple_of(r)) {
             return Ok(Self::Mixed(Box::new(Mixed::new(n, radix, alg, cpu)?)));
         }
-        Ok(Self::Chirp(Box::new(Chirp::new(n, alg, cpu)?)))
+        Ok(Self::Convolution(Box::new(Convolution::new(n, alg, cpu)?)))
     }
 
     pub(super) fn heap_bytes(&self) -> usize {
@@ -70,12 +70,15 @@ impl<T: KernelFloat> LengthPlan<T> {
                     + size_of_val(p.work.as_slice())
                     + size_of_val(p.roots.as_slice())
             }
-            Self::Chirp(p) => {
+            Self::Convolution(p) => {
                 size_of_val(p.as_ref())
                     + p.fft.heap_bytes()
                     + size_of_val(p.work.as_slice())
                     + size_of_val(p.spectrum.as_slice())
-                    + size_of_val(p.chirp.as_slice())
+                    + match &p.index {
+                        ConvolutionIndex::Chirp(w) => size_of_val(w.as_slice()),
+                        ConvolutionIndex::Rader(order) => size_of_val(order.as_slice()),
+                    }
             }
         }
     }
@@ -93,8 +96,21 @@ impl<T: KernelFloat> LengthPlan<T> {
         match self {
             Self::Power(plan) => plan.transform(x, false),
             Self::Mixed(plan) => plan.forward(x),
-            Self::Chirp(plan) => plan.forward(x),
+            Self::Convolution(plan) => plan.forward(x),
             Self::Short(roots) => {
+                match roots.len() {
+                    1 => return,
+                    2 => {
+                        let (a, b) = (x[0], x[1]);
+                        x[0] = sum(a, b);
+                        x[1] = diff(a, b);
+                        return;
+                    }
+                    3 => return short_odd::<T, 3>(x, roots),
+                    5 => return short_odd::<T, 5>(x, roots),
+                    7 => return short_odd::<T, 7>(x, roots),
+                    _ => {}
+                }
                 let mut copy = [C::default(); 7];
                 copy[..x.len()].copy_from_slice(x);
                 for (k, z) in x.iter_mut().enumerate() {
@@ -122,6 +138,35 @@ impl<T: KernelFloat> LengthPlan<T> {
         for z in x {
             *z = scale(conj(*z), inv);
         }
+    }
+}
+
+// Pair j and P-j once; bins k and P-k share the same even component.
+fn short_odd<T: Real, const P: usize>(x: &mut [C<T>], roots: &[C<T>]) {
+    let zero = x[0];
+    let mut dc = zero;
+    let mut even = [C::default(); 3];
+    let mut odd = even;
+    for j in 1..=P / 2 {
+        even[j - 1] = sum(x[j], x[P - j]);
+        let d = diff(x[j], x[P - j]);
+        odd[j - 1] = C {
+            re: -d.im,
+            im: d.re,
+        };
+        dc = sum(dc, even[j - 1]);
+    }
+    x[0] = dc;
+    for k in 1..=P / 2 {
+        let mut a = zero;
+        let mut b = C::default();
+        for j in 1..=P / 2 {
+            let w = roots[k * j % P];
+            a = sum(a, scale(even[j - 1], w.re));
+            b = sum(b, scale(odd[j - 1], w.im));
+        }
+        x[k] = sum(a, b);
+        x[P - k] = diff(a, b);
     }
 }
 
@@ -191,56 +236,100 @@ impl<T: KernelFloat> Mixed<T> {
     }
 }
 
-// exp(-2πijk/n) = c[j] c[k] conj(c[j-k]), c[j] = exp(-πij²/n).
-pub(super) struct Chirp<T: KernelFloat> {
+enum ConvolutionIndex<T> {
+    Chirp(Vec<C<T>>),
+    Rader(Vec<usize>),
+}
+
+pub(super) struct Convolution<T: KernelFloat> {
     fft: Plan<T>,
-    chirp: Vec<C<T>>,
+    index: ConvolutionIndex<T>,
     spectrum: Vec<C<T>>,
     work: Vec<C<T>>,
 }
-impl<T: KernelFloat> Chirp<T> {
+
+impl<T: KernelFloat> Convolution<T> {
     fn new(n: usize, alg: Algorithm, cpu: Cpu) -> Result<Self, &'static str> {
-        let len = n
-            .checked_mul(2)
-            .and_then(|x| (x - 1).checked_next_power_of_two())
-            .ok_or("Bluestein length overflows")?;
-        std::alloc::Layout::array::<C<T>>(len).map_err(|_| "Bluestein workspace overflows")?;
-        let mut fft = Plan::new(len, alg, Variant::Fused, cpu)?;
-        let chirp: Vec<_> = (0..n)
-            .map(|j| {
-                let phase = (j as u128 * j as u128) % (2 * n as u128);
-                C::cis(-PI * phase as f64 / n as f64)
-            })
-            .collect();
-        let mut spectrum = vec![C::default(); len];
-        for (i, &w) in chirp.iter().enumerate() {
-            spectrum[i] = conj(w);
-            if i != 0 {
-                spectrum[len - i] = conj(w);
+        // For these Fermat primes, 3 generates all nonzero indices. Rader
+        // takes a length-(n-1) cyclic convolution, which is already dyadic.
+        let (index, mut spectrum) = if matches!(n, 17 | 257 | 65537) {
+            let order: Vec<_> = std::iter::successors(Some(1), |&p| Some((3 * p) % n))
+                .take(n - 1)
+                .collect();
+            let kernel = std::iter::once(&order[0])
+                .chain(order[1..].iter().rev())
+                .map(|&k| C::cis(-TAU * k as f64 / n as f64))
+                .collect();
+            (ConvolutionIndex::Rader(order), kernel)
+        } else {
+            // Bluestein: exp(-2πijk/n) = c[j] c[k] conj(c[j-k]).
+            let len = n
+                .checked_mul(2)
+                .and_then(|x| (x - 1).checked_next_power_of_two())
+                .ok_or("Bluestein length overflows")?;
+            std::alloc::Layout::array::<C<T>>(len).map_err(|_| "Bluestein workspace overflows")?;
+            let chirp: Vec<_> = (0..n)
+                .map(|j| {
+                    let phase = (j as u128 * j as u128) % (2 * n as u128);
+                    C::cis(-PI * phase as f64 / n as f64)
+                })
+                .collect();
+            let mut kernel = vec![C::default(); len];
+            kernel[0] = chirp[0];
+            for (i, &w) in chirp.iter().enumerate().skip(1) {
+                kernel[i] = conj(w);
+                kernel[len - i] = conj(w);
             }
-        }
+            (ConvolutionIndex::Chirp(chirp), kernel)
+        };
+        let len = spectrum.len();
+        let mut fft = Plan::new(len, alg, Variant::Fused, cpu)?;
         fft.transform(&mut spectrum, false);
         Ok(Self {
             fft,
-            chirp,
+            index,
             spectrum,
             work: vec![C::default(); len],
         })
     }
 
     fn forward(&mut self, x: &mut [C<T>]) {
-        let (active, pad) = self.work.split_at_mut(x.len());
-        for ((v, &z), &w) in active.iter_mut().zip(&*x).zip(&self.chirp) {
-            *v = product(z, w);
+        match &self.index {
+            ConvolutionIndex::Chirp(w) => {
+                let (active, pad) = self.work.split_at_mut(x.len());
+                for ((v, &z), &c) in active.iter_mut().zip(&*x).zip(w) {
+                    *v = product(z, c);
+                }
+                pad.fill(C::default());
+            }
+            ConvolutionIndex::Rader(order) => {
+                for (v, &i) in self.work.iter_mut().zip(order) {
+                    *v = x[i];
+                }
+            }
         }
-        pad.fill(C::default());
         self.fft.transform(&mut self.work, false);
+        let dc = self.work[0];
         for (z, &w) in self.work.iter_mut().zip(&self.spectrum) {
             *z = product(*z, w);
         }
         self.fft.transform(&mut self.work, true);
-        for ((v, &z), &w) in x.iter_mut().zip(&self.work).zip(&self.chirp) {
-            *v = product(z, w);
+        match &self.index {
+            ConvolutionIndex::Chirp(w) => {
+                for ((v, &z), &c) in x.iter_mut().zip(&self.work).zip(w) {
+                    *v = product(z, c);
+                }
+            }
+            ConvolutionIndex::Rader(order) => {
+                let zero = x[0];
+                x[0] = sum(zero, dc);
+                for (&i, &value) in std::iter::once(&order[0])
+                    .chain(order[1..].iter().rev())
+                    .zip(&self.work)
+                {
+                    x[i] = sum(zero, value);
+                }
+            }
         }
     }
 }
