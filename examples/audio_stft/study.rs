@@ -1,0 +1,390 @@
+//! Matched real audio contract for textbook FFT, Newton-8 and Apple vDSP.
+#[path = "accelerate.rs"]
+mod accelerate;
+#[path = "study_check.rs"]
+mod check;
+use super::{
+    RATE, TAU,
+    fft::{Complex, Fft},
+    newton::Newton,
+};
+use accelerate::{Sample, Vdsp};
+use std::{ffi::OsString, hint::black_box, io, path::Path, time::Instant};
+
+#[derive(Clone, Copy)]
+enum Method {
+    Radix2,
+    Newton8,
+    Vdsp,
+}
+impl Method {
+    fn parse(s: &str) -> io::Result<Self> {
+        match s {
+            "radix2" => Ok(Self::Radix2),
+            "newton8" => Ok(Self::Newton8),
+            "vdsp" => Ok(Self::Vdsp),
+            _ => Err(invalid("unknown FFT backend")),
+        }
+    }
+}
+enum Transform<T: Sample> {
+    Complex {
+        fft: Fft<T>,
+        row: Vec<Complex<T>>,
+        leaf: Option<Box<Newton<8, T>>>,
+    },
+    Real(Vdsp<T>),
+}
+impl<T: Sample> Transform<T> {
+    fn new(n: usize, method: Method) -> Self {
+        match method {
+            Method::Vdsp => Self::Real(Vdsp::new(n)),
+            _ => Self::Complex {
+                fft: Fft::new(n),
+                row: vec![Complex::default(); n],
+                leaf: matches!(method, Method::Newton8).then(|| Box::new(Newton::new())),
+            },
+        }
+    }
+    fn forward(&mut self, x: &[T], bins: &mut [Complex<T>]) {
+        match self {
+            Self::Real(fft) => fft.forward(x, bins),
+            Self::Complex { fft, row, leaf } => {
+                assert_eq!(x.len(), row.len());
+                assert_eq!(bins.len(), row.len() / 2 + 1);
+                for (z, &v) in row.iter_mut().zip(x) {
+                    *z = Complex {
+                        re: v,
+                        im: T::default(),
+                    };
+                }
+                fft.transform(row, false, leaf.as_deref());
+                bins.copy_from_slice(&row[..bins.len()]);
+                // Both endpoints of the mathematical real DFT are real.
+                bins[0].im = T::default();
+                bins.last_mut().unwrap().im = T::default();
+            }
+        }
+    }
+    fn inverse(&mut self, bins: &[Complex<T>], x: &mut [T]) {
+        match self {
+            Self::Real(fft) => fft.inverse(bins, x),
+            Self::Complex { fft, row, .. } => {
+                let n = row.len();
+                assert_eq!(x.len(), n);
+                assert_eq!(bins.len(), n / 2 + 1);
+                row[..bins.len()].copy_from_slice(bins);
+                for i in 1..n / 2 {
+                    row[n - i] = Complex {
+                        re: bins[i].re,
+                        im: -bins[i].im,
+                    };
+                }
+                fft.apply(row, true);
+                for (v, z) in x.iter_mut().zip(row) {
+                    *v = z.re;
+                }
+            }
+        }
+    }
+    // Known numerical storage. Apple's opaque setup and internal scratch are not exposed.
+    fn bytes(&self, n: usize) -> (usize, usize) {
+        let scalar = size_of::<T>();
+        match self {
+            Self::Real(_) => (0, n * scalar),
+            Self::Complex { fft, row, leaf } => {
+                let plan = std::mem::size_of_val(fft.roots.as_slice())
+                    + leaf
+                        .as_ref()
+                        .map_or(0, |p| std::mem::size_of_val(p.as_ref()));
+                let temp = if leaf.is_some() {
+                    16 * size_of::<Complex<T>>()
+                } else {
+                    0
+                };
+                (plan, std::mem::size_of_val(row.as_slice()) + temp)
+            }
+        }
+    }
+}
+
+// Same prescribed gain as the frozen eight-second effect. This streaming implementation
+// also returns every one-sided amplitude, so a time-domain filter alone cannot fulfill it.
+fn radio_gain(hz: f64) -> f64 {
+    let ramp = |low: f64, high: f64| {
+        let x = ((hz - low) / (high - low)).clamp(0., 1.);
+        x * x * (3. - 2. * x)
+    };
+    ramp(200., 380.) * (1. - ramp(2350., 3200.))
+}
+struct Stream<T: Sample> {
+    fft: Transform<T>,
+    win: Vec<T>,
+    gain: Vec<T>,
+    weight: Vec<T>,
+    frame: Vec<T>,
+    bins: Vec<Complex<T>>,
+}
+struct Channel<T: Sample> {
+    history: Vec<T>,
+    overlap: Vec<T>,
+    amplitudes: Vec<T>,
+    output: Vec<T>,
+}
+impl<T: Sample> Channel<T> {
+    fn new(n: usize) -> Self {
+        Self {
+            history: vec![T::default(); n],
+            overlap: vec![T::default(); n],
+            amplitudes: vec![T::default(); n / 2 + 1],
+            output: vec![T::default(); n / 4],
+        }
+    }
+}
+impl<T: Sample> Stream<T> {
+    fn new(n: usize, fft: Transform<T>) -> Self {
+        let window: Vec<_> = (0..n)
+            .map(|j| 0.5 - 0.5 * (TAU * j as f64 / n as f64).cos())
+            .collect();
+        let h = n / 4;
+        let weight = (0..h)
+            .map(|i| {
+                T::from_f64(
+                    (0..4)
+                        .map(|k| window[i + k * h].powi(2))
+                        .sum::<f64>()
+                        .recip(),
+                )
+            })
+            .collect();
+        Self {
+            fft,
+            win: window.into_iter().map(T::from_f64).collect(),
+            gain: (0..=n / 2)
+                .map(|i| T::from_f64(radio_gain(i as f64 * RATE as f64 / n as f64)))
+                .collect(),
+            weight,
+            frame: vec![T::default(); n],
+            bins: vec![Complex::default(); n / 2 + 1],
+        }
+    }
+
+    // Output is delayed by three hops. All buffer allocation and coefficient generation precede this call.
+    fn block(&mut self, channel: &mut Channel<T>, input: &[T]) {
+        let n = self.win.len();
+        let h = n / 4;
+        assert_eq!(input.len(), h);
+        channel.history.copy_within(h.., 0);
+        channel.history[n - h..].copy_from_slice(input);
+        for ((v, &x), &win) in self.frame.iter_mut().zip(&channel.history).zip(&self.win) {
+            *v = x * win;
+        }
+        self.fft.forward(&self.frame, &mut self.bins);
+        let single = T::from_f64(4.0 / n as f64);
+        let endpoint = T::from_f64(2.0 / n as f64);
+        for (k, ((z, m), &gain)) in self
+            .bins
+            .iter_mut()
+            .zip(&mut channel.amplitudes)
+            .zip(&self.gain)
+            .enumerate()
+        {
+            *m = z.magnitude()
+                * if k == 0 || k == n / 2 {
+                    endpoint
+                } else {
+                    single
+                };
+            z.re = z.re * gain;
+            z.im = z.im * gain;
+        }
+        self.fft.inverse(&self.bins, &mut self.frame);
+        for ((d, &v), &w) in channel.overlap.iter_mut().zip(&self.frame).zip(&self.win) {
+            *d += v * w;
+        }
+        for ((y, &v), &norm) in channel
+            .output
+            .iter_mut()
+            .zip(&channel.overlap)
+            .zip(&self.weight)
+        {
+            *y = v * norm;
+        }
+        channel.overlap.copy_within(h.., 0);
+        channel.overlap[n - h..].fill(T::default());
+    }
+    fn known_stream_bytes(&self, channels: usize) -> usize {
+        let n = self.frame.len();
+        let h = n / 4;
+        // Includes external hop inputs and both caller-visible outputs on each channel.
+        let common = self.win.len() + self.gain.len() + self.weight.len() + n + 2 * self.bins.len();
+        let per_channel = 2 * n + 2 * h + n / 2 + 1;
+        (common + channels * per_channel) * size_of::<T>()
+    }
+}
+
+struct Noise(u32);
+impl Noise {
+    fn sample<T: Sample>(&mut self) -> T {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 17;
+        self.0 ^= self.0 << 5;
+        T::from_f64(f64::from(self.0) / f64::from(u32::MAX) - 0.5)
+    }
+}
+fn bench<T: Sample>(method: Method, n: usize, channels: usize) {
+    let h = n / 4;
+    let start = Instant::now();
+    let mut fft = black_box(Transform::<T>::new(n, method));
+    let plan_ns = start.elapsed().as_nanos();
+    let (known_fft_plan, fft_work) = fft.bytes(n);
+    let mut noise = Noise(0x5bd1_e995);
+    let x: Vec<T> = (0..n).map(|_| noise.sample()).collect();
+    let mut bins = vec![Complex::default(); n / 2 + 1];
+    let mut time = vec![T::default(); n];
+    // Ready-to-use real input <-> mathematical one-sided bins, copies and scaling included.
+    for _ in 0..64 {
+        fft.forward(black_box(&x), &mut bins);
+        fft.inverse(black_box(&bins), &mut time);
+        black_box(&time);
+    }
+    const BATCH: usize = 16;
+    let mut forward_ns = [0u128; 41];
+    let mut inverse_ns = forward_ns;
+    for i in 0..forward_ns.len() {
+        for direction in [i % 2, 1 - i % 2] {
+            let start = Instant::now();
+            if direction == 0 {
+                for _ in 0..BATCH {
+                    fft.forward(black_box(&x), black_box(&mut bins));
+                    black_box(&bins);
+                }
+                forward_ns[i] = start.elapsed().as_nanos();
+            } else {
+                for _ in 0..BATCH {
+                    fft.inverse(black_box(&bins), black_box(&mut time));
+                    black_box(&time);
+                }
+                inverse_ns[i] = start.elapsed().as_nanos();
+            }
+        }
+    }
+    let start = Instant::now();
+    let mut stream = Stream::new(n, fft);
+    let mut states: Vec<_> = (0..channels).map(|_| Channel::new(n)).collect();
+    let mut inputs = vec![T::default(); h * channels];
+    let stream_setup_ns = start.elapsed().as_nanos();
+    let stream_bytes = stream.known_stream_bytes(channels);
+    const WARM: usize = 64;
+    let mut samples = vec![0u64; 512];
+    for i in 0..WARM + samples.len() {
+        for x in &mut inputs {
+            *x = noise.sample();
+        }
+        let start = Instant::now();
+        for (state, input) in states.iter_mut().zip(inputs.chunks_exact(h)) {
+            stream.block(state, black_box(input));
+            black_box(&state.output);
+            black_box(&state.amplitudes);
+        }
+        let elapsed = start.elapsed().as_nanos() as u64;
+        if i >= WARM {
+            samples[i - WARM] = elapsed;
+        }
+    }
+    println!(
+        r#"{{"fft_plan_ns":{plan_ns},"stream_prepare_ns":{stream_setup_ns},"known_fft_plan_bytes":{known_fft_plan},"fft_workspace_bytes":{fft_work},"stream_and_io_bytes":{stream_bytes},"transform_batch":{BATCH},"forward_batches_ns":{forward_ns:?},"inverse_batches_ns":{inverse_ns:?},"blocks_ns":{samples:?}}}"#
+    );
+}
+
+fn invalid(msg: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidInput, msg)
+}
+fn execute<T: Sample>(mode: &str, method: Method, n: usize, arg: &str) -> io::Result<()> {
+    match mode {
+        "check" => check::fixture::<T>(method, n, Path::new(arg)),
+        "bench" => {
+            let channels = arg.parse().map_err(|_| invalid("invalid channel count"))?;
+            if ![1, 8, 32].contains(&channels) {
+                return Err(invalid("expected 1, 8 or 32 channels"));
+            }
+            bench::<T>(method, n, channels);
+            Ok(())
+        }
+        _ => Err(invalid("expected check or bench")),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn real_spectrum_packing_preserves_dc_and_nyquist() {
+        fn verify<T: Sample>() {
+            let n = 256;
+            let x: Vec<T> = (0..n)
+                .map(|j| T::from_f64(if j % 2 == 0 { 0.75 } else { -0.25 }))
+                .collect();
+            let mut bins = vec![Complex::default(); n / 2 + 1];
+            let mut y = vec![T::default(); n];
+            let mut fft = Transform::new(n, Method::Vdsp);
+            fft.forward(&x, &mut bins);
+            assert_eq!(bins[0].re.into(), 64.);
+            assert_eq!(bins[n / 2].re.into(), 128.);
+            assert!(bins[1..n / 2].iter().all(|z| z.magnitude().into() == 0.));
+            fft.inverse(&bins, &mut y);
+            assert!(y.iter().zip(x).all(|(&a, b)| a.into() == b.into()));
+        }
+        verify::<f32>();
+        verify::<f64>();
+    }
+
+    #[test]
+    fn overlapping_channels_return_identity_after_three_hops() {
+        let n = 256;
+        let h = n / 4;
+        let x: Vec<f64> = (0..3 * h + 7).map(|i| (i as f64 * 0.17).sin()).collect();
+        for mode in [Method::Radix2, Method::Newton8, Method::Vdsp] {
+            let mut stream = Stream::new(n, Transform::new(n, mode));
+            stream.gain.fill(1.);
+            let mut active = Channel::new(n);
+            let mut quiet = Channel::new(n);
+            let zeros = vec![0.; h];
+            let mut output = Vec::new();
+            for i in 0..x.len().div_ceil(h) + 3 {
+                let mut input = vec![0.; h];
+                for (j, v) in input.iter_mut().enumerate() {
+                    *v = x.get(i * h + j).copied().unwrap_or(0.);
+                }
+                stream.block(&mut active, &input);
+                stream.block(&mut quiet, &zeros);
+                assert!(quiet.output.iter().all(|&v| v == 0.));
+                if i >= 3 {
+                    output.extend_from_slice(&active.output);
+                }
+            }
+            assert!(output.iter().zip(&x).all(|(a, b)| (a - b).abs() < 1e-12));
+            assert!(output[x.len()..].iter().all(|a| a.abs() < 1e-12));
+        }
+    }
+}
+
+pub(super) fn run(args: impl Iterator<Item = OsString>) -> io::Result<()> {
+    let args: Vec<_> = args
+        .map(|v| v.into_string().map_err(|_| invalid("invalid UTF-8")))
+        .collect::<Result<_, _>>()?;
+    let [mode, backend, bits, n, arg] = args.as_slice() else {
+        return Err(invalid(
+            "--backend-study check|bench radix2|newton8|vdsp 32|64 256|1024|2048 FIXTURE|CHANNELS",
+        ));
+    };
+    let n = n.parse().map_err(|_| invalid("invalid FFT size"))?;
+    if ![256, 1024, 2048].contains(&n) {
+        return Err(invalid("unsupported FFT size"));
+    }
+    let method = Method::parse(backend)?;
+    match bits.as_str() {
+        "32" => execute::<f32>(mode, method, n, arg),
+        "64" => execute::<f64>(mode, method, n, arg),
+        _ => Err(invalid("invalid precision")),
+    }
+}

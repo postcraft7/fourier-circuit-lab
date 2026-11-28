@@ -4,7 +4,9 @@ English · [日本語](APPLICATION_DECISIONS.ja.md) · [Project](../README.md)
 
 **Keep the current paper-derived implementations as experimental alternatives. The recorded workloads favor conventional transforms for production use.** The useful result today is a clearer account of which costs and numerical obstacles an improved implementation must overcome. No recorded experiment establishes a new-method speedup for audio or images.
 
-This assessment uses the code and saved measurements inspected at commit `7852867836c7cc6e7c01312e939d4611dfc5bc32`. Timings below are existing Apple M4 Pro, single-thread measurements, not new runs or predictions for another machine. [Measurement conditions](AUDIO_STFT.md#accuracy-time-and-memory) · [Input-format conditions](USE_CASES.md)
+**Follow-up experiments.** For this M4 Pro the production real FFT was fastest throughout the accuracy-qualified streaming matrix. Separate waveform-only, image and flag tasks selected different algorithms as the requested output, kernel or density changed. The bounded exact-circuit cost screen found no saving candidate. The two reports record the outcomes of P0 through P2, all samples and the remaining device and workload questions. [Audio and accuracy report](AUDIO_BACKENDS.md) · [Image, flags and recursion report](WORKLOAD_STUDY.md)
+
+The original assessment and priorities below use the code and saved measurements inspected at commit `7852867836c7cc6e7c01312e939d4611dfc5bc32`. Timings below are existing Apple M4 Pro, single-thread measurements, not new runs or predictions for another machine. [Measurement conditions](AUDIO_STFT.md#accuracy-time-and-memory) · [Input-format conditions](USE_CASES.md)
 
 ## What an architect can decide now
 

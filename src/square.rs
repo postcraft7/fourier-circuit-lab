@@ -163,10 +163,36 @@ impl FixedPlan {
         output: &mut [u32],
         scratch: &mut [u32],
     ) -> Result<(), Error> {
-        self.run_contracted(input, output, scratch, false, &mut PairCounter::<false>(0))
+        if input.len() != BATCH {
+            return Err(Error::InvalidLength);
+        }
+        self.contracted_rows(input, output, scratch)
     }
 
     pub fn contracted_inverse(
+        &self,
+        input: &[u32],
+        output: &mut [u32],
+        scratch: &mut [u32],
+    ) -> Result<(), Error> {
+        if input.len() != BATCH {
+            return Err(Error::InvalidLength);
+        }
+        self.contracted_rows_inverse(input, output, scratch)
+    }
+
+    /// Apply the 256-point path-cancellation transform to the supplied complete rows.
+    /// Inputs and outputs have the same length. One 256-element scratch row suffices.
+    pub fn contracted_rows(
+        &self,
+        input: &[u32],
+        output: &mut [u32],
+        scratch: &mut [u32],
+    ) -> Result<(), Error> {
+        self.run_contracted(input, output, scratch, false, &mut PairCounter::<false>(0))
+    }
+    /// Normalized inverse for an arbitrary number of complete 256-element rows.
+    pub fn contracted_rows_inverse(
         &self,
         input: &[u32],
         output: &mut [u32],
@@ -261,8 +287,11 @@ impl FixedPlan {
         inverse: bool,
         counter: &mut PairCounter<COUNT>,
     ) -> Result<(), Error> {
-        if input.len() != BATCH || output.len() != BATCH {
+        if !input.len().is_multiple_of(N) || output.len() != input.len() {
             return Err(Error::InvalidLength);
+        }
+        if input.is_empty() {
+            return Ok(());
         }
         let work = scratch.get_mut(..N).ok_or(Error::InsufficientScratch)?;
         validate_residues(input)?;

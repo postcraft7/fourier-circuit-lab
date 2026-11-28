@@ -10,11 +10,12 @@ An independent, unofficial reproduction and experimental check inspired by OpenA
 
 | Workload | What the recorded results support |
 |---|---|
-| Audio processing | The hybrid produced the same PCM16 effect output in **1.46× the time**. Keep the conventional path; a production FFT backend comparison is still needed. |
+| Streaming audio | Use Accelerate/vDSP on this M4 Pro. At 2,048 points, 32 channels and binary64 its median / p99 were **0.235 / 0.302 ms** versus **0.998 / 1.197 ms** for Newton-8. Both passed the precision gate. |
 | Finite-field WHT | Path cancellation took **1.55× (Rust) / 1.67× (C++)** the classical time, with the same scratch requirement plus a plan. Choose classical WHT for this workload. |
-| Image processing | No 2D application has been measured yet. |
+| Flag counts | At 1,024 × 768 observations, conventional WHT won on dense masks and sparse counting won on 8 occupied masks. Direct pairs won for 4 × 5 observations. |
+| Image convolution | On a 1,024² plane, vImage was fastest with a 7² kernel (**2.159 ms** reused). Conventional vDSP 2D FFT was fastest with a 63² kernel (**26.878 ms** reused). |
 
-**[Practical value, adoption criteria and next experiments](docs/APPLICATION_DECISIONS.md)** · [Recomputed application metrics](results/derived/application-evidence.json)
+[Streaming, accuracy and waveform-only FIR](docs/AUDIO_BACKENDS.md) · [Image, flag and recursion decisions](docs/WORKLOAD_STUDY.md) · [Original adoption criteria and evidence](docs/APPLICATION_DECISIONS.md)
 
 ## Circuit results
 
@@ -51,7 +52,7 @@ Path cancellation still uses 8 axes, matching classical WHT, and misses the nece
 
 [Derivation and measurements (Japanese)](docs/PHASE4_ROUTING.md) · [Restricted lower bound (Japanese)](docs/LEVEL4_GATE.md) · [From gates to CPU code](docs/FROM_GATES_TO_RUST.en.md)
 
-In a separate 256-point cyclic DFT experiment over a finite field, the outputs matched exactly. The ordinary radix-2 circuit needed **2,048 gates**, one level of the paper’s packing needed **105,534**, and the cheaper of two recursive variants needed **168,128**. These are circuit counts, not CPU timings. [Exact cyclic DFT results](docs/CYCLIC_EXACT.md)
+In a separate 256-point cyclic DFT experiment over a finite field, the outputs matched exactly. The ordinary radix-2 circuit needed **2,048 gates**, one level of the paper’s packing needed **105,534**, and the smallest of six two-level variants in the expanded screen needed **163,130**. [Exact cyclic DFT results](docs/CYCLIC_EXACT.md) · [Gate and amortized cost screen](docs/WORKLOAD_STUDY.md#bounded-recursion-cost-screen)
 
 ## 3. Application examples
 
@@ -71,7 +72,7 @@ An FFT using the paper-derived geometric Newton factorization in 8-point leaves 
 
 | Task | Result |
 |---|---|
-| XOR differences between two cohorts | All 256 counts agree with direct counting (not timed) |
+| XOR differences between two cohorts | All 256 counts agree with direct counting. The active-row API executes two forward transforms and one inverse with zero padding rows. |
 | All binary-feature interactions | With native one-byte masks, classical WHT including aggregation took 0.267 ms vs 1.016 ms for eight fields |
 
 The latter uses synthetic observations (512 groups × 2,048 observations). Packing after ingestion has its own cost. Neither example demonstrates a new-method speedup over classical WHT.
@@ -93,7 +94,7 @@ Exact output equality is the correctness criterion, not reproducing a particular
 To check the derived application metrics against the saved samples, using only Python:
 
 ```sh
-python3 scripts/application_evidence.py --check
+python3 scripts/check_application_results.py
 ```
 
 <a name="有限体上の新しいフーリエ変換の再現研究"></a>

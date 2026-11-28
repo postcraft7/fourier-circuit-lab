@@ -23,6 +23,16 @@ clang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror cpp/matched.cpp -o target/
 python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp --check
 ```
 
+## 用途別の採用判断を追試する
+
+一括検査は `python3 scripts/check_application_results.py`。既存値と今回の標本をPython 3で照合する。次の3コマンドは今回の各実験を個別に検査し、精度判定・集計・測定元ソースのハッシュを確認する。macOSで `--check` を `--run` に変えると、付属SDKとオフラインRustで新しい標本を `target/` に出力する。各ネイティブ実行は60秒を上限とし、RSSを監視して900 MiBで停止する。[音声・精度の条件](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の条件](docs/WORKLOAD_STUDY.ja.md)
+
+```sh
+python3 scripts/audio_backend_study.py --check
+python3 scripts/audio_limits.py --check
+python3 scripts/workload_study.py --check
+```
+
 ## 音声とフラグ差分の再現例
 
 48 kHzの合成音を短い区間に分け、通常FFTと、8点の幾何Newton分解を組み込んだFFTで周波数の変化を調べました。有限体WHTと複素DFTの違い、精度と処理時間、再現手順を報告にまとめています。[日本語の実験報告](docs/AUDIO_STFT.ja.md) · [English](docs/AUDIO_STFT.md)

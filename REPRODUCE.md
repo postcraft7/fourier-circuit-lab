@@ -51,6 +51,16 @@ python3 scripts/bounded.py --seconds 15 -- python3 scripts/coded_axes_check.py
 python3 scripts/bounded.py --seconds 15 -- python3 scripts/coded_axes_rank.py
 ```
 
+## Reproduce the application decisions
+
+Run `python3 scripts/check_application_results.py` for a single portable check of the original and new evidence. The following individual commands verify each study's samples and source digests. On macOS the same scripts accept `--run` to collect fresh data under `target/` using the installed SDK and offline Rust toolchain. Native workers are capped at 60 seconds and 900 MiB sampled RSS. [Audio protocol and accuracy](docs/AUDIO_BACKENDS.md) · [Image, flags and recursion protocol](docs/WORKLOAD_STUDY.md)
+
+```sh
+python3 scripts/audio_backend_study.py --check
+python3 scripts/audio_limits.py --check
+python3 scripts/workload_study.py --check
+```
+
 ## Audio DSP example
 
 A synthetic 48 kHz STFT tracks a changing tone. The demo compares conventional radix-2 FFT with a hybrid that uses the paper’s geometric Newton factorization in 8-point leaves. The report explains the different bases of finite-field WHT and cyclic complex DFT. [Audio experiment and reproduction](docs/AUDIO_STFT.md) · [日本語](docs/AUDIO_STFT.ja.md)

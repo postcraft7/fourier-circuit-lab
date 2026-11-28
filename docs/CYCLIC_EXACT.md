@@ -4,6 +4,8 @@ English · [日本語](CYCLIC_EXACT.ja.md)
 
 At 256 points, repacking the length-nine child products into length-six products **increased** the circuit from 105,534 gates to 177,886 over the base field, or 168,128 with quadratic-extension children. The classical radix-2 circuit used 2,048. Every circuit returned the same forward DFT on all 256 basis vectors. The experiment exercises recursion in a fixed convolution and identifies an inequality that prevents the paper's asymptotic parameter selection at these sizes. [Raw counts](../results/raw/cyclic-exact.jsonl)
 
+The follow-up screen varies the jet widths at both levels. The best of six two-level candidates used 163,130 gates. It also counts setup and repeated evaluation across all eight candidates. [Bounded cost screen](WORKLOAD_STUDY.md#bounded-recursion-cost-screen)
+
 ## Which construction runs
 
 1. **Start with the cyclic character table.** The map is $y_k=\sum_j x_j q^{jk}$ in natural order, with canonical outputs over $K=\mathbb F_{998244353}$. Its order is invertible. For $n=7,16,32,256$ the program derives $q=3^{(p-1)/n}$ and verifies exact order. In that order the roots are 779057549, 929031873, 452798380, and 476477967. A single axis of size $n>1$ exceeds $n^{1/24}$, so Theorem 8.1 uses its large-axis branch. There are no neighboring fibers to synchronize here. [§8, Theorem 8.1](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/grids.tex)

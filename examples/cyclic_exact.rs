@@ -389,7 +389,53 @@ fn report(n: usize, name: &str, path: Path<'_>) {
         4 * n
     );
 }
+// Enumerate only the packing axes supplied by Axis::new. At the outer
+// level require strict descent in the proof's 6er call. At the inner
+// level allow an occupied operand to shrink even if the proof cannot apply.
+fn candidate_boxes(n: usize) -> impl Iterator<Item = BoxSize> {
+    [(2, 3), (1, 7), (1, 119)]
+        .into_iter()
+        .flat_map(move |(degree, addresses)| {
+            let plane = degree * addresses;
+            ((8 * n).div_ceil(plane)..=9 * n / plane)
+                .filter(move |&jets| {
+                    jets.div_ceil(2) < n && (n - 1) / jets.div_ceil(2) < addresses.div_ceil(2)
+                })
+                .map(move |jets| BoxSize {
+                    degree,
+                    addresses,
+                    jets,
+                })
+        })
+}
+fn screen_recursion() {
+    let n = 256;
+    report(n, "classical", Path::Classic);
+    for outer in candidate_boxes(n).filter(|s| 6 * s.degree * s.jets < n) {
+        let name = format!("outer-{}-{}-{}", outer.degree, outer.jets, outer.addresses);
+        report(n, &name, Path::Packed(&[outer]));
+        for inner in candidate_boxes(outer.jets.div_ceil(2)) {
+            let name = format!(
+                "{name}-inner-{}-{}-{}",
+                inner.degree, inner.jets, inner.addresses
+            );
+            report(n, &name, Path::Packed(&[outer, inner]));
+        }
+    }
+}
+
 fn main() {
+    match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
+        [] => original_cases(),
+        [arg] if arg == "--screen-recursion" => screen_recursion(),
+        _ => {
+            eprintln!("usage: cyclic_exact [--screen-recursion]");
+            std::process::exit(2)
+        }
+    }
+}
+
+fn original_cases() {
     for n in [7, 16, 32, 256] {
         report(n, "classical", Path::Classic);
         report(n, "newton-direct", Path::DirectNewton);
@@ -456,6 +502,6 @@ mod tests {
     }
     #[test]
     fn all_forward_paths_match_every_basis() {
-        main();
+        original_cases();
     }
 }

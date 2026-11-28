@@ -1,9 +1,15 @@
 //! Dependency-free audio STFT demonstration using a conventional radix-2 FFT.
 #[path = "audio_stft/effect_demo.rs"]
 mod effect_demo;
+#[path = "audio_stft/fft.rs"]
+mod fft;
 #[path = "audio_stft/newton.rs"]
 mod newton;
+use fft::{Complex, Fft};
 use newton::Newton;
+#[cfg(target_os = "macos")]
+#[path = "audio_stft/study.rs"]
+mod study;
 
 use std::f64::consts::TAU;
 use std::fs::File;
@@ -19,91 +25,6 @@ const FRAMES: usize = 1 + (RATE - N) / HOP;
 const COVERED: usize = (FRAMES - 1) * HOP + N;
 const SAMPLES: usize = 21;
 const PLOT_BINS: usize = 1 + 2400 * N / RATE;
-
-#[derive(Clone, Copy, Default)]
-struct Complex {
-    re: f64,
-    im: f64,
-}
-
-impl Complex {
-    fn cis(angle: f64) -> Self {
-        let (im, re) = angle.sin_cos();
-        Self { re, im }
-    }
-
-    fn magnitude(self) -> f64 {
-        self.re.hypot(self.im)
-    }
-}
-
-struct Fft {
-    roots: Vec<Complex>,
-}
-
-impl Fft {
-    fn new(len: usize) -> Self {
-        assert!(len.is_power_of_two() && len >= 2);
-        let roots = (0..len / 2)
-            .map(|k| Complex::cis(-TAU * k as f64 / len as f64))
-            .collect();
-        Self { roots }
-    }
-
-    fn apply(&self, x: &mut [Complex], inverse: bool) {
-        self.transform(x, inverse, None);
-    }
-
-    fn transform(&self, x: &mut [Complex], inverse: bool, leaf: Option<&Newton<8>>) {
-        let n = x.len();
-        assert_eq!(n, self.roots.len() * 2);
-        let bits = n.ilog2();
-        for i in 0..n {
-            let j = i.reverse_bits() >> (usize::BITS - bits);
-            if i < j {
-                x.swap(i, j);
-            }
-        }
-        let mut len = 2;
-        if let Some(leaf) = leaf {
-            assert!(!inverse && n >= 8);
-            for group in x.as_chunks_mut::<8>().0 {
-                group.swap(1, 4);
-                group.swap(3, 6);
-                leaf.apply(group);
-            }
-            len = 16;
-        }
-        while len <= n {
-            for block in x.chunks_exact_mut(len) {
-                let (lo, hi) = block.split_at_mut(len / 2);
-                for (k, (a, b)) in lo.iter_mut().zip(hi).enumerate() {
-                    let mut w = self.roots[k * (n / len)];
-                    if inverse {
-                        w.im = -w.im;
-                    }
-                    let re = b.re * w.re - b.im * w.im;
-                    let im = b.re * w.im + b.im * w.re;
-                    *b = Complex {
-                        re: a.re - re,
-                        im: a.im - im,
-                    };
-                    *a = Complex {
-                        re: a.re + re,
-                        im: a.im + im,
-                    };
-                }
-            }
-            len *= 2;
-        }
-        if inverse {
-            for value in x {
-                value.re /= n as f64;
-                value.im /= n as f64;
-            }
-        }
-    }
-}
 
 fn direct_bin(x: &[Complex], k: usize) -> Complex {
     let mut total = Complex::default();
@@ -284,6 +205,14 @@ fn main() -> std::io::Result<()> {
     let arg = args
         .next()
         .expect("usage: audio_stft OUTPUT_CSV | --effect-demo OUTPUT_DIR");
+    if arg == "--backend-study" {
+        #[cfg(target_os = "macos")]
+        return study::run(args);
+        #[cfg(not(target_os = "macos"))]
+        return Err(std::io::Error::other(
+            "--backend-study requires macOS Accelerate",
+        ));
+    }
     if arg == "--effect-demo" {
         let dir = args.next().map(PathBuf::from).expect("missing OUTPUT_DIR");
         assert!(
