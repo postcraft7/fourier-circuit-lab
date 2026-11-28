@@ -6,27 +6,42 @@ English · [日本語](README.ja.md)
 
 Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro and AMD Ryzen 7 5825U · exact arithmetic and floating-point tests.
 
-**Current result.** On this M4 Pro, conventional transforms were fastest for the tested dense WHT and audio workloads. The 2D Newton hybrid beat spatial convolution for wide filters, while a conventional FFT with the same tiling was faster and used less numerical storage. The experiments cover fixed components of the paper’s construction.
+**Current result:** the tested Newton-8 audio hybrid and path-cancellation WHT lose to their conventional controls on both machines. Image convolution, tiling and real-data storage deliver practical benefits, separate from the paper's asymptotic construction.
 
-[Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce)
+| Measured platform | Fastest audio backend | Image study coverage |
+|---|---|---|
+| macOS / Apple M4 Pro | Accelerate/vDSP | vImage, whole-image FFT, tiled real FFT, 2D Newton hybrid |
+| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop |
 
-[Native Windows benchmarks on Ryzen 7 5825U](docs/WINDOWS_BENCHMARK.md) cover FFTW audio, OpenCV image convolution, flag counts and the matched Rust/C++ WHT.
+Both runs use one thread. CPU, OS, compiler and libraries differ; these are complete implementation comparisons, not isolated CPU rankings.
+
+[Audio](#audio) · [Images](#images) · [Flags](#flags) · [Theory and limits](#theory) · [Reproduce](#reproduce) · [Full Windows results](docs/WINDOWS_BENCHMARK.md)
 
 <a name="audio"></a>
 
 ## 1. Audio — choose a backend for the required output
 
-![Full-block median and p99 for three audio FFT backends at 2,048 points, 32 channels, float64](docs/figures/adoption-audio.svg)
+![Audio backends on macOS and Windows: median and p99](docs/figures/platform-audio.svg)
 
-For the measured spectrum-plus-filtered-waveform service, **vDSP is the choice**. All 18 accuracy configurations passed; the hybrid needed 4.25× the vDSP median time in the displayed workload. The 10.667 ms hop budget is not device latency. No audio device or maximum channel-capacity test was performed.
+**For spectrum plus filtered waveform, choose vDSP on Mac and FFTW on Windows.** At 2,048 points, 32 channels and float64, Newton-8 took 4.25× / 4.57× the fastest median on each machine. All 18 accuracy configurations passed on each platform, with zero observed deadline misses in 76,800 blocks each. The 10.667 ms hop budget is not device round-trip latency; maximum channel capacity is unmeasured.
 
-For a separate waveform-only contract (same 513-tap FIR), vDSP overlap-save took 0.917 µs per hop vs. 6.417 µs for direct FIR, with a higher setup cost.
+For the separate waveform-only 513-tap FIR, FFT overlap-save won on reused processing: direct → FFT was 6.417 → 0.917 µs/hop on Mac and 21.100 → 2.100 µs/hop on Windows. FFT setup was more expensive on both.
 
-[Streaming benchmark, precision limits and FIR](docs/AUDIO_BACKENDS.md) · [Listen: dry vs. radio effect](docs/media/fourier-radio-ab.mp3) · [Earlier STFT demo](docs/AUDIO_STFT.md)
+[Mac audio, accuracy and FIR](docs/AUDIO_BACKENDS.md) · [Windows audio and FIR](docs/WINDOWS_BENCHMARK.md#audio-with-fftw) · [Listen: dry vs. radio effect](docs/media/fourier-radio-ab.mp3) · [Earlier STFT](docs/AUDIO_STFT.md)
 
 <a name="images"></a>
 
 ## 2. Images — choose by kernel size and memory budget
+
+### Whole-image baseline: macOS and Windows
+
+![Whole-image convolution timings on both platforms](docs/figures/platform-image.svg)
+
+At 1,024² with a reused 63² kernel, Windows `filter2D` took 25.335 ms, explicit DFT 54.855 ms and the C++ spatial loop 407.643 ms. OpenCV can use DFT internally for large kernels; filter2D is not necessarily a spatial algorithm. Explicit DFT won for the smaller 128² and 512² images at width 63. Both OpenCV paths passed full-pixel validation. Windows timings include Python dispatch.
+
+[Windows size grid, first-use cost and memory](docs/WINDOWS_BENCHMARK.md#image-convolution-with-opencv) · [Original Mac baseline](docs/WORKLOAD_STUDY.md#image-convolution)
+
+### 2D Newton hybrid and tiled optimization: macOS only
 
 ![Whole-image convolution time as the filter grows, with each FFT using 256-square tiles](docs/figures/image-hybrid-crossover.svg)
 
@@ -36,17 +51,19 @@ The Newton-8 hybrid now processes **both image axes**. For a 1,024² image and a
 
 Padding can reverse a deployment choice. At 963² with a 63² filter, the tiled hybrid took **19.37 ms and 7.598 MiB** of numerical data, versus **26.87 ms and 71.090 MiB** for whole-image, full-complex vDSP. Applying the same tiling to packed-real vDSP reduced this to **5.59 ms and 7.590 MiB**.
 
-[Hybrid measurements, memory limits and crossover conditions](docs/IMAGE_HYBRID.md) · [Original spatial and whole-image benchmarks](docs/WORKLOAD_STUDY.md#image-convolution)
+This is a separate measurement session from the original whole-image baseline. The 2D Newton hybrid and matched tiled comparison have not been measured on Windows.
+
+[Hybrid measurements, memory limits and crossover conditions](docs/IMAGE_HYBRID.md)
 
 <a name="flags"></a>
 
 ## 3. Flags — choose by data distribution and requested output
 
-![Exact XOR histogram timing matrix for four cohort types](docs/figures/adoption-flags.svg)
+![Fastest XOR method in each fixture on both machines](docs/figures/platform-flags.svg)
 
-Direct pairs win for small cohorts, sparse counting for eight occupied masks, and classical WHT for the dense 1,024 × 768 fixture. The experimental API now executes just three active transform rows rather than 1,024 padded rows; it still does not beat classical WHT on the dense fixture. For only 37 interaction coefficients, selected direct computation can win at 32 observations while WHT wins at 2,048.
+Both machines give the same choice: direct pairs for tiny or short cohorts, sparse counting for eight occupied masks, and classical WHT for the dense 1,024 × 768 fixture. The active-row API improved from 1,024 padded rows to three, but path cancellation still loses to classical WHT in the dense case. For 37 coefficients from native byte events, direct selection wins at 32 observations and WHT wins at 2,048 on both machines.
 
-[Flag workload, 37-output contract and count guard](docs/WORKLOAD_STUDY.md#flag-counts)
+[Mac all methods, 37 coefficients and count guard](docs/WORKLOAD_STUDY.md#flag-counts) · [Windows flags and WHT](docs/WINDOWS_BENCHMARK.md#exact-wht-and-flag-counts)
 
 <a name="theory"></a>
 
@@ -60,9 +77,9 @@ The preprint gives an asymptotic upper bound of $O_\varepsilon(n(\log n)^{1/2+\v
 | Complex cyclic DFT | Geometric Newton factorization in 8-point forward leaves for audio and both axes of 2D image convolution | Full faster circuit or stable larger leaves at practical precision |
 | Exact cyclic DFT | All 256 basis vectors matched in eight bounded packing candidates | Fewer gates than classical radix-2 or a CPU-time gain |
 
-![Axis calls and time before and after routing cancellation, compared with classical WHT](docs/figures/phase4.svg)
+![Matched WHT on both platforms](docs/figures/platform-wht.svg)
 
-The 24→8 reduction removes work in the reproduced schedule, not from classical WHT (also 8 axes). In the matched-copy benchmark, cancellation remained slower in Rust and C++ with the same 1 KiB scratch plus a plan.
+The 24→8 reduction removes work in the reproduced circuit, not from classical WHT (also 8 axes). Cancellation remains slower in both languages on both machines and needs a plan in addition to the same 1 KiB scratch. [Detailed routing and scratch figure](docs/figures/phase4.svg)
 
 [Matched benchmark](docs/CPP_BENCHMARK.md) · [Derivation](docs/PHASE4_ROUTING.md) · [Recursion gate](docs/LEVEL4_GATE.md) · [Paper vs. CPU](docs/FROM_GATES_TO_RUST.en.md) · [Bounded cyclic gate screen](docs/WORKLOAD_STUDY.md#recursion-screen)
 
@@ -70,17 +87,21 @@ The 24→8 reduction removes work in the reproduced schedule, not from classical
 
 ## 5. Verify and reproduce
 
-From the repository root (Python 3 for saved-evidence checks; Rust/Cargo and C++20 clang++ for builds):
+**Audit archived evidence (both platforms)** — use a Git checkout with the recorded history and run from the repository root; no fresh timing is required.
 
 ```sh
-python3 scripts/check_application_results.py
-cargo test --locked --offline --release --all-targets
-python3 scripts/matched_cpp_rust.py --check
+python scripts/check_application_results.py
+node scripts/application_figures.mjs --check
 ```
 
-Optional figure regeneration uses Node.js without npm packages: `node scripts/application_figures.mjs --check` (or `--write`). This does not run native benchmarks.
+On macOS, use `python3` if needed. Node.js is optional, only for verifying or regenerating figures (`--write`); no npm packages.
 
-[Full reproduction guide](REPRODUCE.md) · [Raw samples](results/raw/) · [Derived metrics](results/derived/) · [Architecture (Japanese)](docs/ARCHITECTURE.md) · [Initial adoption review (historical)](docs/APPLICATION_DECISIONS.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Original benchmark report (Japanese)](docs/BENCHMARK_REPORT.md)
+| Fresh measurements | Instructions |
+|---|---|
+| macOS / Accelerate | [Build and reproduce all Mac experiments](REPRODUCE.md) |
+| Windows / FFTW and OpenCV | [Library setup and PowerShell commands](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows) |
+
+[Raw samples](results/raw/) · [Derived metrics](results/derived/) · [Architecture (Japanese)](docs/ARCHITECTURE.md) · [Initial adoption review (historical)](docs/APPLICATION_DECISIONS.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Original benchmark report (Japanese)](docs/BENCHMARK_REPORT.md)
 
 <a name="有限体上の新しいフーリエ変換の再現研究"></a>
 <a name="phase-4-の追試"></a>

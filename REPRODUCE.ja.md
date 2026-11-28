@@ -2,9 +2,11 @@
 
 [概要](README.ja.md) · [English](REPRODUCE.md)
 
-Windowsネイティブのビルド、ライブラリの準備、再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows)を参照してください。
+Windowsネイティブのビルド、ライブラリの準備、再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.ja.md#reproduce-on-windows)を参照してください。
 
-## クイックスタート：ビルドとオフライン検証
+<a name="クイックスタートビルドとオフライン検証"></a>
+
+## macOSクイックスタート：ビルドとオフライン検証
 
 リポジトリのルートで実行。Apple SiliconのmacOS、Rust/Cargo 1.100.0（Rust 2024 edition）、Apple Clang 21（C++20）、Python 3で確認しました。上流のチェックアウトや外部crate、追加Pythonパッケージは不要です。
 
@@ -35,7 +37,7 @@ node scripts/application_figures.mjs --check
 node scripts/application_figures.mjs --write
 ```
 
-一括検査は `python3 scripts/check_application_results.py`。既存値と今回の標本をPython 3で照合する。次のコマンドは各実験の精度判定・集計・計測元ソースのハッシュを照合する。計測後に変更されたソースは当時のコミットから参照するため、計測時の履歴を含むGitチェックアウトを使う。macOS用の実験はmacOSで `--run` を指定すると、付属SDKとオフラインRustで新しい標本を `target/` に出力する。Windowsの再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.md#reproduce-on-windows)に従う。各ネイティブ実行は60秒を上限とし、RSSを監視して900 MiBで停止する。[音声・精度の条件](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の条件](docs/WORKLOAD_STUDY.ja.md) · [2D Newton混成と逆転条件](docs/IMAGE_HYBRID.ja.md)
+一括検査は `python3 scripts/check_application_results.py`。既存値と今回の標本をPython 3で照合する。次のコマンドは各実験の精度判定・集計・計測元ソースのハッシュを照合する。計測後に変更されたソースは当時のコミットから参照するため、計測時の履歴を含むGitチェックアウトを使う。macOS用の実験はmacOSで `--run` を指定すると、付属SDKとオフラインRustで新しい標本を `target/` に出力する。Windowsの再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.ja.md#reproduce-on-windows)に従う。各ネイティブ実行は60秒を上限とし、RSSを監視して900 MiBで停止する。[音声・精度の条件](docs/AUDIO_BACKENDS.ja.md) · [画像・フラグ・再帰の条件](docs/WORKLOAD_STUDY.ja.md) · [2D Newton混成と逆転条件](docs/IMAGE_HYBRID.ja.md)
 
 ```sh
 python3 scripts/audio_backend_study.py --check

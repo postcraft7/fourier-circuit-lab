@@ -2,6 +2,8 @@
 
 [English](IMAGE_HYBRID.md) · 日本語 · [概要](../README.ja.md#images)
 
+> **計測範囲:** このタイル・2D Newton実験はM4 Proのみ。[Windowsの全画面OpenCV比較](WINDOWS_BENCHMARK.ja.md#image-convolution-with-opencv)とは別実験です。
+
 M4 Proで1,024×1,024画素の画像に63×63の非分離フィルターを繰り返し適用すると、256×256タイルのNewton8混成は **27.92 ms/枚**、速い方の空間法は **194.79 ms/枚** だった。同じタイルを使う通常のRust radix-2は **19.60 ms/枚**、Appleの実数vDSPは **7.88 ms/枚**。広いフィルターではFFT畳み込みに実利がある。一方、8点の計算だけをNewtonに置き換えると、画像・カーネル・タイルを揃えた64条件すべてで、初回も再利用時も時間が増えた。[生の測定標本](../results/raw/image-hybrid.jsonl) · [中央値・四分位・メモリ](../results/derived/image-hybrid.json)
 
 ## カーネルをどこまで広げると順位が変わるか
