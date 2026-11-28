@@ -2,7 +2,7 @@
 
 [English](AUDIO_STFT.md) · 日本語 · [プロジェクト](../README.ja.md)
 
-48 kHzの合成音で、通常の複素radix-2 FFTと、8点の部分変換に論文由来の幾何Newton分解を使うハイブリッドを比較した。両方で同じピークを確認できた。90フレームの中央値は通常版 **1.007 ms**、ハイブリッド **1.921 ms**。この条件では通常版が速かった。
+48 kHzの合成音を短い区間に分け、周波数の変化を追いました。通常の複素radix-2 FFTと、8点の部分変換だけに論文由来の幾何Newton分解を使う実装を比べると、どちらも同じピークを捉えました。90フレームを処理した時間の中央値は、通常版が **1.007 ms**、ハイブリッド版が **1.921 ms** でした。
 
 ![375 Hzの定常音と0.5秒で1000 Hzから1500 Hzへ変わる音のスペクトログラム](audio-stft.svg)
 
@@ -13,7 +13,7 @@
 - 中心時刻0.234667秒では **375 Hzと1007.8125 Hz**（ビン16・43）。1,000 Hzはビンの間にある。
 - 中心時刻0.768000秒では **375 Hzと1500 Hz**（ビン16・64）。1,500 Hzはビン中心にある。
 
-計時には全1,025片側ビンの振幅計算を含む。図・CSVは2.4 kHz以下のハイブリッド出力を表示する。dBFSはピーク振幅1を基準とし、Hann窓のコヒーレントゲインを補正した。[スペクトログラムCSV](../results/raw/audio-stft.csv)
+計測には、非負の周波数に対応する1,025ビンすべての振幅計算を含めています。図とCSVには、ハイブリッド版の出力のうち2.4 kHz以下を載せました。dBFSはピーク振幅1を基準にし、Hann窓による振幅の減衰を補正しています。[スペクトログラムCSV](../results/raw/audio-stft.csv)
 
 ## 有限体WHTとの違い
 
@@ -21,7 +21,7 @@
 
 固定版論文の§§6–8と定理8.1は、幾何評価を通じて複素巡回DFTも含む。上界が数えるのは、任意の体係数を使う厳密な二入力線形ゲート $au+bv$。実WHTの安定性に関する命題は固有の仮定を持ち、一般の複素DFTで別途検証が必要になる。[固定版原論文](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)
 
-今回のハイブリッドは幾何Newton評価を、対角スケーリングと上・下三角Toeplitz積の組合せで実装した。2,048点の最初の3段をフレームあたり256個の8点葉で置き換え、残りはCooley–Tukeyで合成する。較正・再構成に使った逆変換は両方式とも通常radix-2。NextFFTlab v0.2.0のMIT実装を式の照合に用いた。[実装](../examples/audio_stft/newton.rs) · [上流実装](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/nextfft_lab/complex_geometric.py) · [上流精度データ](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/results/complex-geometric-a5.json)
+今回のハイブリッドは幾何Newton評価を、対角スケーリングと上・下三角Toeplitz積の組合せで実装した。2,048点の最初の3段をフレームあたり256個の8点葉で置き換え、残りはCooley–Tukeyで合成する。較正と波形の再構成に使った逆変換は、どちらも通常のradix-2 FFTです。NextFFTlab v0.2.0のMIT実装を式の照合に用いた。[実装](../examples/audio_stft/newton.rs) · [上流実装](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/nextfft_lab/complex_geometric.py) · [上流精度データ](https://github.com/so-s1m0n/NextFFTlab/blob/cf5de0a83461a0df993ef98908bdf969f246dc2f/results/complex-geometric-a5.json)
 
 ## 精度・時間・メモリ
 
@@ -44,7 +44,7 @@ Apple M4 Pro、macOS 26.6.2、Rust 1.100.0 release、1スレッド。各21標本
 
 ## 再現
 
-プロジェクトのルートで実行する。CargoとPython標準ライブラリだけを使う。
+プロジェクトのルートで実行してください。必要なのはCargoとPythonの標準ライブラリだけです。
 
 ```sh
 cargo build --locked --offline --release --example audio_stft

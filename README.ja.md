@@ -2,11 +2,11 @@
 
 [English](README.md) · 日本語
 
-本プロジェクトは、OpenAIが2026年11月24日に公開した論文『The logarithmic exponent of finite Fourier transforms』の一部を、自作コードで再現し検証する独立プロジェクトです。OpenAIの公式実装ではなく、同社の承認を示すものでもありません。
+OpenAIの論文『The logarithmic exponent of finite Fourier transforms』（2026年11月24日公開）をもとに、一部の構成を自作コードで再現し、実行時間とメモリ使用量を調べました。OpenAIの公式実装ではありません。
 
-長さ256の独立な512行に対し、NextFFTlab v0.2.0 の二進テンプレートを Rust で実装した。各値は $\mathbb F_{998244353}$ の標準代表であり、行順はラベル、ラベル内の行、自然二進順のアドレスである。128本ずつの4ブロックは同じ入力の複製ではなく、異なるデータを運ぶ。
+最初に再現したのは、NextFFTlab v0.2.0 の固定サイズのウォルシュ・アダマール変換（WHT）です。有限体 $\mathbb F_{998244353}$ 上で、256点の独立した入力を512本用意しました。入力は128本ずつの4ブロックに分け、ラベル、ブロック内の行、二進添字の順に並べています。
 
-Apple M4 Pro で通常WHTは **0.188 ms**、新方式の元の16段版は **18.772 ms**、上流相当の疎4段版は **1.078 ms**、ラベル間で計算を共有する4段版は **0.898 ms**（各512行の変換時間中央値）。固定ケースで **Level 3** に到達した。独立な直接計算との一致、上流Pythonとの差、再帰に必要な条件を各報告に記載した。
+Apple M4 Proで512本を変換した時間の中央値は、通常WHTが **0.188 ms**、元の16段版が **18.772 ms**、上流実装に相当する疎な4段版が **1.078 ms**、ラベル間で計算を共有する4段版が **0.898 ms** でした。固定サイズでは、再現した回路の演算を減らすという目標（Level 3）に達しました。直接計算との照合、上流Python版との差、再帰に必要な条件は、以下の報告にまとめています。
 
 - [論文のゲートからRustの実測まで：何が減って、何が残ったか](docs/FROM_GATES_TO_RUST.md) · [English](docs/FROM_GATES_TO_RUST.en.md)
 - [計測結果・演算数・判定](docs/BENCHMARK_REPORT.md)
@@ -16,16 +16,16 @@ Apple M4 Pro で通常WHTは **0.188 ms**、新方式の元の16段版は **18.7
 
 ## 実装を選ぶ基準：速度とRAM
 
-M4 Pro・1スレッドで、両言語とも同じ有限体の256点×512独立行を変換し、全出力が一致した。計時には行の入出力コピーを含む。各方式とも入力512 KiB、出力512 KiB、再利用する作業領域1 KiB。計画表は別に数える。
+M4 Proの1スレッドで、Rust版とC++20版に同じ256点×512本の入力を渡しました。全出力は厳密に一致しました。計測には入出力のコピーを含め、各方式で入力512 KiB、出力512 KiB、使い回せる作業用バッファ1 KiBを用意しました。係数や置換を保持する計画表は別に数えています。
 
 | 実装 | 通常WHTの中央値 | 8軸統合版の中央値 | 統合版の追加計画表 |
 |---|---:|---:|---:|
 | Rust | **189.4 µs** | 294.3 µs（所要時間1.55倍） | 1,024 B |
 | C++20 | **132.5 µs** | 220.8 µs（所要時間1.67倍） | 256 B |
 
-- **この条件の実用なら通常WHT。** どちらの言語でも速く、追加の計画表も不要。言語一般の速度差を示すものではない。
-- **論文の構成を研究するなら、旧共有版より統合版。** 別のRust比較では作業領域を1,050,624 B→1,024 B、中央値を0.894→0.296 msに削減した。RAMが減った相手は旧共有版であって、**通常WHTではない**。ここでのRAMは明示的なバッファの大きさで、プロセス全体の使用量とは別。
-- **従来の複素FFTとの比較は別。** 今回の比較相手は有限体上の足し引きを使う古典WHT。複素FFTは出力の基底が異なり、通常は複素回転係数を使う。一般の複素FFTの速度、RAM、数値誤差は未測定。
+- **この条件で実用に使うなら、通常WHTが第一候補です。** 両言語で変換が速く、追加の計画表も不要でした。この測定だけでRustとC++の一般的な優劣は判断できません。
+- **論文の構成を追試するなら、旧共有版より8軸統合版が扱いやすくなりました。** 別のRust実験では、作業用バッファが1,050,624 Bから1,024 Bに減り、時間の中央値も0.894 msから0.296 msに短くなりました。ここでの比較相手は旧共有版です。メモリの数値はバッファの大きさで、プロセス全体の使用量ではありません。
+- **複素FFTとは変換の基底が異なります。** この表の比較相手は、有限体上の加減算を使う通常WHTです。複素FFTは通常、複素回転係数を使います。下の音声例では特定の合成音を測っていますが、一般の複素FFTについて速度、メモリ、数値誤差を検証したわけではありません。
 
 [同条件の速度・メモリ内訳](docs/CPP_BENCHMARK.ja.md) · [相殺による作業領域削減](docs/PHASE4_ROUTING.md)
 
@@ -50,15 +50,15 @@ clang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Werror cpp/matched.cpp -o target/
 python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp --check
 ```
 
-## 音声DSPの例
+## 音声とフラグ差分の再現例
 
-48 kHzの合成音をSTFTに通し、通常FFTと8点の幾何Newton分解を組み込んだハイブリッドを比較した。有限体WHTと複素DFTの基底の違い、精度、処理時間、再現手順を記載した。[日本語の実験報告](docs/AUDIO_STFT.ja.md) · [English](docs/AUDIO_STFT.md)
+48 kHzの合成音を短い区間に分け、通常FFTと、8点の幾何Newton分解を組み込んだFFTで周波数の変化を調べました。有限体WHTと複素DFTの違い、精度と処理時間、再現手順を報告にまとめています。[日本語の実験報告](docs/AUDIO_STFT.ja.md) · [English](docs/AUDIO_STFT.md)
 
-[2つの応用例](docs/TWO_APPLICATIONS.ja.md)に、128点の音声での精度診断と、8-bitフラグの全交差ペアを有限体WHTで数える例を追加した。[English](docs/TWO_APPLICATIONS.md)
+[2つの応用例](docs/TWO_APPLICATIONS.ja.md)では、128点の音声で丸め誤差が増える過程を調べます。もう一つの例では、2群の8ビットフラグから全組み合わせの差分を、有限体WHTで数えます。[English](docs/TWO_APPLICATIONS.md)
 
 ## Rust / C++20 の同条件比較
 
-512行×256点を、同じ1 KiBの作業領域と2回の行転送で計測した。C++20版のビルド・照合・計測は `python3 scripts/matched_cpp_rust.py`。両言語の直接和・基底・境界値を確認するだけなら `--check`。[実測結果と再現手順](docs/CPP_BENCHMARK.ja.md) · [公開用英語要約](docs/PUBLIC_SUMMARY_DRAFT.en.md)
+512行×256点の入力に対し、両方式とも作業用バッファ1 KiBを使い、行の読み込みと書き出しを含めて測りました。ビルドから照合、計測まで実行するには `python3 scripts/matched_cpp_rust.py` を使います。直接計算との一致や基底・境界値の確認だけなら、`--check` を付けてください。[実測結果と再現手順](docs/CPP_BENCHMARK.ja.md) · [公開用英語要約](docs/PUBLIC_SUMMARY_DRAFT.en.md)
 
 ## 2行の混合による再帰条件の検証
 
@@ -98,7 +98,7 @@ python3 scripts/recursion_gate.py
 
 ## 上流Pythonの再現
 
-この作業コピーでは `references/NextFFTlab` と `.venv` を準備済み。新しい作業コピーでは次の手順でこの2つを用意する。既存フォルダへの再cloneは不要。固定コミットのソース、MITライセンス、H8データのApache-2.0個別NOTICEを確認してから実行する。依存環境は [requirements](references/python-requirements.txt) に固定した。
+上流Python版も再現する場合は、次の手順で `references/NextFFTlab` と `.venv` を用意します。同じ版の作業コピーがあれば、取り直す必要はありません。固定コミットのソース、MITライセンス、H8データのApache-2.0個別NOTICEを確認してから実行する。依存環境は [requirements](references/python-requirements.txt) に固定した。
 
 ```sh
 git clone --depth 1 --branch v0.2.0 https://github.com/so-s1m0n/NextFFTlab.git references/NextFFTlab
