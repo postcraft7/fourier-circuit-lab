@@ -176,6 +176,50 @@ pub(super) mod arch {
 pub(super) mod arch {
     use super::Lane;
     use std::arch::x86_64::*;
+    struct Pair<V>(V, V);
+
+    // Group the 128-bit halves so each lane-local shuffle sees consecutive
+    // complex samples. Two unaligned vector loads cover the whole input.
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    unsafe fn load_pairs32(p: *const f32) -> Pair<__m256> {
+        let (a, b) = unsafe { (_mm256_loadu_ps(p), _mm256_loadu_ps(p.add(8))) };
+        let lo = _mm256_permute2f128_ps::<0x20>(a, b);
+        let hi = _mm256_permute2f128_ps::<0x31>(a, b);
+        Pair(
+            _mm256_shuffle_ps::<0x88>(lo, hi),
+            _mm256_shuffle_ps::<0xdd>(lo, hi),
+        )
+    }
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    unsafe fn store_pairs32(p: *mut f32, Pair(re, im): Pair<__m256>) {
+        let lo = _mm256_unpacklo_ps(re, im);
+        let hi = _mm256_unpackhi_ps(re, im);
+        unsafe {
+            _mm256_storeu_ps(p, _mm256_permute2f128_ps::<0x20>(lo, hi));
+            _mm256_storeu_ps(p.add(8), _mm256_permute2f128_ps::<0x31>(lo, hi));
+        }
+    }
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    unsafe fn load_pairs64(p: *const f64) -> Pair<__m256d> {
+        let (a, b) = unsafe { (_mm256_loadu_pd(p), _mm256_loadu_pd(p.add(4))) };
+        let lo = _mm256_permute2f128_pd::<0x20>(a, b);
+        let hi = _mm256_permute2f128_pd::<0x31>(a, b);
+        Pair(_mm256_unpacklo_pd(lo, hi), _mm256_unpackhi_pd(lo, hi))
+    }
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    unsafe fn store_pairs64(p: *mut f64, Pair(re, im): Pair<__m256d>) {
+        let lo = _mm256_unpacklo_pd(re, im);
+        let hi = _mm256_unpackhi_pd(re, im);
+        unsafe {
+            _mm256_storeu_pd(p, _mm256_permute2f128_pd::<0x20>(lo, hi));
+            _mm256_storeu_pd(p.add(4), _mm256_permute2f128_pd::<0x31>(lo, hi));
+        }
+    }
+
     vector!(
         F32,
         __m256,
@@ -188,7 +232,10 @@ pub(super) mod arch {
         _mm256_sub_ps,
         _mm256_mul_ps,
         |s, a, b| _mm256_fmadd_ps(a, b, s),
-        |s, a, b| _mm256_fnmadd_ps(a, b, s)
+        |s, a, b| _mm256_fnmadd_ps(a, b, s),
+        load_pairs32,
+        store_pairs32,
+        Pair
     );
     vector!(
         F64,
@@ -202,6 +249,9 @@ pub(super) mod arch {
         _mm256_sub_pd,
         _mm256_mul_pd,
         |s, a, b| _mm256_fmadd_pd(a, b, s),
-        |s, a, b| _mm256_fnmadd_pd(a, b, s)
+        |s, a, b| _mm256_fnmadd_pd(a, b, s),
+        load_pairs64,
+        store_pairs64,
+        Pair
     );
 }
