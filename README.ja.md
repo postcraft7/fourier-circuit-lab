@@ -12,7 +12,7 @@
 
 OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まり、NextFFTlab v0.2.0を実装の参照とした非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
 
-[すぐ試す](#quickstart) · [実測結果](#benchmarks) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [開発支援](#support)
+[すぐ試す](#quickstart) · [実測結果](#benchmarks) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [BTCで開発支援](#support)
 
 <a name="quickstart"></a>
 
@@ -159,9 +159,6 @@ fn main() {
 
 Star、再現実験、Issue、PRが研究の支えになります。金銭的な支援も任意で受け付けます。支援の有無で利用条件は変わりません。
 
-<details>
-<summary>BTCで実験・開発を支援する（任意）</summary>
-
 **Bitcoin (BTC) — Bitcoinメインネットのみ**
 
 ```text
@@ -171,8 +168,6 @@ Star、再現実験、Issue、PRが研究の支えになります。金銭的な
 <img src="docs/media/bitcoin-donation.svg" width="148" height="148" alt="上記Bitcoinメインネット受取アドレスのQRコード">
 
 送金前にネットワークとアドレスを照合してください。他の暗号資産や別ネットワークからは送らないでください。
-
-</details>
 
 ## 引用・謝辞・ライセンス
 
