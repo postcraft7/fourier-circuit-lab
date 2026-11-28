@@ -2,6 +2,8 @@
 
 [概要](README.ja.md) · [English](REPRODUCE.md)
 
+**最新のM4 Proデータフロー最適化の再現:** [順変換・音声・画像・WHT・生標本の測定手順](docs/FFT_DATAFLOW.ja.md#再現)。初期実験・Phase 5とは区別してください。最新Windowsの実機計時は未実施です。
+
 Windowsネイティブのビルド、ライブラリの準備、再計測は[Windows版の再現手順](docs/WINDOWS_BENCHMARK.ja.md#reproduce-on-windows)を参照してください。
 
 <a name="クイックスタートビルドとオフライン検証"></a>
