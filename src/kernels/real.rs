@@ -20,6 +20,18 @@ fn pair_group<V: Lane>(
         Some((l, h)) => (V::load_complex(l), V::load_complex(h)),
         None => (V::load_complex(lo), V::load_complex(hi)),
     };
+    store_pair::<V>(lo, hi, roots, a, b, source.is_some());
+}
+
+#[inline(always)]
+fn store_pair<V: Lane>(
+    lo: &mut [C<V::S>],
+    hi: &mut [C<V::S>],
+    roots: &[C<V::S>],
+    a: C<V>,
+    b: C<V>,
+    inverse: bool,
+) {
     let b = C {
         re: b.re.reversed(),
         im: b.im.reversed(),
@@ -29,7 +41,7 @@ fn pair_group<V: Lane>(
         im: a.im.add(b.im),
     };
     let mut root = V::load_complex(roots);
-    if source.is_some() {
+    if inverse {
         root.im = V::splat(V::S::default()).sub(root.im);
     }
     let t = leaf::mul(diff, root);
@@ -99,6 +111,54 @@ pub(super) fn bin_pairs<V: Lane>(z: &mut [C<V::S>], roots: &[C<V::S>], source: O
     }
 }
 
+#[inline(always)]
+fn product_block<V: Lane>(
+    lo: &mut [C<V::S>],
+    hi: &mut [C<V::S>],
+    roots: &[C<V::S>],
+    low: BinHalves<'_, V::S>,
+    high: BinHalves<'_, V::S>,
+) {
+    let a = leaf::mul(V::load_complex(low.0), V::load_complex(low.1));
+    let b = leaf::mul(V::load_complex(high.0), V::load_complex(high.1));
+    store_pair::<V>(lo, hi, roots, a, b, true);
+}
+
+#[inline(always)]
+pub(super) fn bin_product<V: Lane>(
+    z: &mut [C<V::S>],
+    roots: &[C<V::S>],
+    x: &[C<V::S>],
+    w: &[C<V::S>],
+) {
+    let count = roots.len();
+    let m = z.len();
+    let (lo, hi) = z.split_at_mut(1 + count);
+    let end = count / V::WIDTH * V::WIDTH;
+    for i in (0..end).step_by(V::WIDTH) {
+        let low = 1 + i;
+        let high = m + 1 - low - V::WIDTH;
+        product_block::<V>(
+            &mut lo[low..],
+            &mut hi[high - (1 + count)..],
+            &roots[i..],
+            (&x[low..], &w[low..]),
+            (&x[high..], &w[high..]),
+        );
+    }
+    for i in end..count {
+        let low = 1 + i;
+        let high = m - low;
+        product_block::<Scalar<V::S>>(
+            &mut lo[low..],
+            &mut hi[high - (1 + count)..],
+            &roots[i..],
+            (&x[low..], &w[low..]),
+            (&x[high..], &w[high..]),
+        );
+    }
+}
+
 // Complex<T> is repr(C) with two consecutive T fields, just like [T; 2].
 // The views keep the length, alignment, lifetime and unique borrow of the pairs.
 fn packed<T>(pairs: &[[T; 2]]) -> &[C<T>] {
@@ -113,16 +173,28 @@ fn packed_mut<T>(pairs: &mut [[T; 2]]) -> &mut [C<T>] {
 pub struct RealPlan<T: KernelFloat> {
     n: usize,
     channels: usize,
-    fft: LengthPlan<T>,
     layout: Layout<T>,
 }
 
-enum Layout<T> {
+enum Layout<T: KernelFloat> {
+    Short {
+        forward: super::ShortForward<T>,
+        inverse: super::ShortInverse<T>,
+    },
+    Folded {
+        forward: super::FoldedForward<T>,
+        inverse: super::FoldedInverse<T>,
+        roots: Vec<[C<T>; 3]>,
+    },
     Even {
+        fft: LengthPlan<T>,
         roots: Vec<C<T>>,
         pairs: BinPairs<T>,
+        product: super::BinProduct<T>,
+        short_inverse: Option<super::ShortInverse<T>>,
     },
     Odd {
+        fft: LengthPlan<T>,
         work: Vec<C<T>>,
     },
 }
@@ -140,6 +212,33 @@ impl<T: KernelFloat> RealPlan<T> {
             .ok_or("channel dimensions overflow")?;
         std::alloc::Layout::array::<T>(samples).map_err(|_| "sample dimensions overflow")?;
         std::alloc::Layout::array::<C<T>>(bins).map_err(|_| "spectrum dimensions overflow")?;
+        let dispatch = T::dispatch(cpu);
+        let extra = (dispatch.extra)();
+        let vector_batch = dispatch.width > 1 && channels >= dispatch.width;
+        if n.is_power_of_two() && (2..=if vector_batch { 32 } else { 16 }).contains(&n) {
+            return Ok(Self {
+                n,
+                channels,
+                layout: Layout::Short {
+                    forward: extra.short_forward,
+                    inverse: extra.short_inverse,
+                },
+            });
+        }
+        if (32..=128).contains(&n) && n.is_power_of_two() && (2..=4).contains(&dispatch.width) {
+            let roots = (1..=n / 8)
+                .map(|q| std::array::from_fn(|i| C::cis(TAU * (q * (i + 1)) as f64 / n as f64)))
+                .collect();
+            return Ok(Self {
+                n,
+                channels,
+                layout: Layout::Folded {
+                    forward: extra.folded_forward,
+                    inverse: extra.folded,
+                    roots,
+                },
+            });
+        }
         let even = n.is_multiple_of(2);
         let len = if even { n / 2 } else { n };
         std::alloc::Layout::array::<C<T>>(len).map_err(|_| "FFT workspace overflows")?;
@@ -155,37 +254,47 @@ impl<T: KernelFloat> RealPlan<T> {
                 })
                 .collect();
             Layout::Even {
+                fft,
                 roots,
-                pairs: T::dispatch(cpu).bin_pairs,
+                pairs: dispatch.bin_pairs,
+                product: extra.product,
+                short_inverse: (n == 32).then_some(extra.short_inverse),
             }
         } else {
             Layout::Odd {
+                fft,
                 work: vec![C::default(); len],
             }
         };
         Ok(Self {
             n,
             channels,
-            fft,
             layout,
         })
     }
 
     pub fn heap_bytes(&self) -> usize {
-        self.fft.heap_bytes()
-            + match &self.layout {
-                Layout::Even { roots, .. } => size_of_val(roots.as_slice()),
-                Layout::Odd { work } => size_of_val(work.as_slice()),
-            }
+        match &self.layout {
+            Layout::Short { .. } => 0,
+            Layout::Folded { roots, .. } => size_of_val(roots.as_slice()),
+            Layout::Even { fft, roots, .. } => fft.heap_bytes() + size_of_val(roots.as_slice()),
+            Layout::Odd { fft, work } => fft.heap_bytes() + size_of_val(work.as_slice()),
+        }
     }
 
     pub fn forward(&mut self, time: &[T], freq: &mut [C<T>]) {
         let m = self.n / 2;
         assert_eq!(time.len(), self.n * self.channels);
         assert_eq!(freq.len(), (m + 1) * self.channels);
-        let (roots, pairs) = match &mut self.layout {
-            Layout::Even { roots, pairs } => (roots, pairs),
-            Layout::Odd { work } => {
+        let (fft, roots, pairs) = match &mut self.layout {
+            Layout::Short { forward, .. } => return unsafe { forward(self.n, time, freq) },
+            Layout::Folded { forward, roots, .. } => {
+                return unsafe { forward(self.n, time, freq, roots) };
+            }
+            Layout::Even {
+                fft, roots, pairs, ..
+            } => (fft, roots, pairs),
+            Layout::Odd { fft, work } => {
                 for (x, y) in time.chunks_exact(self.n).zip(freq.chunks_exact_mut(m + 1)) {
                     for (z, &v) in work.iter_mut().zip(x) {
                         *z = C {
@@ -193,7 +302,7 @@ impl<T: KernelFloat> RealPlan<T> {
                             im: T::default(),
                         };
                     }
-                    self.fft.forward(work);
+                    fft.forward(work);
                     y.copy_from_slice(&work[..=m]);
                     y[0].im = T::default();
                 }
@@ -201,8 +310,7 @@ impl<T: KernelFloat> RealPlan<T> {
             }
         };
         for (x, y) in time.chunks_exact(2 * m).zip(freq.chunks_exact_mut(m + 1)) {
-            self.fft
-                .forward_from(packed(x.as_chunks::<2>().0), &mut y[..m]);
+            fft.forward_from(packed(x.as_chunks::<2>().0), &mut y[..m]);
             let dc = y[0];
             y[0] = C {
                 re: dc.re + dc.im,
@@ -223,24 +331,35 @@ impl<T: KernelFloat> RealPlan<T> {
         let m = self.n / 2;
         assert_eq!(time.len(), self.n * self.channels);
         assert_eq!(freq.len(), (m + 1) * self.channels);
-        let (roots, pairs) = match &mut self.layout {
-            Layout::Even { roots, pairs } => (roots, pairs),
-            Layout::Odd { work } => {
+        let (fft, roots, pairs) = match &mut self.layout {
+            Layout::Short { inverse, .. } => return unsafe { inverse(self.n, freq, time) },
+            Layout::Folded { inverse, roots, .. } => {
+                return unsafe { inverse(self.n, freq, time, roots) };
+            }
+            Layout::Even {
+                short_inverse: Some(short),
+                ..
+            } => return unsafe { short(self.n, freq, time) },
+            Layout::Even {
+                fft, roots, pairs, ..
+            } => (fft, roots, pairs),
+            Layout::Odd { fft, work } => {
+                let norm = T::from_f64(1. / self.n as f64);
                 for (y, x) in freq.chunks_exact(m + 1).zip(time.chunks_exact_mut(self.n)) {
                     work[0] = C {
                         re: y[0].re,
                         im: T::default(),
                     };
                     for (k, &z) in y.iter().enumerate().skip(1) {
-                        work[k] = z;
-                        work[self.n - k] = C {
+                        work[self.n - k] = z;
+                        work[k] = C {
                             re: z.re,
                             im: -z.im,
                         };
                     }
-                    self.fft.inverse(work);
+                    fft.forward(work);
                     for (v, z) in x.iter_mut().zip(&*work) {
-                        *v = z.re;
+                        *v = z.re * norm;
                     }
                 }
                 return;
@@ -260,7 +379,57 @@ impl<T: KernelFloat> RealPlan<T> {
                 };
             }
             unsafe { pairs(z, roots, Some(&y[..m])) };
-            self.fft.inverse(z);
+            fft.inverse(z);
+        }
+    }
+
+    // The prepared-filter API owns bins and can overwrite them on the fallback.
+    pub(super) fn inverse_filtered(
+        &mut self,
+        bins: &mut [C<T>],
+        response: &[C<T>],
+        time: &mut [T],
+    ) {
+        debug_assert_eq!(self.channels, 1);
+        debug_assert_eq!(bins.len(), self.n / 2 + 1);
+        debug_assert_eq!(response.len(), bins.len());
+        debug_assert_eq!(time.len(), self.n);
+        let mul = |a: C<T>, b: C<T>| C {
+            re: a.re * b.re - a.im * b.im,
+            im: a.re * b.im + a.im * b.re,
+        };
+        if let Layout::Even {
+            fft,
+            roots,
+            product,
+            ..
+        } = &mut self.layout
+        {
+            let m = self.n / 2;
+            let dc = bins[0].re * response[0].re;
+            let ny = bins[m].re * response[m].re;
+            let half = T::from_f64(0.5);
+            let z = packed_mut(time.as_chunks_mut::<2>().0);
+            z[0] = C {
+                re: (dc + ny) * half,
+                im: (dc - ny) * half,
+            };
+            if m.is_multiple_of(2) {
+                let v = mul(bins[m / 2], response[m / 2]);
+                z[m / 2] = C {
+                    re: v.re,
+                    im: -v.im,
+                };
+            }
+            unsafe {
+                product(z, roots, bins, response);
+            }
+            fft.inverse(z);
+        } else {
+            for (z, &w) in bins.iter_mut().zip(response) {
+                *z = mul(*z, w);
+            }
+            self.inverse(bins, time);
         }
     }
 }
