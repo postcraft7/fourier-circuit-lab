@@ -129,7 +129,6 @@ The long-term goal is a **circuit-to-CPU optimization lab** that searches comput
 
 | Research direction | Potential engineering benefit |
 |---|---|
-| Extend the size and precision sweeps to native Windows AVX2 | Find winning regions and select a safe backend |
 | Test learned WHT axis orders on other CPUs and explore FFT layouts | Reduce cache pressure, memory traffic and workspace |
 | Fuse transforms with surrounding audio/image stages | Reduce end-to-end compute and intermediate buffers |
 | Code generation, larger exact circuits and saving recursion | Test when the mathematical savings become CPU savings |
@@ -140,7 +139,7 @@ These are research targets, not claims of delivered speed, energy savings or dev
 
 ## Reproduce, challenge, contribute
 
-The size sweep was measured on M4 Pro. All 44 tests passed in both debug and release, including independent FFT and exact WHT checks. Audio was checked against 70-digit references and every pixel across 65 image geometries was compared. Fourteen x86-64 integration tests passed with AVX2/FMA under Rosetta. The Windows GNU targets passed cross-target type checks. Native Ryzen 7 5825U timings are available for earlier implementations and pending for this one.
+The size sweep, audio streaming and exact WHT studies ran natively on M4 Pro and Ryzen 7 5825U. Debug and release each passed 44 tests on Mac and 42 on Windows. The test sets include platform-specific backends. [Native Windows results and commands](docs/TRANSFORM_RANGE.md#windows-measurements)
 
 | Find | Read |
 |---|---|

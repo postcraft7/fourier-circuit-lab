@@ -109,6 +109,46 @@ Apple M4 Proの倍精度実数順変換では、128～524,288点の連続する1
 
 256点WHTでは古典順→反射順のサイクル中央値が、7行で **5,153 → 5,472**、32行で **21,686 → 20,023**、512行で **374,049 → 355,355**。512行では命令数も2,682,628 → 2,520,480に減った。端数を含む7行では古典順が有利で、同じ数の法加減算でも負荷と実行順序の組み合わせで順位が入れ替わる。[WHTカウンタの全標本](../results/raw/wht-range-counters.jsonl) · [計測コード](../examples/fft_counters.rs)
 
+<a name="windows-measurements"></a>
+
+## Windowsの実測結果
+
+2026年11月29日（JST）、Ryzen 7 5825U、Windows 11 Pro 26H2、AC接続、バランス電源プランで計測した。Rust/Cargo 1.100.0、`x86_64-pc-windows-gnu`、通常のreleaseビルド、1スレッドを使用。Macと同じ長さ・精度・方向・反復数で、PR #11のマージコミット `1de558c` と今回版を同じハーネスで比較した。単体FFTの外部実装はRealFFT 3.5.0とRustFFT 6.4.1、2,048点の音声ストリームの外部実装はFFTW 3.3.11。上記のInstrumentsとDarwinのカウンタはMacで取得した。 [計測環境とコミット](../results/raw/fft-range-windows-env.json)
+
+### サイズ別の実数FFT
+
+倍精度の順変換、µs/変換。各プロセスで実行順を回した8バッチの中央値を求め、さらに独立4プロセス間の中央値を取った。今回のNewton8は表の4長でPR #11より短かった。2冪の15長・2精度・両方向の全60条件では、RealFFTの中央値がNewton8を下回った。 [2冪の全標本](../results/raw/fft-range-windows-powers.jsonl)
+
+| 実数点数 | PR #11 Newton8 | 今回のNewton8 | 今回の通常FFT | RealFFT |
+| ---: | ---: | ---: | ---: | ---: |
+| 2,048 | 9.105 | 2.788 | 2.754 | 2.746 |
+| 8,192 | 41.942 | 17.291 | 17.625 | 14.119 |
+| 65,536 | 435.077 | 216.048 | 238.242 | 177.002 |
+| 1,048,576 | 11,941.025 | 6,966.400 | 6,544.775 | 6,200.600 |
+
+非2冪の17長では両精度・両方向の全出力が照合に合格した。Newton8の中央値がRealFFTより短かったのは、68条件のうち7点の単精度順と65,537点の倍精度逆の2条件。2冪と非2冪を合わせた今回版Newton8の最大相対L2誤差は、単精度で約2.60×10⁻⁷、倍精度で約2.15×10⁻¹⁵だった。 [非2冪の全標本](../results/raw/fft-range-windows-other.jsonl)
+
+任意長FFTの初期実装 `4f65799` と別に比較すると、255点・倍精度順のNewton8は24.234 µsから3.388 µsに短縮した。4,410点では109.610 µsから110.158 µsに変わった。 [短い葉の比較標本](../results/raw/fft-range-windows-small-kernels.jsonl)
+
+### 音声ストリーム
+
+48 kHzの全処理を含む1ホップのp50 / p99（µs）。p50は独立4プロセスの中央値の中央値、p99は各512ホップを合わせた2,048標本の99パーセンタイル。全区間で期限超過0回、計時中のRustヒープ確保0回。波形とスペクトルの精度検査にも合格した。計時区間外にあるFFTW計画の作成と解放を直列化した版で再計測した。 [全タイミングとDecimal照合](../results/raw/fft-range-windows-audio.jsonl) · [FFTWのスレッド安全性](https://fftw.org/fftw3_doc/Thread-safety.html)
+
+| 窓長・精度・チャンネル | Newton8 | 通常FFT | FFTW |
+| --- | ---: | ---: | ---: |
+| 480・f32・2 ch | 11.500 / 17.100 | 11.450 / 13.700 | — |
+| 960・f64・6 ch | 67.450 / 95.800 | 67.200 / 96.200 | — |
+| 1,000・f64・3 ch | 46.750 / 78.200 | 46.700 / 60.700 | — |
+| 2,048・f64・32 ch | 443.600 / **588.400** | 448.225 / 614.500 | **432.050** / 611.000 |
+
+### 厳密WHT
+
+256点×512行の`Auto`では、固定隣接147.475 µs、固定反射141.375 µs、探索順145.825 µsだった。軸順の探索には中央値19.986 msを要した。別途 `phase5` でPR #11と対にして計測した固定順の中央値は、隣接が114.100 µsから144.100 µs、反射が109.600 µsから138.800 µsに増えた。
+
+65,536点では固定反射順の合成が **118.563 µs** で最短だった。探索順の合成は127.388 µs、探索の準備は16.668 ms、通常の16段WHTは196.950 µsだった。`Auto`とスカラーの両方で全係数が厳密一致した。 [5プロセスの軸順・PR #11の対照](../results/raw/wht-axis-schedules-windows.jsonl)
+
+Windowsネイティブのデバッグ・リリースで各42テストが通過した。画像65形状は2方式とも全画素が合格し、最大絶対誤差は2.39×10⁻⁷以下。音声の追加回帰検査12条件も合格した。 [Windowsの画像・音声回帰検査ログ](../results/raw/fft-range-windows-validation.jsonl)
+
 ## 再現とWindows実測
 
 Gitのチェックアウト、Rust、Python 3を使う。WindowsではPowerShellで次を実行できる。2つのビルドを同じハーネス、同じCargo.lockで作り、作業ツリーを切り替えずに基準コミットと比較する。外部比較用クレートの初回取得にはネットワークを使用する。出力ファイル名は実行ごとに新しくする。
@@ -117,8 +157,10 @@ Gitのチェックアウト、Rust、Python 3を使う。WindowsではPowerShell
 cargo test --locked --release --all-targets
 python scripts/fft_range.py --build-baseline 1de558c --out target/ryzen-fft-powers.jsonl --rounds 8 --points 1048576
 python scripts/fft_range.py --build-baseline 1de558c --sizes 7,15,17,31,63,96,127,255,257,480,960,1000,1009,1536,4410,48000,65537 --out target/ryzen-fft-other.jsonl --rounds 8 --points 262144
+python scripts/fft_range.py --build-baseline 4f65799 --sizes 7,15,63,255,4410 --methods newton8 --direction forward --out target/ryzen-fft-small-kernels.jsonl --rounds 8 --points 262144
 python scripts/fft_range.py --summarize target/ryzen-fft-powers.jsonl
-python scripts/wht_schedule_study.py --out target/ryzen-wht.jsonl
+git worktree add --detach target/wht-pr11 9c72b0139ab06e91e63c9bc862b402e4dfb78704
+python scripts/wht_schedule_study.py --previous target/wht-pr11 --out target/ryzen-wht.jsonl
 ```
 
 リリースビルドで音声の窓・順逆FFT・EQ・重畳加算までを比較するには、同じチェックアウトで次を実行する。
@@ -128,7 +170,15 @@ cargo build --locked --release --example audio_stft
 python -B scripts/audio_range.py --binary target/release/examples/audio_stft.exe --out target/ryzen-audio.jsonl
 ```
 
-Windowsで上記のFFT・WHT・音声比較にFFTWは不要。FFTWも音声比較に加える場合は `--features fftw` でビルドし、音声スクリプトに `--control fftw` を渡す。Apple固有のvDSPはmacOSで比較に加える。Ryzen 7 5825Uのネイティブ時間は別PCでの測定対象である。Macで音声とカウンタを再現するコマンドは以下のとおり。基準カウンタを重ねる場合は、PR #11のチェックアウトにも現行の `examples/fft_counters.rs` をコピーして同じ設定でビルドし、スクリプトに `--baseline <基準の実行ファイル>` を渡す。
+Windowsで上記のFFT・WHT・音声比較にFFTWは不要。今回の音声実測と同じくFFTWを加える場合は、導入手順に従って変数 `$fftw` をUCRT64のディレクトリに設定し、次を実行する。 [WindowsでのFFTW導入](WINDOWS_BENCHMARK.ja.md#reproduce-on-windows)
+
+```powershell
+$env:Path = "$fftw\bin;$env:Path"
+cargo rustc --locked --release --example audio_stft --features fftw -- "-Lnative=$fftw/lib"
+python -B scripts/audio_range.py --binary target/release/examples/audio_stft.exe --control fftw --out target/ryzen-audio-fftw.jsonl
+```
+
+Macで音声とカウンタを再現するコマンドは以下のとおり。基準カウンタを重ねる場合は、PR #11のチェックアウトにも現行の `examples/fft_counters.rs` をコピーして同じ設定でビルドし、スクリプトに `--baseline <基準の実行ファイル>` を渡す。
 
 ```sh
 cargo build --locked --release --example audio_stft --example fft_counters

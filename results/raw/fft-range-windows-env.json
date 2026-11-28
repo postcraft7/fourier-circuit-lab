@@ -1,0 +1,34 @@
+{
+  "started_utc": "2026-11-28T15:34:46.411957+00:00",
+  "candidate_commit": "4d66afebf1c9efacc77b941b7654c54199bb3d04",
+  "main_commit": "0dc00507413e6819a9519320a55ac60b9a817b21",
+  "cpu": "AMD Ryzen 7 5825U with Radeon Graphics",
+  "arch": "AMD64",
+  "logical_processors": 16,
+  "os": {
+    "EditionID": "Professional",
+    "DisplayVersion": "26H2",
+    "CurrentBuildNumber": "26300",
+    "UBR": 10075
+  },
+  "os_visible_memory_bytes": 16474030080,
+  "ac_online": true,
+  "power_scheme": "381b4222-f694-41f0-9685-ff5bb260df2e",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-pc-windows-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "rustflags": "",
+  "threads": 1,
+  "fftw": "3.3.11 (MSYS2 UCRT64 3.3.11-2)",
+  "realfft": "3.5.0",
+  "rustfft": "6.4.1",
+  "audio_candidate_commit": "cafb04fed590c96c22ea11e83cda54ae060525c0",
+  "validation_candidate_commit": "cafb04fed590c96c22ea11e83cda54ae060525c0",
+  "archives_sha256": {
+    "fft-range-windows-audio.jsonl": "67779e77b552ae18ed18122b4460b698a4062beac647a3b49a5c97ffad09d755",
+    "fft-range-windows-other.jsonl": "e77bbaa3d166a07ba9f650320838db0a07c6f3479f92866248cccd6774630d18",
+    "fft-range-windows-powers.jsonl": "dbceebe6d526e9bd62060b32b43515a099c3c64ea8c5ea1e993dc6eaa3320792",
+    "fft-range-windows-small-kernels.jsonl": "c08f9ec6b9fb15b8aeb8cc5c96c0e37944e8fb680f98232a397b2f2b0cb47a1e",
+    "fft-range-windows-validation.jsonl": "608b3e27c6b1f1276e20c1d6e6556a507c9c24af1959bde6f9fb3b0908a1eef9",
+    "wht-axis-schedules-windows.jsonl": "ac827eb8d39e6c4c77cbe559c8ab2b8c105d56db1dbd1a3fe312ff179bdf1ad6"
+  }
+}
