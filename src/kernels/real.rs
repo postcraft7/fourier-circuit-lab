@@ -220,14 +220,7 @@ impl<T: KernelFloat> RealPlan<T> {
         let dispatch = T::dispatch(cpu);
         let extra = (dispatch.extra)();
         if (3..=17).contains(&n) && n % 2 == 1 {
-            let h = n / 2;
-            let width = h.next_multiple_of(dispatch.width);
-            // Padded columns allow a full SIMD load in the last output group.
-            let roots = (1..=h)
-                .flat_map(|j| {
-                    (1..=width).map(move |k| C::cis(-TAU * ((j * k) % n) as f64 / n as f64))
-                })
-                .collect();
+            let roots = super::short_odd::weights(n, dispatch.width);
             return Ok(Self {
                 n,
                 channels,

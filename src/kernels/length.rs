@@ -40,6 +40,7 @@ fn scale<T: Real>(a: C<T>, w: T) -> C<T> {
 pub(super) enum LengthPlan<T: KernelFloat> {
     Power(Plan<T>),
     Coprime(usize, super::CoprimeRows<T>),
+    ShortOdd(Vec<C<T>>, super::OddComplex<T>),
     Short(Vec<C<T>>),
     Mixed(Box<Mixed<T>>),
     Convolution(Box<Convolution<T>>),
@@ -59,6 +60,13 @@ impl<T: KernelFloat> LengthPlan<T> {
                 (0..n).map(|j| C::cis(-TAU * j as f64 / n as f64)).collect(),
             ));
         }
+        if matches!(n, 11 | 13 | 17) {
+            let d = T::dispatch(cpu);
+            return Ok(Self::ShortOdd(
+                super::short_odd::weights(n, d.width),
+                (d.extra)().odd_complex,
+            ));
+        }
         if n.is_power_of_two() {
             return Ok(Self::Power(Plan::new(n, alg, Variant::Fused, cpu)?));
         }
@@ -72,7 +80,7 @@ impl<T: KernelFloat> LengthPlan<T> {
         match self {
             Self::Power(p) => p.heap_bytes(),
             Self::Coprime(..) => 0,
-            Self::Short(roots) => size_of_val(roots.as_slice()),
+            Self::Short(roots) | Self::ShortOdd(roots, _) => size_of_val(roots.as_slice()),
             Self::Mixed(p) => {
                 size_of_val(p.as_ref())
                     + p.inner.heap_bytes()
@@ -107,6 +115,7 @@ impl<T: KernelFloat> LengthPlan<T> {
     pub(super) fn apply<const INVERSE: bool>(&mut self, out: &mut [C<T>], source: Option<&[C<T>]>) {
         match self {
             Self::Coprime(n, run) => unsafe { run(*n, source, out, INVERSE) },
+            Self::ShortOdd(w, run) => unsafe { run(source, out, w, INVERSE) },
             Self::Power(p) => match source {
                 Some(x) if INVERSE => p.inverse_from(x, out),
                 Some(x) => p.forward_from(x, out),
@@ -328,7 +337,7 @@ impl<T: KernelFloat> Convolution<T> {
     fn new(n: usize, alg: Algorithm, cpu: Cpu) -> Result<Self, &'static str> {
         // For these Fermat primes, 3 generates all nonzero indices. Rader
         // takes a length-(n-1) cyclic convolution, which is already dyadic.
-        let (index, mut spectrum) = if matches!(n, 17 | 257 | 65537) {
+        let (index, mut spectrum) = if matches!(n, 257 | 65537) {
             let order: Vec<_> = std::iter::successors(Some(1), |&p| Some((3 * p) % n))
                 .take(n - 1)
                 .collect();

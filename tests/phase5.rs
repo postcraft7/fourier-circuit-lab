@@ -171,12 +171,14 @@ fn real_endpoints_and_inverse_of_arbitrary_bins() {
                     assert!((got - sum / n as f64).abs() < 2e-12);
                 }
             }
-            assert_eq!(
-                plan.heap_bytes(),
-                RealPlan::<f64>::new(n, 1, Newton8, cpu)
-                    .unwrap()
-                    .heap_bytes()
-            );
+            let lanes = Plan::<f64>::new(n, Newton8, Fused, cpu).unwrap().lanes();
+            if n == 32 && lanes > 1 && channels >= lanes {
+                // This batch runs its independent rows entirely in registers.
+                assert_eq!(plan.heap_bytes(), 0);
+            } else {
+                let single = RealPlan::<f64>::new(n, 1, Newton8, cpu).unwrap();
+                assert_eq!(plan.heap_bytes(), single.heap_bytes());
+            }
         }
     }
 }

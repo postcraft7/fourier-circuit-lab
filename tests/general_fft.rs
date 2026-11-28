@@ -152,7 +152,7 @@ fn multidimensional_dfts_match_the_definition() {
 fn complex_lengths_and_batched_paths() {
     for cpu in [Cpu::Scalar, Cpu::Auto] {
         for n in [
-            1, 2, 3, 4, 5, 6, 7, 8, 11, 16, 22, 32, 49, 64, 77, 128, 243, 257, 512, 1024,
+            1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 16, 17, 22, 32, 49, 64, 77, 128, 243, 257, 512, 1024,
         ] {
             let mut p = ComplexPlan::<f64>::new(n, ALG, cpu).unwrap();
             let mut src = vec![C::default(); n * 3];

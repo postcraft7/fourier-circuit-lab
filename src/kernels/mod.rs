@@ -24,7 +24,7 @@ mod mixed_simd;
 mod nd;
 pub use nd::{ComplexNdPlan, ComplexPlan, RealNdPlan, SpectrumOrder};
 mod real;
-mod short_odd_real;
+mod short_odd;
 mod short_real;
 mod signal;
 pub use real::RealPlan;
@@ -80,6 +80,7 @@ type FoldedForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>], &[[Complex<T>;
 type CoprimeColumns<T> = unsafe fn(usize, usize, Option<&[Complex<T>]>, &mut [Complex<T>], bool);
 type CoprimeRows<T> = unsafe fn(usize, Option<&[Complex<T>]>, &mut [Complex<T>], bool);
 type OddForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>], &[Complex<T>]);
+type OddComplex<T> = unsafe fn(Option<&[Complex<T>]>, &mut [Complex<T>], &[Complex<T>], bool);
 type OddInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T], &[Complex<T>]);
 type ShortForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>]);
 type ShortInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T]);
@@ -97,6 +98,7 @@ pub struct Dispatch<T: Real> {
     packed: unsafe fn(&Core<T>, &mut [T], bool),
 }
 struct Extra<T: Real> {
+    run_128: RowTransform<T>,
     product: BinProduct<T>,
     mixed: MixedMerge<T>,
     folded: FoldedInverse<T>,
@@ -104,6 +106,7 @@ struct Extra<T: Real> {
     coprime: CoprimeColumns<T>,
     coprime_rows: CoprimeRows<T>,
     odd_forward: OddForward<T>,
+    odd_complex: OddComplex<T>,
     odd_inverse: OddInverse<T>,
     short_forward: ShortForward<T>,
     short_inverse: ShortInverse<T>,
@@ -140,6 +143,16 @@ macro_rules! precision {
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn run_128(
+                core: &mut Core<$t>,
+                x: &mut [Complex<$t>],
+                inverse: bool,
+                source: Option<&[Complex<$t>]>,
+            ) {
+                engine::run_128::<$v, { <$v as lanes::Lane>::WIDTH }>(core, x, inverse, source);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
             pub(super) unsafe fn bin_pairs(
                 x: &mut [Complex<$t>],
                 roots: &[Complex<$t>],
@@ -155,7 +168,17 @@ macro_rules! precision {
                 y: &mut [Complex<$t>],
                 w: &[Complex<$t>],
             ) {
-                short_odd_real::forward_rows::<$v>(n, x, y, w);
+                short_odd::forward_rows::<$v>(n, x, y, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn odd_complex(
+                src: Option<&[Complex<$t>]>,
+                out: &mut [Complex<$t>],
+                w: &[Complex<$t>],
+                inv: bool,
+            ) {
+                short_odd::complex_row::<$v>(src, out, w, inv);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -165,7 +188,7 @@ macro_rules! precision {
                 x: &mut [$t],
                 w: &[Complex<$t>],
             ) {
-                short_odd_real::inverse_rows::<$v>(n, y, x, w);
+                short_odd::inverse_rows::<$v>(n, y, x, w);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -289,6 +312,7 @@ macro_rules! precision {
                             run_tiled: $m::run_tiled,
                             bin_pairs: $m::bin_pairs,
                             extra: || Extra {
+                                run_128: $m::run_128,
                                 product: $m::product,
                                 mixed: $m::mixed,
                                 folded: $m::folded,
@@ -296,6 +320,7 @@ macro_rules! precision {
                                 coprime: $m::coprime,
                                 coprime_rows: $m::coprime_rows,
                                 odd_forward: $m::odd_forward,
+                                odd_complex: $m::odd_complex,
                                 odd_inverse: $m::odd_inverse,
                                 short_forward: $m::short_forward,
                                 short_inverse: $m::short_inverse,
@@ -313,14 +338,16 @@ macro_rules! precision {
                     run_tiled: engine::run::<lanes::Scalar<Self>>,
                     bin_pairs: real::bin_pairs::<lanes::Scalar<Self>>,
                     extra: || Extra {
+                        run_128: engine::run::<lanes::Scalar<Self>>,
                         product: real::bin_product::<lanes::Scalar<Self>>,
                         mixed: mixed_simd::merge::<lanes::Scalar<Self>>,
                         folded: folded::run::<lanes::Scalar<Self>>,
                         folded_forward: folded::forward_rows::<lanes::Scalar<Self>>,
                         coprime: columns::coprime::<lanes::Scalar<Self>>,
                         coprime_rows: columns::coprime_rows::<lanes::Scalar<Self>>,
-                        odd_forward: short_odd_real::forward_rows::<lanes::Scalar<Self>>,
-                        odd_inverse: short_odd_real::inverse_rows::<lanes::Scalar<Self>>,
+                        odd_forward: short_odd::forward_rows::<lanes::Scalar<Self>>,
+                        odd_inverse: short_odd::inverse_rows::<lanes::Scalar<Self>>,
+                        odd_complex: short_odd::complex_row::<lanes::Scalar<Self>>,
                         short_forward: short_real::forward::<lanes::Scalar<Self>>,
                         short_inverse: short_real::inverse::<lanes::Scalar<Self>>,
                     },
@@ -423,7 +450,11 @@ impl<T: KernelFloat> Plan<T> {
             && (n == 128 || n >= 1024 || (size_of::<T>() == 4 && n >= 16 * dispatch.width))
             && dispatch.width > 1
         {
-            dispatch.run = dispatch.run_tiled;
+            dispatch.run = if n == 128 {
+                (dispatch.extra)().run_128
+            } else {
+                dispatch.run_tiled
+            };
         }
         Ok(Self {
             core: Core {

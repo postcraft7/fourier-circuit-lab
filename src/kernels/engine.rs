@@ -413,34 +413,39 @@ fn gather_leaves16<V: Lane>(
 }
 
 #[inline(always)]
+pub(super) fn run_128<V: Lane, const LANES: usize>(
+    core: &mut Core<V::S>,
+    rows: &mut [C<V::S>],
+    inverse: bool,
+    source: Option<&[C<V::S>]>,
+) {
+    let roots = &core.roots[..128];
+    let work = &mut core.work[..128];
+    // Eight independent length-16 rows and their one radix-8 merge.
+    for dst in rows.as_chunks_mut::<128>().0 {
+        let src = source.map(|x| &x[..128]).unwrap_or(dst);
+        if inverse {
+            adjacent16::<V, LANES>(src, work, false, true);
+            finish::<V, 8>(work, dst, roots, true);
+        } else {
+            adjacent16::<V, LANES>(
+                src,
+                work,
+                core.algorithm == super::Algorithm::Newton8,
+                false,
+            );
+            finish::<V, 8>(work, dst, roots, false);
+        }
+    }
+}
+
+#[inline(always)]
 pub(super) fn run_tiled<V: Lane, const LANES: usize>(
     core: &mut Core<V::S>,
     rows: &mut [C<V::S>],
     inverse: bool,
     source: Option<&[C<V::S>]>,
 ) {
-    if core.n == 128 {
-        let roots = &core.roots[..128];
-        let work = &mut core.work[..128];
-        // Eight independent length-16 rows and their one radix-8 merge.
-        // Selecting the direction here keeps both index bounds and lane swaps constant.
-        for dst in rows.as_chunks_mut::<128>().0 {
-            let src = source.map(|x| &x[..128]).unwrap_or(dst);
-            if inverse {
-                adjacent16::<V, LANES>(src, work, false, true);
-                finish::<V, 8>(work, dst, roots, true);
-            } else {
-                adjacent16::<V, LANES>(
-                    src,
-                    work,
-                    core.algorithm == super::Algorithm::Newton8,
-                    false,
-                );
-                finish::<V, 8>(work, dst, roots, false);
-            }
-        }
-        return;
-    }
     let tile = if core.n >= 1024 { 128 } else { 16 };
     let prepare =
         |src: &[C<V::S>], dst: &mut [C<V::S>], roots: &[C<V::S>], newton: bool, inv: bool| {
