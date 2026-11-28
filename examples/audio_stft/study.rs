@@ -399,8 +399,11 @@ fn execute<T: Sample>(mode: &str, method: Method, n: usize, arg: &str) -> io::Re
         "check" => check::fixture::<T>(method, n, Path::new(arg)),
         "bench" => {
             let channels = arg.parse().map_err(|_| invalid("invalid channel count"))?;
-            if ![1, 8, 32].contains(&channels) {
-                return Err(invalid("expected 1, 8 or 32 channels"));
+            let samples = n
+                .checked_mul(channels)
+                .ok_or_else(|| invalid("channel dimensions overflow"))?;
+            if channels == 0 || std::alloc::Layout::array::<Complex<T>>(samples).is_err() {
+                return Err(invalid("invalid channel dimensions"));
             }
             bench::<T>(method, n, channels);
             Ok(())
@@ -504,14 +507,21 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> io::Result<()> {
         .collect::<Result<_, _>>()?;
     let [mode, backend, bits, n, arg] = args.as_slice() else {
         return Err(invalid(&format!(
-            "--backend-study check|bench radix2|newton8|{NATIVE_METHOD} 32|64 256|1024|2048 FIXTURE|CHANNELS"
+            "--backend-study check|bench p5-[batch-]newton8|p5-[batch-]radix2|radix2|newton8|{NATIVE_METHOD} 32|64 FRAME_LENGTH FIXTURE|CHANNELS"
         )));
     };
-    let n = n.parse().map_err(|_| invalid("invalid FFT size"))?;
-    if ![256, 1024, 2048].contains(&n) {
-        return Err(invalid("unsupported FFT size"));
-    }
+    let n: usize = n.parse().map_err(|_| invalid("invalid FFT size"))?;
     let method = Method::parse(backend)?;
+    if n < 4 || !n.is_multiple_of(4) {
+        return Err(invalid(
+            "the four-hop overlap-add window needs a positive multiple of four",
+        ));
+    }
+    if !matches!(method, Method::Fast(..)) && (n < 8 || !n.is_power_of_two()) {
+        return Err(invalid(
+            "this backend adapter requires a power of two of at least eight",
+        ));
+    }
     match bits.as_str() {
         "32" => execute::<f32>(mode, method, n, arg),
         "64" => execute::<f64>(mode, method, n, arg),
