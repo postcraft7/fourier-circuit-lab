@@ -17,7 +17,7 @@ from workload_study import ROOT, CLANG, command, require, sha, worker
 
 METHODS = ("radix2", "newton8", "vdsp_real")
 CONTROLS = ("spatial", "vimage", "vdsp2d")
-WIDTHS = (3, 5, 7, 9, 11, 15, 19, 23, 31, 47, 63)
+WIDTHS = (3, 5, 7, 9, 11, 13, 15, 19, 21, 23, 31, 47, 63)
 SHAPES = ([(n, k) for n in (128, 512) for k in (7, 63)]
           + [(962, 63), (963, 63)] + [(1024, k) for k in WIDTHS])
 TRIALS = 5
@@ -38,7 +38,7 @@ def full(n,k):
 
 def sides(n,k):
     choices = {full(n,k), min(n,256)}
-    if n == 1024 and k in (7,63):
+    if n == 1024:
         choices.update((128,512))
     return sorted(choices)
 
