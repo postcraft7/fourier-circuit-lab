@@ -6,16 +6,16 @@
 
 OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)に着想を得た独立・非公式の実験。NextFFTlab v0.2.0を参照し、Rust / C++20で実装した厳密演算と浮動小数点の処理をApple M4 ProとAMD Ryzen 7 5825Uで検証しています。
 
-**現在の結論：** 両機種で試した音声Newton8混成と経路相殺WHTは、同じ出力を返す従来方式に勝てませんでした。画像ではFFT畳み込み・タイル分割・実数格納による大きな実利を確認しましたが、新理論の漸近構成の効果とは区別します。
+**現在の結論：** macOS・Windowsの両環境で、音声と2D画像のNewton8混成および経路相殺WHTは、同条件の従来方式に対する再利用時の速度優位を示しませんでした。一方、実数FFTとタイル分割による画像処理の高速化・省メモリは両機種で確認できました。新理論の漸近構成の効果とは区別しています。
 
 | 実測環境 | 音声の最速方式 | 画像の検証範囲 |
 |---|---|---|
 | macOS / Apple M4 Pro | Accelerate/vDSP | vImage・全画面FFT・タイル実数FFT・2D Newton混成 |
-| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D・明示的DFT・C++空間ループ・FFTWタイル実数FFT |
+| Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D・明示的DFT・C++空間ループ・FFTWタイル実数FFT・2D Newton混成 |
 
 両機種とも1スレッド。CPU・OS・コンパイラ・ライブラリが異なるため、CPU単体の優劣は判定しません。
 
-[音声](#audio) · [画像](#images) · [フラグ集計](#flags) · [理論と限界](#theory) · [再現手順](#reproduce) · [Windows全実測](docs/WINDOWS_BENCHMARK.ja.md)
+[音声](#audio) · [画像](#images) · [フラグ集計](#flags) · [理論と限界](#theory) · [再現手順](#reproduce) · [Windows全実測](docs/WINDOWS_BENCHMARK.ja.md) · [開発支援](#support)
 
 <a name="audio"></a>
 
@@ -33,27 +33,48 @@ OpenAIの[2026年11月24日プレプリント](https://github.com/openai/math/bl
 
 ## 2. 画像 — カーネルの大きさとメモリで選ぶ
 
-### 全画面方式の比較：macOS / Windows
+### 同じタイルで比較：macOS / Windows
 
-![両環境の全画面画像畳み込み時間](docs/figures/platform-image.ja.svg)
+![両環境の同条件タイル2D FFTの再利用時間・最速方式の切替区間](docs/figures/platform-tiled-image.ja.svg)
 
-Windowsの1,024四方・幅63ではOpenCV `filter2D` が25.335 ms、明示的DFTが54.855 ms、C++空間ループが407.643 ms。filter2Dは大きなカーネルで内部的にDFTを使う場合があり、常に空間法とは限りません。128・512四方の幅63では明示的DFTが最速。両OpenCV方式は全画素照合に合格し、計時はPython呼び出しを含みます。
+Newton8を画像と準備時カーネルの**行・列両方の順変換**に実装しました。1,024四方・63四方カーネル・256四方タイルの同じ条件では、Macは実数vDSP、Windowsは実数FFTWが最速。Newton8の再利用時中央値は通常Rust radix-2に比べてそれぞれ約1.42倍、1.32倍でした。両機種とも64条件すべてで通常Rustが速く、3方式とも65種類の画像・カーネル・タイル精度条件で全画素照合に合格。Windowsの整数参照チェックサムはMacと一致しました。
 
-[Windows全サイズ・初回費用・メモリ](docs/WINDOWS_BENCHMARK.ja.md#image-convolution-with-opencv) · [Macの初回比較](docs/WORKLOAD_STUDY.ja.md#image-convolution)
+幅13種類・方式ごとの最速構成で比較すると、Macは7〜9画素、Windowsは11〜13画素で最速方式が実数FFTへ切り替わりました。これらは今回の非分離カーネルと各機種の実測区間です。OpenCV `filter2D` は大きなカーネルで内部的にDFTを使う場合があります。
 
-### macOSとWindowsの2D Newton混成・タイル最適化
+[Macの全カーネル幅グラフ](docs/figures/image-hybrid-crossover.ja.svg) · [Windowsの全カーネル幅グラフ](docs/figures/image-hybrid-crossover-windows.ja.svg) · [Mac詳細](docs/IMAGE_HYBRID.ja.md) · [Windows詳細](docs/IMAGE_HYBRID_WINDOWS.ja.md)
 
-![FFTタイルを256四方に揃えたときの、カーネル幅と画像1枚の処理時間](docs/figures/image-hybrid-crossover.ja.svg)
+### パディングとタイルの費用
 
-Newton8混成を**画像の行・列の両方**に組み込みました。M4 Proで1,024四方、63四方のカーネルを再利用したときは、空間直接法 **194.79 ms/枚**、混成 **27.92 ms**、通常Rust radix-2 **19.60 ms**、実数vDSP **7.88 ms**。3つのFFTは同じ256四方タイルです。カーネル幅13種類で方式ごとの最速タイルを比べると、空間法を追い越す区間は実数vDSPで7～9画素、混成で19～21画素でした。同じタイルの通常Rustと混成を比べた64条件では、すべて通常Rustが速く、数値データも320 B少なく済みました。
+![963四方の画像で同じ実数FFTを使った全画面とタイル方式の時間・明示メモリ比較](docs/figures/platform-tiled-padding.ja.svg)
 
-![4タイルの境界におけるNewton8の実出力と、厳密な空間畳み込みとの差の拡大](docs/figures/image-hybrid-output.ja.svg)
+幅63では画像辺長を962から963へ1画素増やすだけで、全画面FFTの辺長は1,024から2,048に倍増します。256四方タイルで処理すると、963四方の画像ではMacのvDSPが42.11 → 5.59 ms、WindowsのFFTWが41.61 → 7.25 ms。同一FFTエンジン内の比較であり、Newton分解の利点ではありません。明示メモリには入出力を含み、非公開ライブラリ領域やプロセス全体のRSSとは異なります。
 
-パディングで選択が逆転する例もあります。963四方に幅63を適用すると、タイル混成は **19.37 ms・7.598 MiB**、従来の全画面・全複素vDSPは **26.87 ms・71.090 MiB** でした。同じタイルを実数vDSPに与えると **5.59 ms・7.590 MiB** で済みます。メモリは呼び出し側の入出力を含む数値データ量です。
+実測値からカーネルの使い回し枚数・数値データ上限に応じた方式を選ぶツールも用意しました（新規計測不要）。
 
-Ryzen 7 5825Uでは、同じ1,024四方・63四方カーネル・256四方タイルで、FFTWが **10.51 ms/枚**、通常Rust radix-2が **37.21 ms**、Newton-8混成が **49.19 ms** でした。1,024四方の再利用時ではカーネル幅11から13の間で最速方式がOpenCV `filter2D` からタイルFFTWに変わりました。タイル方式は最初の全画面方式比較とは別のセッションで計測しています。
+```sh
+python scripts/image_choice.py --side 1024 --kernel 63 --images 4 --memory-mib 16
+python scripts/image_choice.py --platform windows --side 1024 --kernel 63 --images 4 --memory-mib 16
+```
 
-[M4 Proの混成実測・メモリ上限・逆転条件](docs/IMAGE_HYBRID.ja.md) · [Ryzen 7 5825UでのFFTW・OpenCV比較](docs/IMAGE_HYBRID_WINDOWS.ja.md)
+<details>
+<summary>実出力と精度検証（Macの保存画素）</summary>
+
+![4タイル境界でのMac Newton8実出力と厳密解との差の拡大](docs/figures/image-hybrid-output.ja.svg)
+
+Macで保存した単精度画素と整数の空間直接和との差を拡大表示しています。両機種の画像実験ともNewton8の最大相対L2誤差は2.56e-6、合格基準は3e-5。
+
+</details>
+
+<details>
+<summary>以前の全画面方式の比較（別セッション）</summary>
+
+![初回の全画面画像畳み込み時間](docs/figures/platform-image.ja.svg)
+
+初回実験の1,024四方・幅63ではMacの全画面vDSP FFTが26.878 ms、Windowsのfilter2Dが25.335 ms。後続タイル実験とは別セッションの値です。WindowsのOpenCV・C++対照の計時にはPython呼び出しを含みます。
+
+[Mac初回](docs/WORKLOAD_STUDY.ja.md#image-convolution) · [Windows初回](docs/WINDOWS_BENCHMARK.ja.md#image-convolution-with-opencv)
+
+</details>
 
 <a name="flags"></a>
 
@@ -99,7 +120,7 @@ macOSではPythonコマンドが `python3` の場合があります。Node.jsは
 | 新たに計測する環境 | 手順 |
 |---|---|
 | macOS / Accelerate | [ビルド・全実験・追試](REPRODUCE.ja.md) |
-| Windows / FFTW・OpenCV | [ライブラリ導入・PowerShell手順](docs/WINDOWS_BENCHMARK.ja.md#reproduce-on-windows) |
+| Windows / FFTW・OpenCV | [ライブラリ導入・PowerShell手順](docs/WINDOWS_BENCHMARK.ja.md#reproduce-on-windows) · [画像タイル実験](docs/IMAGE_HYBRID_WINDOWS.ja.md#reproduce-on-windows) |
 
 [生データ](results/raw/) · [派生指標](results/derived/) · [実装アーキテクチャ](docs/ARCHITECTURE.md) · [初回採用レビュー（履歴）](docs/APPLICATION_DECISIONS.ja.md) · [論文分析](docs/PAPER_ANALYSIS.md) · [初期ベンチマーク](docs/BENCHMARK_REPORT.md)
 
@@ -110,6 +131,22 @@ macOSではPythonコマンドが `python3` の場合があります。Node.jsは
 <a name="ソースと成果物"></a>
 <a name="入出力形式と用途"></a>
 <a name="2行の混合による再帰条件の検証"></a>
+
+<a name="support"></a>
+
+## 開発支援
+
+この独立した再現研究や実測が役立った場合は、今後の実装・性能検証・開発環境の維持を任意で支援できます。支援の有無にかかわらず、実装・実験結果は同じライセンスで利用できます。
+
+**Bitcoin (BTC) — Bitcoinメインネットのみ**
+
+```text
+33abqrsZxXWFh49yFpPBbwHgJcvaAPyWaL
+```
+
+<img src="docs/media/bitcoin-donation.svg" width="148" height="148" alt="上記Bitcoinメインネット受取アドレスのQRコード">
+
+送金前にネットワークとアドレスを照合してください。他の暗号資産や別ネットワークからは送らないでください。
 
 ## 引用・謝辞・ライセンス
 

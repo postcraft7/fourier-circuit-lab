@@ -2,6 +2,8 @@
 
 [English](IMAGE_HYBRID_WINDOWS.md) · 日本語 · [M4 Proの結果](IMAGE_HYBRID.ja.md)
 
+[両環境の同条件タイル比較図](figures/platform-tiled-image.ja.svg) · [両環境のパディング・メモリ比較図](figures/platform-tiled-padding.ja.svg)
+
 M4 Pro版と同じ画像サイズ、カーネル幅、FFTサイズ、反復数でWindowsネイティブ計測を行いました。Rustの通常radix-2、Newton-8混成、FFTWの単精度実数FFTには共通のoverlap-save処理を使い、C++空間ループ、OpenCV `filter2D`、OpenCVの全画面DFTも計測しました。`filter2D` はカーネルが大きいと内部でDFTを使う場合があります。 [生データと計測環境](../results/raw/image-hybrid-windows.jsonl) · [再集計結果](../results/derived/image-hybrid-windows.json)
 
 3つのFFT方式は65種類の画像・カーネル・タイル条件で整数の空間畳み込みと全画素を照合し、ゼロ入力、角やタイル境界のインパルス、チェッカーボードを含めて合格しました。参照値のチェックサムはMac版と一致しました。OpenCVの2方式も19条件すべてで全画素の検証に合格しました。

@@ -1,6 +1,6 @@
 # 実用分野で何を選び、次に何を確かめるか
 
-> **後続実験:** [Windowsネイティブ計測](WINDOWS_BENCHMARK.ja.md) と [Macの2D Newton混成](IMAGE_HYBRID.ja.md) が追加されました。以下は初回採用レビューの記録です。
+> **後続実験:** [Windowsネイティブ計測](WINDOWS_BENCHMARK.ja.md)、[Macの2D Newton混成](IMAGE_HYBRID.ja.md)、[Windowsの2D Newton混成](IMAGE_HYBRID_WINDOWS.ja.md) が追加されました。以下は初回採用レビューの記録です。
 
 
 

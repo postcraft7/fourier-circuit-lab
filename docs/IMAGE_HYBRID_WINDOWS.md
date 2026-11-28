@@ -2,6 +2,8 @@
 
 English · [日本語](IMAGE_HYBRID_WINDOWS.ja.md) · [M4 Pro results](IMAGE_HYBRID.md)
 
+[Matched cross-platform tile comparison](figures/platform-tiled-image.svg) · [Cross-platform padding and storage comparison](figures/platform-tiled-padding.svg)
+
 The Ryzen 7 5825U run uses the same shapes, fixtures, tile sides and timing protocol as the M4 Pro study. The six methods are the C++ spatial loop, OpenCV `filter2D`, whole-image OpenCV DFT, Rust radix-2, Rust Newton-8, and in-place single-precision FFTW. The last three share the Rust overlap-save scheduler and use the same candidate FFT sides. `filter2D` can select a DFT internally for large kernels. [OpenCV filtering reference](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html)
 
 Measured November 28, 2026 (JST) on an HP Pavilion Aero 13-be1xxx running Windows 11 Pro 26H2 (26300.10075), on AC power with the Balanced plan. Each worker used one CPU thread. The toolchain was Rust 1.100.0 (`x86_64-pc-windows-gnu`), Clang 21.1.5, FFTW 3.3.11 (MSYS2 UCRT64), Python 3.13.17, OpenCV 4.13.0 and NumPy 2.4.2. There were no project-level CPU-specific optimization flags. [Raw observations and source manifest](../results/raw/image-hybrid-windows.jsonl) · [Derived performance and storage](../results/derived/image-hybrid-windows.json)
