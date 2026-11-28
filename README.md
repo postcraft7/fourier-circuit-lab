@@ -6,11 +6,13 @@ English · [日本語](README.ja.md)
 
 Independent, unofficial experiments inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), using NextFFTlab v0.2.0 as a reference. Rust / C++20 · Apple M4 Pro and AMD Ryzen 7 5825U · exact arithmetic and floating-point tests.
 
-**Current result:** on both macOS and Windows, the tested Newton-8 audio and 2D image hybrids and path-cancellation WHT did not beat their matched conventional controls on reused processing. Real FFTs and tiling delivered practical speed and memory benefits on both machines, separate from the paper's asymptotic construction.
+**Latest M4 Pro measurements.** Reducing the eight-point Newton polynomial to a decimation-in-frequency FFT, sharing symmetric bins and fusing memory passes cut the 2,048-point float64 real forward transform from **5.818 to 2.073 µs**. With identical caller buffers, vDSP took **2.288 µs** and RealFFT **2.576 µs**. At 8,192 points the Newton-derived path and vDSP were tied within the observed spread. Image convolution at 1,024² fell from **16.607 to 8.428 ms**, with vDSP at **7.942 ms**. [Derivation, accuracy, raw samples and reproduction (Japanese)](docs/FFT_DATAFLOW.ja.md)
+
+In the earlier macOS and Windows comparison, the conventional controls generally led the Newton-8 audio and image hybrids and path-cancellation WHT on reused processing. Real FFTs and tiling improved image runtime and memory use on both machines. The two-platform figures below describe those earlier implementations.
 
 **Phase 5 on M4 Pro.** Fixed 8-point kernels, NEON and stage fusion bring 1,024² image convolution with the Newton8 hybrid from **28.322 to 16.567 ms** (41.5% less time). The equally optimized classical FFT takes **15.828 ms**, realfft **8.507 ms**, and vDSP **7.607 ms** on the same 256² tiles. If a single padded transform is required, Newton8 beats that vDSP layout, while classical V4 and realfft are faster still. All 65 image geometries passed the original pixel-error gates. Windows Phase 5 timing is the post-merge experiment. [Results, speed and memory crossovers, and reproduction](docs/PHASE5.md)
 
-| Measured platform | Fastest audio backend | Image study coverage |
+| Measured platform | Fastest audio backend in the earlier comparison | Image study coverage |
 |---|---|---|
 | macOS / Apple M4 Pro | Accelerate/vDSP | vImage, whole-image FFT, tiled real FFT, 2D Newton hybrid |
 | Windows / AMD Ryzen 7 5825U | FFTW 3.3.11 | OpenCV filter2D, explicit DFT, C++ spatial loop, tiled FFTW, 2D Newton hybrid |
@@ -25,7 +27,7 @@ Both runs use one thread. CPU, OS, compiler and libraries differ; these are comp
 
 ![Audio backends on macOS and Windows: median and p99](docs/figures/platform-audio.svg)
 
-**For spectrum plus filtered waveform, choose vDSP on Mac and FFTW on Windows.** At 2,048 points, 32 channels and float64, Newton-8 took 4.25× / 4.57× the fastest median on each machine. All 18 accuracy configurations passed on each platform, with zero observed deadline misses in 76,800 blocks each. The 10.667 ms hop budget is not device round-trip latency; maximum channel capacity is unmeasured.
+**In the earlier study, vDSP on Mac and FFTW on Windows had the fastest medians for returning a spectrum and filtered waveform.** At 2,048 points, 32 channels and float64, Newton-8 took 4.25× / 4.57× the fastest median on each machine. All 18 accuracy configurations passed on each platform, with zero observed deadline misses in 76,800 blocks each. The 10.667 ms hop budget is not device round-trip latency; maximum channel capacity is unmeasured.
 
 For the separate waveform-only 513-tap FIR, FFT overlap-save won on reused processing: direct → FFT was 6.417 → 0.917 µs/hop on Mac and 21.100 → 2.100 µs/hop on Windows. FFT setup was more expensive on both.
 
