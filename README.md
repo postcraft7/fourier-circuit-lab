@@ -11,17 +11,17 @@ An independent, unofficial reproduction and experimental check inspired by OpenA
 | Correctness | Circuit reduction | Extra scratch |
 | :--- | :--- | :--- |
 | **131,072 / 131,072** exact outputs | **24 → 8 axes/row** | **~1 MiB → 1 KiB** |
-| Python reference and direct sums | Fixed upstream-style circuit | Relative to the earlier shared schedule |
+| Python reference and direct sums | Fixed upstream-style circuit | 18-axis transform sharing vs. 8-axis path cancellation |
 
 **We removed redundant work from the reproduced schedule, but classical WHT remains faster.** The experiments do not realize the paper's asymptotic circuit bound.
 
 ## 1. Speed and memory: which architecture wins?
 
-![Matched Rust and C++20 timing: classical WHT beats the contracted implementation in both languages](docs/figures/matched.svg)
+![Matched Rust and C++20 timing: classical WHT beats 8-axis path cancellation in both languages](docs/figures/matched.svg)
 
 512 independent rows of 256 finite-field elements (modulus 998,244,353). Apple M4 Pro, one thread, including row copies.
 
-| Explicit buffer | Classical WHT | Contracted WHT |
+| Explicit buffer | Classical WHT | Path cancellation (8 axes) |
 |---|---:|---:|
 | Input / output | 512 KiB each | 512 KiB each |
 | Reusable scratch | 1 KiB | 1 KiB |
@@ -33,11 +33,11 @@ Choose classical WHT for this workload: it was faster and required no extra plan
 
 ## 2. How the circuit became smaller
 
-![Axis calls per row and timing for upstream-style, shared, contracted and classical schedules](docs/figures/phase4.svg)
+![Axis calls per row and timing for the NextFFTlab reference, transform sharing, path cancellation and classical WHT](docs/figures/phase4.svg)
 
-In a separate Rust experiment, contraction reduced the shared schedule's median from 0.894 ms to 0.296 ms and extra scratch from 1,050,624 B to 1,024 B. Opposite-sign paths cancel before execution; redundant auxiliary transforms disappear.
+The NextFFTlab reference circuit uses 24 axis transforms per row. **Transform sharing (18 axes)** reuses intermediate results across paths. **Path cancellation (8 axes)** removes opposite-sign paths and redundant auxiliary transforms before execution. Between the latter two methods, the Rust benchmark dropped from 0.894 to 0.296 ms and extra scratch from 1,050,624 to 1,024 B.
 
-The contracted circuit still uses 8 axes, matching classical WHT, and misses the necessary recursion gate of fewer than 8. This is our Level 3 milestone, not a general result about arbitrary widths or a refutation of the theorem.
+Path cancellation still uses 8 axes, matching classical WHT, and misses the necessary recursion gate of fewer than 8. This is a fixed-size result, not a test of recursion at arbitrary widths.
 
 [Derivation and measurements (Japanese)](docs/PHASE4_ROUTING.md) · [Restricted lower bound (Japanese)](docs/LEVEL4_GATE.md) · [From gates to CPU code](docs/FROM_GATES_TO_RUST.en.md)
 

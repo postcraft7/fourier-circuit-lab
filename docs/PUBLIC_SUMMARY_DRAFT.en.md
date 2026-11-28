@@ -18,7 +18,7 @@ An independent, unofficial reproduction inspired by OpenAI's preprint. For 512 i
 
 ![Matched Rust and C++ timing](figures/matched.svg)
 
-Classical WHT wins in both languages and needs no extra plan. Lower scratch than the earlier shared schedule does not mean lower RAM than classical WHT. Native one-byte feature masks reduced aggregation costs in a separate experiment. [Matched benchmark](CPP_BENCHMARK.md) · [Input-format experiment (Japanese)](USE_CASES.md)
+Classical WHT wins in both languages and needs no extra plan. Lower scratch than 18-axis transform sharing does not mean lower RAM than classical WHT. Native one-byte feature masks reduced aggregation costs in a separate experiment. [Matched benchmark](CPP_BENCHMARK.md) · [Input-format experiment (Japanese)](USE_CASES.md)
 
 ## Relationship to the theorem
 

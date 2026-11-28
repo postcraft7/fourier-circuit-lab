@@ -43,7 +43,7 @@ python3 scripts/bounded.py --seconds 60 -- target/release/examples/matched-cpp -
 
 ## Phase 4 の追試
 
-上流の4ラベル間の相殺と補助軸の自乗を用いると、旧共有版の18軸/行を8軸/行にできた。512独立行の中央値は旧共有版0.894 ms、統合版0.296 ms、同時に測った通常WHTが0.173 ms。厳密な再帰条件に届かず、この仮説はここで打ち切った。[導出・計数・正確性・測定](docs/PHASE4_ROUTING.md)
+上流の4ラベル間の相殺と補助軸の自乗を用いると、途中結果を使い回す共有変換を、18軸/行から経路相殺の8軸/行へ減らせた。512独立行の中央値は共有変換0.894 ms、経路相殺0.296 ms、同時に測った通常WHTが0.173 ms。厳密な再帰条件に届かず、この仮説はここで打ち切った。[導出・計数・正確性・測定](docs/PHASE4_ROUTING.md)
 
 ```sh
 cargo test --locked --offline --release --all-targets
