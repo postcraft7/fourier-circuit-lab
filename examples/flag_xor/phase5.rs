@@ -23,7 +23,7 @@ impl Batch {
     fn apply(&mut self, pairs: &[Pair], out: &mut [u32]) -> Result<(), Box<dyn Error>> {
         assert_eq!(out.len(), pairs.len() * N);
         assert_eq!(self.input.len(), 2 * out.len());
-        for ((a, b), rows) in pairs.iter().zip(self.input.chunks_exact_mut(2 * N)) {
+        for ((a, b), rows) in pairs.iter().zip(self.input.as_chunks_mut::<{ 2 * N }>().0) {
             let (a, b) = (histogram(a), histogram(b));
             if guarded_pair_count(&a, &b)? == 0 {
                 rows.fill(0);
@@ -36,8 +36,10 @@ impl Batch {
         }
         self.plan.transform(&self.input, &mut self.freq)?;
         for (dst, spec) in self.input[..out.len()]
-            .chunks_exact_mut(N)
-            .zip(self.freq.chunks_exact(2 * N))
+            .as_chunks_mut::<N>()
+            .0
+            .iter_mut()
+            .zip(self.freq.as_chunks::<{ 2 * N }>().0)
         {
             for ((z, a), b) in dst.iter_mut().zip(&spec[..N]).zip(&spec[N..]) {
                 *z = product(*a, *b);
@@ -89,7 +91,7 @@ pub(super) fn bench(method: &str, cohorts: usize) -> Result<(), Box<dyn Error>> 
         if let Some(b) = &mut batch {
             b.apply(black_box(&pairs), out)
         } else {
-            for ((a, b), row) in black_box(&pairs).iter().zip(out.chunks_exact_mut(N)) {
+            for ((a, b), row) in black_box(&pairs).iter().zip(out.as_chunks_mut::<N>().0) {
                 row.copy_from_slice(&transform_pair(&histogram(a), &histogram(b), None)?);
             }
             Ok(())
