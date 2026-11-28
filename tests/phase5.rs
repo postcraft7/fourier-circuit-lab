@@ -108,6 +108,112 @@ fn multichannel_real_matches_independent_channels() {
         }
     }
 }
+
+#[test]
+fn real_endpoints_and_inverse_of_arbitrary_bins() {
+    use fft_research::kernels::RealPlan;
+    for n in [16, 32, 64, 128, 256, 512] {
+        let m = n / 2;
+        let roots: Vec<_> = (0..n)
+            .map(|k| Complex::<f64>::cis(-std::f64::consts::TAU * k as f64 / n as f64))
+            .collect();
+        let channels = 3;
+        let time: Vec<_> = (0..channels * n)
+            .map(|i| match i / n {
+                0 => {
+                    if i % 2 == 0 {
+                        3.
+                    } else {
+                        -1.
+                    }
+                }
+                1 => [0., 1., 0., -1.][i % 4],
+                _ => f64::from((i % 73) as u32) / 37. - 1.,
+            })
+            .collect();
+        for cpu in [Cpu::Auto, Cpu::Scalar] {
+            let mut plan = RealPlan::new(n, channels, Newton8, cpu).unwrap();
+            let mut bins = vec![
+                Complex {
+                    re: f64::NAN,
+                    im: f64::NAN
+                };
+                channels * (m + 1)
+            ];
+            plan.forward(&time, &mut bins);
+            for (x, y) in time.chunks_exact(n).zip(bins.chunks_exact(m + 1)) {
+                assert_eq!((y[0].im, y[m].im), (0., 0.));
+                for (k, z) in y.iter().enumerate() {
+                    let mut want = Complex::<f64>::default();
+                    for (j, &v) in x.iter().enumerate() {
+                        let w = roots[k * j % n];
+                        want.re += w.re * v;
+                        want.im += w.im * v;
+                    }
+                    assert!((z.re - want.re).hypot(z.im - want.im) < 2e-11);
+                }
+            }
+            for (i, z) in bins.iter_mut().enumerate() {
+                *z = Complex {
+                    re: (i * 17 % 97) as f64 - 48.,
+                    im: (i * 43 % 83) as f64 - 41.,
+                };
+            }
+            let mut out = vec![f64::NAN; time.len()];
+            plan.inverse(&bins, &mut out);
+            for (y, x) in bins.chunks_exact(m + 1).zip(out.chunks_exact(n)) {
+                for (j, &got) in x.iter().enumerate() {
+                    let mut sum = y[0].re + if j % 2 == 0 { y[m].re } else { -y[m].re };
+                    for (k, z) in y.iter().enumerate().take(m).skip(1) {
+                        let w = roots[j * k % n];
+                        sum += 2. * (z.re * w.re + z.im * w.im);
+                    }
+                    assert!((got - sum / n as f64).abs() < 2e-12);
+                }
+            }
+            assert_eq!(
+                plan.heap_bytes(),
+                RealPlan::<f64>::new(n, 1, Newton8, cpu)
+                    .unwrap()
+                    .heap_bytes()
+            );
+        }
+    }
+}
+
+#[test]
+fn fused_columns_match_each_complex_dft() {
+    // Five columns exercise full SIMD vectors and the scalar tail on NEON.
+    let columns = 5;
+    for n in [8, 16, 32, 64, 128, 256, 512] {
+        let input: Vec<_> = (0..n * columns)
+            .map(|i| Complex {
+                re: (i * 13 % 47) as f64 / 37.,
+                im: (i * 41 % 97) as f64 / 81.,
+            })
+            .collect();
+        for cpu in [Cpu::Auto, Cpu::Scalar] {
+            let plan = Plan::new(n, Newton8, Fused, cpu).unwrap();
+            let mut scratch = vec![0.; plan.column_scratch_len()];
+            let mut got = input.clone();
+            plan.transform_columns(&mut got, columns, &mut scratch, false);
+            for c in 0..columns {
+                let mut row: Vec<_> = input.chunks_exact(columns).map(|v| v[c]).collect();
+                Plan::new(n, Classical, Reference, Cpu::Scalar)
+                    .unwrap()
+                    .transform(&mut row, false);
+                for (i, z) in row.iter().enumerate() {
+                    let v = got[i * columns + c];
+                    assert!((v.re - z.re).hypot(v.im - z.im) < 2e-11);
+                }
+            }
+            plan.transform_columns(&mut got, columns, &mut scratch, true);
+            for (v, z) in got.iter().zip(&input) {
+                assert!((v.re - z.re).hypot(v.im - z.im) < 2e-12);
+            }
+        }
+    }
+}
 #[test]
 fn exact_simd_wht_handles_tail_and_boundaries() {
     use fft_research::{MODULUS, direct, wht_kernel::*};
@@ -137,6 +243,33 @@ fn exact_simd_wht_handles_tail_and_boundaries() {
             bad[256] = MODULUS;
             assert!(p.transform(&bad, &mut got).is_err());
             assert_eq!(got, expected);
+        }
+    }
+}
+
+#[test]
+fn paired_wht_axes_match_every_basis_sign() {
+    use fft_research::{MODULUS, wht_kernel::*};
+    let mut basis = vec![0; 256 * 256];
+    for (i, row) in basis.as_chunks_mut::<256>().0.iter_mut().enumerate() {
+        row[i] = 1;
+    }
+    let mut got = vec![0; basis.len()];
+    for alg in [WhtAlgorithm::Classical, WhtAlgorithm::Contracted] {
+        for cpu in [Cpu::Scalar, Cpu::Auto] {
+            WhtPlan::new(alg, cpu).transform(&basis, &mut got).unwrap();
+            for (i, row) in got.as_chunks::<256>().0.iter().enumerate() {
+                for (k, &v) in row.iter().enumerate() {
+                    assert_eq!(
+                        v,
+                        if (i & k).count_ones() % 2 == 0 {
+                            1
+                        } else {
+                            MODULUS - 1
+                        }
+                    );
+                }
+            }
         }
     }
 }

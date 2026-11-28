@@ -3,7 +3,7 @@ use super::engine::sixteen;
 use super::{
     Complex as C, Core,
     lanes::{Lane, Scalar, arch},
-    leaf::{self, Weights},
+    leaf::{self, Leaf, Weights},
 };
 macro_rules! references {
     ($t:ty, $fft:ident, $newton:ident) => {
@@ -34,19 +34,19 @@ macro_rules! probes {
         #[unsafe(no_mangle)]
         #[inline(never)]
         fn $class(x: &mut [C<$t>; 8]) {
-            leaf::single::<Scalar<$t>>(x, None);
+            leaf::single::<Scalar<$t>>(x, Leaf::Classical);
         }
         #[unsafe(no_mangle)]
         #[inline(never)]
         fn $newton(x: &mut [C<$t>; 8], w: &Weights<$t>) {
-            leaf::single::<Scalar<$t>>(x, Some(w));
+            leaf::single::<Scalar<$t>>(x, Leaf::Triangles(w));
         }
         #[unsafe(no_mangle)]
         #[inline(never)]
         #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
         #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
         fn $single(x: &mut [C<$t>; 8], w: &Weights<$t>) {
-            leaf::single::<$v>(x, Some(w));
+            leaf::single::<$v>(x, Leaf::Triangles(w));
         }
         #[unsafe(no_mangle)]
         #[inline(never)]
@@ -67,15 +67,15 @@ macro_rules! probes {
         #[inline(never)]
         #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
         #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
-        fn $fused(c: &Core<$t>, src: &[C<$t>], dst: &mut [C<$t>], w: &Weights<$t>) {
-            sixteen::<$v>(src, dst, &c.offsets, &c.roots, Some(w), false);
+        fn $fused(c: &Core<$t>, src: &[C<$t>], dst: &mut [C<$t>]) {
+            sixteen::<$v>(src, dst, &c.offsets, &c.roots, true, false);
         }
         #[unsafe(no_mangle)]
         #[inline(never)]
         #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
         #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
         fn $fused_class(c: &Core<$t>, src: &[C<$t>], dst: &mut [C<$t>]) {
-            sixteen::<$v>(src, dst, &c.offsets, &c.roots, None, false);
+            sixteen::<$v>(src, dst, &c.offsets, &c.roots, false, false);
         }
     };
 }

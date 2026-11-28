@@ -1,0 +1,898 @@
+{
+  "baseline": "65363b761d5baca5f10ccf53cce8d61e95fed92d",
+  "candidate": "a89781846c67cf368f201ce8ab2871b371a506f8",
+  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.6",
+  "counts_source": "scripts/phase5_assembly.py",
+  "probes": {
+    "main": {
+      "release": {
+        "p5_probe_f32_fused": {
+          "counts": {
+            "instructions": 1005,
+            "code_bytes": 4020,
+            "loads": 217,
+            "stores": 148,
+            "vector_arithmetic": 484,
+            "fma": 422,
+            "stack_accesses": 215,
+            "branches": 20
+          },
+          "asm_sha256": "458ebca8ae913f7f40ccc8846b107c28fd46ab512fbdd91a07933841c2928599"
+        },
+        "p5_probe_f32_fused_classical": {
+          "counts": {
+            "instructions": 341,
+            "code_bytes": 1364,
+            "loads": 30,
+            "stores": 46,
+            "vector_arithmetic": 126,
+            "fma": 2,
+            "stack_accesses": 26,
+            "branches": 20
+          },
+          "asm_sha256": "794ffd1830bf89f2a57fe1e42b0f6ad4a0e70cb7d64afb183e7649e974447300"
+        },
+        "p5_probe_f64_fused": {
+          "counts": {
+            "instructions": 1438,
+            "code_bytes": 5752,
+            "loads": 332,
+            "stores": 196,
+            "vector_arithmetic": 540,
+            "fma": 436,
+            "stack_accesses": 356,
+            "branches": 82
+          },
+          "asm_sha256": "89d3b4a150b1429b4c3c694f969eccf3a55e1e29cfc079f0c727506d6c26645b"
+        },
+        "p5_probe_f64_fused_classical": {
+          "counts": {
+            "instructions": 698,
+            "code_bytes": 2792,
+            "loads": 81,
+            "stores": 83,
+            "vector_arithmetic": 182,
+            "fma": 16,
+            "stack_accesses": 104,
+            "branches": 82
+          },
+          "asm_sha256": "cd6c1ec0d762bd475b767769ea33f5b167a8da8cd709a5167ccbfebf6fba2604"
+        }
+      },
+      "native": {
+        "p5_probe_f32_fused": {
+          "counts": {
+            "instructions": 1005,
+            "code_bytes": 4020,
+            "loads": 217,
+            "stores": 148,
+            "vector_arithmetic": 484,
+            "fma": 422,
+            "stack_accesses": 215,
+            "branches": 20
+          },
+          "asm_sha256": "458ebca8ae913f7f40ccc8846b107c28fd46ab512fbdd91a07933841c2928599"
+        },
+        "p5_probe_f32_fused_classical": {
+          "counts": {
+            "instructions": 341,
+            "code_bytes": 1364,
+            "loads": 30,
+            "stores": 46,
+            "vector_arithmetic": 126,
+            "fma": 2,
+            "stack_accesses": 26,
+            "branches": 20
+          },
+          "asm_sha256": "794ffd1830bf89f2a57fe1e42b0f6ad4a0e70cb7d64afb183e7649e974447300"
+        },
+        "p5_probe_f64_fused": {
+          "counts": {
+            "instructions": 1438,
+            "code_bytes": 5752,
+            "loads": 332,
+            "stores": 196,
+            "vector_arithmetic": 540,
+            "fma": 436,
+            "stack_accesses": 356,
+            "branches": 82
+          },
+          "asm_sha256": "89d3b4a150b1429b4c3c694f969eccf3a55e1e29cfc079f0c727506d6c26645b"
+        },
+        "p5_probe_f64_fused_classical": {
+          "counts": {
+            "instructions": 698,
+            "code_bytes": 2792,
+            "loads": 81,
+            "stores": 83,
+            "vector_arithmetic": 182,
+            "fma": 16,
+            "stack_accesses": 104,
+            "branches": 82
+          },
+          "asm_sha256": "cd6c1ec0d762bd475b767769ea33f5b167a8da8cd709a5167ccbfebf6fba2604"
+        }
+      }
+    },
+    "optimized": {
+      "release": {
+        "p5_probe_f32_fused": {
+          "counts": {
+            "instructions": 516,
+            "code_bytes": 2064,
+            "loads": 59,
+            "stores": 77,
+            "vector_arithmetic": 178,
+            "fma": 8,
+            "stack_accesses": 75,
+            "branches": 25
+          },
+          "asm_sha256": "9ffbc0445ed567dbc9080be95ec68c434a3be2acd70d7e416f4668603bb347ba"
+        },
+        "p5_probe_f32_fused_classical": {
+          "counts": {
+            "instructions": 540,
+            "code_bytes": 2160,
+            "loads": 60,
+            "stores": 105,
+            "vector_arithmetic": 176,
+            "fma": 8,
+            "stack_accesses": 73,
+            "branches": 25
+          },
+          "asm_sha256": "1b78f01830c87b2b8b0ccdc2970929506f70286ba1a23e4073ad2de5a7f618c9"
+        },
+        "p5_probe_f64_fused": {
+          "counts": {
+            "instructions": 505,
+            "code_bytes": 2020,
+            "loads": 70,
+            "stores": 35,
+            "vector_arithmetic": 178,
+            "fma": 8,
+            "stack_accesses": 39,
+            "branches": 17
+          },
+          "asm_sha256": "10a4425b507ac6d058757ce6a900ec06057fd9e4b7a3e04bcfd062ccc2b70deb"
+        },
+        "p5_probe_f64_fused_classical": {
+          "counts": {
+            "instructions": 501,
+            "code_bytes": 2004,
+            "loads": 69,
+            "stores": 35,
+            "vector_arithmetic": 176,
+            "fma": 8,
+            "stack_accesses": 38,
+            "branches": 17
+          },
+          "asm_sha256": "df487822bbab68a8efdb8772916901a4c8a3e8d1ea79019f6f6f67c216cb305a"
+        }
+      },
+      "native": {
+        "p5_probe_f32_fused": {
+          "counts": {
+            "instructions": 516,
+            "code_bytes": 2064,
+            "loads": 59,
+            "stores": 77,
+            "vector_arithmetic": 178,
+            "fma": 8,
+            "stack_accesses": 75,
+            "branches": 25
+          },
+          "asm_sha256": "9ffbc0445ed567dbc9080be95ec68c434a3be2acd70d7e416f4668603bb347ba"
+        },
+        "p5_probe_f32_fused_classical": {
+          "counts": {
+            "instructions": 511,
+            "code_bytes": 2044,
+            "loads": 61,
+            "stores": 73,
+            "vector_arithmetic": 176,
+            "fma": 8,
+            "stack_accesses": 74,
+            "branches": 25
+          },
+          "asm_sha256": "05f014812a144f3bfd2f779737946466f9843829096f5318b8b027671340f92e"
+        },
+        "p5_probe_f64_fused": {
+          "counts": {
+            "instructions": 505,
+            "code_bytes": 2020,
+            "loads": 70,
+            "stores": 35,
+            "vector_arithmetic": 178,
+            "fma": 8,
+            "stack_accesses": 39,
+            "branches": 17
+          },
+          "asm_sha256": "10a4425b507ac6d058757ce6a900ec06057fd9e4b7a3e04bcfd062ccc2b70deb"
+        },
+        "p5_probe_f64_fused_classical": {
+          "counts": {
+            "instructions": 501,
+            "code_bytes": 2004,
+            "loads": 69,
+            "stores": 35,
+            "vector_arithmetic": 176,
+            "fma": 8,
+            "stack_accesses": 38,
+            "branches": 17
+          },
+          "asm_sha256": "df487822bbab68a8efdb8772916901a4c8a3e8d1ea79019f6f6f67c216cb305a"
+        }
+      }
+    }
+  },
+  "f64_forward_bin_loop": {
+    "binary_sha256": "537621a1e81f27dfe3b73d0ffd3b2820ad35df65426cad3ebb6fcf418a4dda96",
+    "symbol": "fft_research::kernels::f64_native::bin_pairs",
+    "symbol_address": "0x10006d424",
+    "start_offset": "0x158",
+    "last_offset": "0x1a8",
+    "output_bins_per_iteration": 4,
+    "aarch64_words_and_disassembly": [
+      [
+        "4c408de0",
+        "ld2.2d\t{ v0, v1 }, [x15]"
+      ],
+      [
+        "4c408da2",
+        "ld2.2d\t{ v2, v3 }, [x13]"
+      ],
+      [
+        "6e024044",
+        "ext.16b\tv4, v2, v2, #0x8"
+      ],
+      [
+        "6e034062",
+        "ext.16b\tv2, v3, v3, #0x8"
+      ],
+      [
+        "4e62d423",
+        "fadd.2d\tv3, v1, v2"
+      ],
+      [
+        "4cdf8dc5",
+        "ld2.2d\t{ v5, v6 }, [x14], #32"
+      ],
+      [
+        "4ee4d407",
+        "fsub.2d\tv7, v0, v4"
+      ],
+      [
+        "6e63dcb0",
+        "fmul.2d\tv16, v5, v3"
+      ],
+      [
+        "4e67ccd0",
+        "fmla.2d\tv16, v6, v7"
+      ],
+      [
+        "4ee2d612",
+        "fsub.2d\tv18, v16, v2"
+      ],
+      [
+        "6e67dca2",
+        "fmul.2d\tv2, v5, v7"
+      ],
+      [
+        "4ee3ccc2",
+        "fmls.2d\tv2, v6, v3"
+      ],
+      [
+        "4e62d491",
+        "fadd.2d\tv17, v4, v2"
+      ],
+      [
+        "4c9f8df1",
+        "st2.2d\t{ v17, v18 }, [x15], #32"
+      ],
+      [
+        "4ee1d603",
+        "fsub.2d\tv3, v16, v1"
+      ],
+      [
+        "4ee2d400",
+        "fsub.2d\tv0, v0, v2"
+      ],
+      [
+        "4ec37801",
+        "zip2.2d\tv1, v0, v3"
+      ],
+      [
+        "4ec33800",
+        "zip1.2d\tv0, v0, v3"
+      ],
+      [
+        "acbf01a1",
+        "stp\tq1, q0, [x13], #-0x20"
+      ],
+      [
+        "f100058c",
+        "subs\tx12, x12, #0x1"
+      ],
+      [
+        "54fffd81",
+        "b.ne\t0x10006d57c"
+      ]
+    ]
+  },
+  "avx2_bin_loops": {
+    "before_commit": "7b89067b2cdac7160df082a90e453aea28f5ea99",
+    "after_commit": "555895c101ce3497075a431a0db4f10812f9e899",
+    "target": "x86_64-apple-darwin",
+    "profile": "release/phase5 integration test",
+    "test_result": {
+      "by_ROSETTA_ADVERTISE_AVX": {
+        "0": {
+          "backend": "scalar",
+          "f64_lanes": 1,
+          "tests_passed": 7
+        },
+        "1": {
+          "backend": "avx2-fma",
+          "f64_lanes": 4,
+          "tests_passed": 7
+        }
+      },
+      "probe_sha256": "7542103ec1c0d0f15f14137828bb38ca6ed9a1a0b997f65453fb8e9f82b29fc5",
+      "test_sha256": "62379e0b032419d37223b959845b3df85074a89643407b890495772bb3c36ae2"
+    },
+    "before": {
+      "binary_sha256": "de5c0e5561aee93394f88f9f4d05ebfbad525971359c270d983ecb5e81ff30db",
+      "symbols": {
+        "fft_research::kernels::f32_native::bin_pairs": {
+          "address": "0x1000c0700",
+          "loops": [
+            {
+              "first_offset": "0x120",
+              "last_offset": "0x2bd",
+              "instruction_count": 70,
+              "instructions": [
+                "vmovups 0x1c(%r14,%r13), %xmm5",
+                "vmovsd 0x2c(%r14,%r13), %xmm6",
+                "vinsertps $0x20, 0x34(%r14,%r13), %xmm6, %xmm6",
+                "vinsertf128 $0x1, %xmm6, %ymm5, %ymm5",
+                "vmovups -0x4(%r14,%r13), %ymm6",
+                "vshufps $0x88, %ymm5, %ymm6, %ymm5",
+                "vmovups (%r14,%r13), %ymm6",
+                "vpermpd $0xd8, %ymm5, %ymm5",
+                "vmovups 0x20(%r14,%r13), %xmm7",
+                "vmovsd 0x30(%r14,%r13), %xmm8",
+                "vinsertps $0x20, 0x38(%r14,%r13), %xmm8, %xmm8",
+                "vinsertf128 $0x1, %xmm8, %ymm7, %ymm7",
+                "vshufps $0x88, %ymm7, %ymm6, %ymm6",
+                "vpermpd $0xd8, %ymm6, %ymm6",
+                "vmovups 0x20(%r15,%r12), %xmm7",
+                "vmovsd 0x30(%r15,%r12), %xmm8",
+                "vinsertps $0x20, 0x38(%r15,%r12), %xmm8, %xmm8",
+                "vinsertf128 $0x1, %xmm8, %ymm7, %ymm7",
+                "vmovups 0x24(%r15,%r12), %xmm8",
+                "vmovsd 0x34(%r15,%r12), %xmm9",
+                "vinsertps $0x20, 0x3c(%r15,%r12), %xmm9, %xmm9",
+                "vinsertf128 $0x1, %xmm9, %ymm8, %ymm8",
+                "vshufps $0x22, (%r15,%r12), %ymm7, %ymm7",
+                "vpermpd $0x72, %ymm7, %ymm7",
+                "vshufps $0x22, 0x4(%r15,%r12), %ymm8, %ymm8",
+                "vpermpd $0x72, %ymm8, %ymm8",
+                "vsubps %ymm7, %ymm5, %ymm9",
+                "vaddps %ymm6, %ymm8, %ymm10",
+                "vmovsd 0x2c(%rbx,%r13), %xmm11",
+                "vinsertps $0x20, 0x34(%rbx,%r13), %xmm11, %xmm11",
+                "vmovups 0x1c(%rbx,%r13), %xmm12",
+                "vinsertf128 $0x1, %xmm11, %ymm12, %ymm11",
+                "vmovups -0x4(%rbx,%r13), %ymm12",
+                "vshufps $0x88, %ymm11, %ymm12, %ymm11",
+                "vmovups (%rbx,%r13), %ymm12",
+                "vpermpd $0xd8, %ymm11, %ymm11",
+                "vmovups 0x20(%rbx,%r13), %xmm13",
+                "vmovsd 0x30(%rbx,%r13), %xmm14",
+                "vinsertps $0x20, 0x38(%rbx,%r13), %xmm14, %xmm14",
+                "vinsertf128 $0x1, %xmm14, %ymm13, %ymm13",
+                "vshufps $0x88, %ymm13, %ymm12, %ymm12",
+                "vpermpd $0xd8, %ymm12, %ymm12",
+                "vsubps %ymm12, %ymm0, %ymm12",
+                "vmulps %ymm11, %ymm9, %ymm13",
+                "vfnmadd231ps %ymm12, %ymm10, %ymm13",
+                "vmulps %ymm11, %ymm10, %ymm10",
+                "vfmadd231ps %ymm12, %ymm9, %ymm10",
+                "vaddps %ymm7, %ymm13, %ymm7",
+                "vsubps %ymm8, %ymm10, %ymm8",
+                "vunpckhps %ymm8, %ymm7, %ymm9",
+                "vunpcklps %ymm8, %ymm7, %ymm7",
+                "vperm2f128 $0x31, %ymm9, %ymm7, %ymm8",
+                "vinsertf128 $0x1, %xmm9, %ymm7, %ymm7",
+                "vmovups %ymm7, 0x8(%rdi,%r13)",
+                "vmovups %ymm8, 0x28(%rdi,%r13)",
+                "vsubps %ymm13, %ymm5, %ymm5",
+                "vsubps %ymm6, %ymm10, %ymm6",
+                "vpermps %ymm6, %ymm1, %ymm7",
+                "vpermps %ymm5, %ymm2, %ymm8",
+                "vblendps $0xaa, %ymm7, %ymm8, %ymm7",
+                "vmovups %ymm7, (%rsi,%r12)",
+                "vpermps %ymm6, %ymm3, %ymm6",
+                "vpermps %ymm5, %ymm4, %ymm5",
+                "vblendps $0xaa, %ymm6, %ymm5, %ymm5",
+                "vmovups %ymm5, 0x20(%rsi,%r12)",
+                "addq $0x40, %r13",
+                "addq $-0x40, %r12",
+                "movq %r11, %r9",
+                "addq %r12, %r9",
+                "jne 0x1000c0820"
+              ]
+            },
+            {
+              "first_offset": "0x320",
+              "last_offset": "0x49f",
+              "instruction_count": 68,
+              "instructions": [
+                "vmovsd 0x10(%rbx,%r15), %xmm4",
+                "vinsertps $0x20, 0x18(%rbx,%r15), %xmm4, %xmm4",
+                "vmovups (%rbx,%r15), %xmm5",
+                "vinsertf128 $0x1, %xmm4, %ymm5, %ymm4",
+                "vmovups -0x20(%rbx,%r15), %ymm5",
+                "vshufps $0x88, %ymm4, %ymm5, %ymm4",
+                "vmovups -0x1c(%rbx,%r15), %ymm5",
+                "vpermpd $0xd8, %ymm4, %ymm4",
+                "vmovups 0x4(%rbx,%r15), %xmm6",
+                "vmovsd 0x14(%rbx,%r15), %xmm7",
+                "vinsertps $0x20, 0x1c(%rbx,%r15), %xmm7, %xmm7",
+                "vinsertf128 $0x1, %xmm7, %ymm6, %ymm6",
+                "vshufps $0x88, %ymm6, %ymm5, %ymm5",
+                "vpermpd $0xd8, %ymm5, %ymm5",
+                "vmovsd 0x34(%rsi), %xmm6",
+                "vinsertps $0x20, 0x3c(%rsi), %xmm6, %xmm6",
+                "vmovups 0x24(%rsi), %xmm7",
+                "vmovsd 0x30(%rsi), %xmm8",
+                "vinsertps $0x20, 0x38(%rsi), %xmm8, %xmm8",
+                "vmovups 0x20(%rsi), %xmm9",
+                "vinsertf128 $0x1, %xmm8, %ymm9, %ymm8",
+                "vshufps $0x22, (%rsi), %ymm8, %ymm8",
+                "vinsertf128 $0x1, %xmm6, %ymm7, %ymm6",
+                "vpermpd $0x72, %ymm8, %ymm7",
+                "vshufps $0x22, 0x4(%rsi), %ymm6, %ymm6",
+                "vpermpd $0x72, %ymm6, %ymm6",
+                "vsubps %ymm7, %ymm4, %ymm8",
+                "vaddps %ymm6, %ymm5, %ymm9",
+                "vmovups 0x1c(%r14,%r15), %xmm10",
+                "vmovsd 0x2c(%r14,%r15), %xmm11",
+                "vinsertps $0x20, 0x34(%r14,%r15), %xmm11, %xmm11",
+                "vinsertf128 $0x1, %xmm11, %ymm10, %ymm10",
+                "vmovups -0x4(%r14,%r15), %ymm11",
+                "vshufps $0x88, %ymm10, %ymm11, %ymm10",
+                "vmovups (%r14,%r15), %ymm11",
+                "vpermpd $0xd8, %ymm10, %ymm10",
+                "vmovups 0x20(%r14,%r15), %xmm12",
+                "vmovsd 0x30(%r14,%r15), %xmm13",
+                "vinsertps $0x20, 0x38(%r14,%r15), %xmm13, %xmm13",
+                "vinsertf128 $0x1, %xmm13, %ymm12, %ymm12",
+                "vshufps $0x88, %ymm12, %ymm11, %ymm11",
+                "vpermpd $0xd8, %ymm11, %ymm11",
+                "vmulps %ymm10, %ymm8, %ymm12",
+                "vfnmadd231ps %ymm11, %ymm9, %ymm12",
+                "vmulps %ymm10, %ymm9, %ymm9",
+                "vfmadd231ps %ymm11, %ymm8, %ymm9",
+                "vaddps %ymm7, %ymm12, %ymm7",
+                "vsubps %ymm6, %ymm9, %ymm6",
+                "vunpckhps %ymm6, %ymm7, %ymm8",
+                "vunpcklps %ymm6, %ymm7, %ymm6",
+                "vperm2f128 $0x31, %ymm8, %ymm6, %ymm7",
+                "vinsertf128 $0x1, %xmm8, %ymm6, %ymm6",
+                "vmovups %ymm6, -0x20(%rbx,%r15)",
+                "vmovups %ymm7, (%rbx,%r15)",
+                "vsubps %ymm12, %ymm4, %ymm4",
+                "vsubps %ymm5, %ymm9, %ymm5",
+                "vpermps %ymm5, %ymm0, %ymm6",
+                "vpermps %ymm4, %ymm1, %ymm7",
+                "vblendps $0xaa, %ymm6, %ymm7, %ymm6",
+                "vmovups %ymm6, (%rsi)",
+                "vpermps %ymm5, %ymm2, %ymm5",
+                "vpermps %ymm4, %ymm3, %ymm4",
+                "vblendps $0xaa, %ymm5, %ymm4, %ymm4",
+                "vmovups %ymm4, 0x20(%rsi)",
+                "addq $0x40, %r15",
+                "addq $-0x40, %rsi",
+                "cmpq %r15, %r11",
+                "jne 0x1000c0a20"
+              ]
+            }
+          ]
+        },
+        "fft_research::kernels::f64_native::bin_pairs": {
+          "address": "0x1000a6a20",
+          "loops": [
+            {
+              "first_offset": "0x110",
+              "last_offset": "0x26d",
+              "instruction_count": 62,
+              "instructions": [
+                "vmovsd -0x30(%r9,%rsi), %xmm2",
+                "vmovsd -0x28(%r9,%rsi), %xmm1",
+                "vmovsd -0x8(%r9,%rsi), %xmm3",
+                "vmovhpd 0x8(%r9,%rsi), %xmm3, %xmm3",
+                "vmovsd -0x10(%r9,%rsi), %xmm4",
+                "vmovhpd -0x18(%r9,%rsi), %xmm1, %xmm1",
+                "vinsertf128 $0x1, %xmm3, %ymm1, %ymm1",
+                "vmovhpd (%r9,%rsi), %xmm4, %xmm3",
+                "vmovhpd -0x20(%r9,%rsi), %xmm2, %xmm2",
+                "vinsertf128 $0x1, %xmm3, %ymm2, %ymm2",
+                "vmovsd 0x10(%r14,%r12), %xmm3",
+                "vmovsd 0x18(%r14,%r12), %xmm4",
+                "vmovsd 0x30(%r14,%r12), %xmm5",
+                "vmovhpd (%r14,%r12), %xmm3, %xmm3",
+                "vmovhpd 0x20(%r14,%r12), %xmm5, %xmm5",
+                "vmovsd 0x38(%r14,%r12), %xmm6",
+                "vinsertf128 $0x1, %xmm3, %ymm5, %ymm3",
+                "vmovhpd 0x8(%r14,%r12), %xmm4, %xmm4",
+                "vmovhpd 0x28(%r14,%r12), %xmm6, %xmm5",
+                "vinsertf128 $0x1, %xmm4, %ymm5, %ymm4",
+                "vaddpd %ymm4, %ymm1, %ymm5",
+                "vsubpd %ymm3, %ymm2, %ymm6",
+                "vmovsd -0x30(%rdx,%rsi), %xmm7",
+                "vmovsd -0x28(%rdx,%rsi), %xmm8",
+                "vmovsd -0x10(%rdx,%rsi), %xmm9",
+                "vmovhpd (%rdx,%rsi), %xmm9, %xmm9",
+                "vmovhpd -0x20(%rdx,%rsi), %xmm7, %xmm7",
+                "vmovsd -0x8(%rdx,%rsi), %xmm10",
+                "vinsertf128 $0x1, %xmm9, %ymm7, %ymm7",
+                "vmovhpd 0x8(%rdx,%rsi), %xmm10, %xmm9",
+                "vmovhpd -0x18(%rdx,%rsi), %xmm8, %xmm8",
+                "vinsertf128 $0x1, %xmm9, %ymm8, %ymm8",
+                "vsubpd %ymm8, %ymm0, %ymm8",
+                "vmulpd %ymm7, %ymm6, %ymm9",
+                "vfnmadd231pd %ymm8, %ymm5, %ymm9",
+                "vmulpd %ymm7, %ymm5, %ymm5",
+                "vfmadd231pd %ymm8, %ymm6, %ymm5",
+                "vaddpd %ymm3, %ymm9, %ymm3",
+                "vsubpd %ymm4, %ymm5, %ymm4",
+                "vpermpd $0x60, %ymm4, %ymm6",
+                "vpermpd $0xd4, %ymm3, %ymm7",
+                "vblendpd $0xa, %ymm6, %ymm7, %ymm6",
+                "vmovupd %ymm6, -0x20(%rdi,%rsi)",
+                "vpermpd $0xe6, %ymm4, %ymm4",
+                "vpermpd $0xe6, %ymm3, %ymm3",
+                "vshufpd $0xc, %ymm4, %ymm3, %ymm3",
+                "vmovupd %ymm3, (%rdi,%rsi)",
+                "vsubpd %ymm9, %ymm2, %ymm2",
+                "vsubpd %ymm1, %ymm5, %ymm1",
+                "vpermpd $0xec, %ymm1, %ymm3",
+                "vpermpd $0xec, %ymm2, %ymm4",
+                "vshufpd $0x3, %ymm3, %ymm4, %ymm3",
+                "vmovupd %ymm3, -0x20(%r15,%r12)",
+                "vpermpd $0x24, %ymm1, %ymm1",
+                "vpermpd $0xc5, %ymm2, %ymm2",
+                "vblendpd $0xa, %ymm1, %ymm2, %ymm1",
+                "vmovupd %ymm1, (%r15,%r12)",
+                "addq $0x40, %rsi",
+                "addq $-0x40, %r12",
+                "movq %rbx, %r13",
+                "addq %r12, %r13",
+                "jne 0x1000a6b30"
+              ]
+            },
+            {
+              "first_offset": "0x2b0",
+              "last_offset": "0x3fd",
+              "instruction_count": 60,
+              "instructions": [
+                "vmovsd 0x10(%rdi,%r14), %xmm0",
+                "vmovsd 0x18(%rdi,%r14), %xmm1",
+                "vmovsd 0x30(%rdi,%r14), %xmm2",
+                "vmovhpd 0x40(%rdi,%r14), %xmm2, %xmm2",
+                "vmovhpd 0x20(%rdi,%r14), %xmm0, %xmm0",
+                "vmovsd 0x38(%rdi,%r14), %xmm3",
+                "vinsertf128 $0x1, %xmm2, %ymm0, %ymm0",
+                "vmovhpd 0x48(%rdi,%r14), %xmm3, %xmm2",
+                "vmovhpd 0x28(%rdi,%r14), %xmm1, %xmm1",
+                "vinsertf128 $0x1, %xmm2, %ymm1, %ymm1",
+                "vmovsd 0x10(%rsi), %xmm2",
+                "vmovsd 0x18(%rsi), %xmm3",
+                "vmovsd 0x30(%rsi), %xmm4",
+                "vmovhpd (%rsi), %xmm2, %xmm2",
+                "vmovsd 0x38(%rsi), %xmm5",
+                "vmovhpd 0x20(%rsi), %xmm4, %xmm4",
+                "vinsertf128 $0x1, %xmm2, %ymm4, %ymm2",
+                "vmovhpd 0x8(%rsi), %xmm3, %xmm3",
+                "vmovhpd 0x28(%rsi), %xmm5, %xmm4",
+                "vinsertf128 $0x1, %xmm3, %ymm4, %ymm3",
+                "vaddpd %ymm3, %ymm1, %ymm4",
+                "vsubpd %ymm2, %ymm0, %ymm5",
+                "vmovsd (%rdx,%r14), %xmm6",
+                "vmovsd 0x8(%rdx,%r14), %xmm7",
+                "vmovsd 0x20(%rdx,%r14), %xmm8",
+                "vmovhpd 0x30(%rdx,%r14), %xmm8, %xmm8",
+                "vmovsd 0x28(%rdx,%r14), %xmm9",
+                "vmovhpd 0x10(%rdx,%r14), %xmm6, %xmm6",
+                "vinsertf128 $0x1, %xmm8, %ymm6, %ymm6",
+                "vmovhpd 0x38(%rdx,%r14), %xmm9, %xmm8",
+                "vmovhpd 0x18(%rdx,%r14), %xmm7, %xmm7",
+                "vinsertf128 $0x1, %xmm8, %ymm7, %ymm7",
+                "vmulpd %ymm6, %ymm5, %ymm8",
+                "vfnmadd231pd %ymm7, %ymm4, %ymm8",
+                "vmulpd %ymm6, %ymm4, %ymm4",
+                "vfmadd231pd %ymm7, %ymm5, %ymm4",
+                "vaddpd %ymm2, %ymm8, %ymm2",
+                "vsubpd %ymm3, %ymm4, %ymm3",
+                "vpermpd $0x60, %ymm3, %ymm5",
+                "vpermpd $0xd4, %ymm2, %ymm6",
+                "vblendpd $0xa, %ymm5, %ymm6, %ymm5",
+                "vmovupd %ymm5, 0x10(%rdi,%r14)",
+                "vpermpd $0xe6, %ymm3, %ymm3",
+                "vpermpd $0xe6, %ymm2, %ymm2",
+                "vshufpd $0xc, %ymm3, %ymm2, %ymm2",
+                "vmovupd %ymm2, 0x30(%rdi,%r14)",
+                "vsubpd %ymm8, %ymm0, %ymm0",
+                "vsubpd %ymm1, %ymm4, %ymm1",
+                "vpermpd $0xec, %ymm1, %ymm2",
+                "vpermpd $0xec, %ymm0, %ymm3",
+                "vshufpd $0x3, %ymm2, %ymm3, %ymm2",
+                "vmovupd %ymm2, (%rsi)",
+                "vpermpd $0x24, %ymm1, %ymm1",
+                "vpermpd $0xc5, %ymm0, %ymm0",
+                "vblendpd $0xa, %ymm1, %ymm0, %ymm0",
+                "vmovupd %ymm0, 0x20(%rsi)",
+                "addq $0x40, %r14",
+                "addq $-0x40, %rsi",
+                "cmpq %r14, %rbx",
+                "jne 0x1000a6cd0"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "after": {
+      "binary_sha256": "62379e0b032419d37223b959845b3df85074a89643407b890495772bb3c36ae2",
+      "symbols": {
+        "fft_research::kernels::f32_native::bin_pairs": {
+          "address": "0x1000a6300",
+          "loops": [
+            {
+              "first_offset": "0x110",
+              "last_offset": "0x21a",
+              "instruction_count": 50,
+              "instructions": [
+                "vmovups (%r10,%r15), %ymm5",
+                "vmovups 0x20(%r10,%r15), %ymm6",
+                "vinsertf128 $0x1, %xmm6, %ymm5, %ymm7",
+                "vperm2f128 $0x31, %ymm6, %ymm5, %ymm6",
+                "vshufps $0xdd, %ymm6, %ymm7, %ymm5",
+                "vshufps $0x88, %ymm6, %ymm7, %ymm6",
+                "vmovups (%rbx,%r14), %ymm7",
+                "vmovups 0x20(%rbx,%r14), %ymm8",
+                "vinsertf128 $0x1, %xmm8, %ymm7, %ymm9",
+                "vperm2f128 $0x31, %ymm8, %ymm7, %ymm7",
+                "vshufps $0x22, %ymm9, %ymm7, %ymm8",
+                "vpermpd $0x4e, %ymm8, %ymm8",
+                "vshufps $0x77, %ymm9, %ymm7, %ymm7",
+                "vpermpd $0x4e, %ymm7, %ymm7",
+                "vsubps %ymm8, %ymm6, %ymm9",
+                "vaddps %ymm7, %ymm5, %ymm10",
+                "vmovups (%rdx,%r15), %ymm11",
+                "vmovups 0x20(%rdx,%r15), %ymm12",
+                "vinsertf128 $0x1, %xmm12, %ymm11, %ymm13",
+                "vperm2f128 $0x31, %ymm12, %ymm11, %ymm11",
+                "vshufps $0xdd, %ymm11, %ymm13, %ymm12",
+                "vsubps %ymm12, %ymm0, %ymm12",
+                "vshufps $0x88, %ymm11, %ymm13, %ymm11",
+                "vmulps %ymm11, %ymm10, %ymm13",
+                "vfmadd231ps %ymm12, %ymm9, %ymm13",
+                "vsubps %ymm7, %ymm13, %ymm7",
+                "vmulps %ymm11, %ymm9, %ymm9",
+                "vfnmadd231ps %ymm12, %ymm10, %ymm9",
+                "vaddps %ymm9, %ymm8, %ymm8",
+                "vunpckhps %ymm7, %ymm8, %ymm10",
+                "vunpcklps %ymm7, %ymm8, %ymm7",
+                "vperm2f128 $0x31, %ymm10, %ymm7, %ymm8",
+                "vinsertf128 $0x1, %xmm10, %ymm7, %ymm7",
+                "vmovups %ymm7, 0x8(%rdi,%r15)",
+                "vmovups %ymm8, 0x28(%rdi,%r15)",
+                "vsubps %ymm5, %ymm13, %ymm5",
+                "vsubps %ymm9, %ymm6, %ymm6",
+                "vpermps %ymm5, %ymm1, %ymm7",
+                "vpermps %ymm6, %ymm2, %ymm8",
+                "vblendps $0xaa, %ymm7, %ymm8, %ymm7",
+                "vmovups %ymm7, (%rsi,%r14)",
+                "vpermps %ymm5, %ymm3, %ymm5",
+                "vpermps %ymm6, %ymm4, %ymm6",
+                "vblendps $0xaa, %ymm5, %ymm6, %ymm5",
+                "vmovups %ymm5, 0x20(%rsi,%r14)",
+                "addq $0x40, %r15",
+                "addq $-0x40, %r14",
+                "movq %r11, %r12",
+                "addq %r14, %r12",
+                "jne 0x1000a6410"
+              ]
+            },
+            {
+              "first_offset": "0x270",
+              "last_offset": "0x361",
+              "instruction_count": 48,
+              "instructions": [
+                "vmovups 0x8(%rdi,%rbx), %ymm4",
+                "vmovups 0x28(%rdi,%rbx), %ymm5",
+                "vinsertf128 $0x1, %xmm5, %ymm4, %ymm6",
+                "vperm2f128 $0x31, %ymm5, %ymm4, %ymm5",
+                "vshufps $0x88, %ymm5, %ymm6, %ymm4",
+                "vshufps $0xdd, %ymm5, %ymm6, %ymm5",
+                "vmovups (%rsi), %ymm6",
+                "vmovups 0x20(%rsi), %ymm7",
+                "vperm2f128 $0x31, %ymm7, %ymm6, %ymm8",
+                "vinsertf128 $0x1, %xmm7, %ymm6, %ymm6",
+                "vshufps $0x22, %ymm6, %ymm8, %ymm7",
+                "vpermpd $0x4e, %ymm7, %ymm7",
+                "vshufps $0x77, %ymm6, %ymm8, %ymm6",
+                "vpermpd $0x4e, %ymm6, %ymm6",
+                "vaddps %ymm6, %ymm5, %ymm8",
+                "vsubps %ymm7, %ymm4, %ymm9",
+                "vmovups (%rdx,%rbx), %ymm10",
+                "vmovups 0x20(%rdx,%rbx), %ymm11",
+                "vinsertf128 $0x1, %xmm11, %ymm10, %ymm12",
+                "vperm2f128 $0x31, %ymm11, %ymm10, %ymm10",
+                "vshufps $0x88, %ymm10, %ymm12, %ymm11",
+                "vshufps $0xdd, %ymm10, %ymm12, %ymm10",
+                "vmulps %ymm11, %ymm8, %ymm12",
+                "vfmadd231ps %ymm10, %ymm9, %ymm12",
+                "vsubps %ymm6, %ymm12, %ymm6",
+                "vmulps %ymm11, %ymm9, %ymm9",
+                "vfnmadd231ps %ymm10, %ymm8, %ymm9",
+                "vaddps %ymm7, %ymm9, %ymm7",
+                "vunpckhps %ymm6, %ymm7, %ymm8",
+                "vunpcklps %ymm6, %ymm7, %ymm6",
+                "vperm2f128 $0x31, %ymm8, %ymm6, %ymm7",
+                "vinsertf128 $0x1, %xmm8, %ymm6, %ymm6",
+                "vmovups %ymm6, 0x8(%rdi,%rbx)",
+                "vmovups %ymm7, 0x28(%rdi,%rbx)",
+                "vsubps %ymm5, %ymm12, %ymm5",
+                "vsubps %ymm9, %ymm4, %ymm4",
+                "vpermps %ymm5, %ymm0, %ymm6",
+                "vpermps %ymm4, %ymm1, %ymm7",
+                "vblendps $0xaa, %ymm6, %ymm7, %ymm6",
+                "vmovups %ymm6, (%rsi)",
+                "vpermps %ymm5, %ymm2, %ymm5",
+                "vpermps %ymm4, %ymm3, %ymm4",
+                "vblendps $0xaa, %ymm5, %ymm4, %ymm4",
+                "vmovups %ymm4, 0x20(%rsi)",
+                "addq $0x40, %rbx",
+                "addq $-0x40, %rsi",
+                "cmpq %rbx, %r11",
+                "jne 0x1000a6570"
+              ]
+            }
+          ]
+        },
+        "fft_research::kernels::f64_native::bin_pairs": {
+          "address": "0x1000bf2e0",
+          "loops": [
+            {
+              "first_offset": "0x110",
+              "last_offset": "0x21a",
+              "instruction_count": 52,
+              "instructions": [
+                "vmovupd -0x20(%r11,%rsi), %ymm1",
+                "vmovupd (%r11,%rsi), %ymm2",
+                "vinsertf128 $0x1, %xmm2, %ymm1, %ymm3",
+                "vperm2f128 $0x31, %ymm2, %ymm1, %ymm2",
+                "vunpckhpd %ymm2, %ymm3, %ymm1",
+                "vunpcklpd %ymm2, %ymm3, %ymm2",
+                "vmovupd (%r15,%r12), %ymm3",
+                "vmovupd 0x20(%r15,%r12), %ymm4",
+                "vinsertf128 $0x1, %xmm4, %ymm3, %ymm5",
+                "vperm2f128 $0x31, %ymm4, %ymm3, %ymm3",
+                "vunpcklpd %ymm5, %ymm3, %ymm4",
+                "vpermpd $0x4e, %ymm4, %ymm4",
+                "vunpckhpd %ymm5, %ymm3, %ymm3",
+                "vpermpd $0x4e, %ymm3, %ymm3",
+                "vsubpd %ymm4, %ymm2, %ymm5",
+                "vaddpd %ymm1, %ymm3, %ymm6",
+                "vmovupd -0x20(%rdx,%rsi), %ymm7",
+                "vmovupd (%rdx,%rsi), %ymm8",
+                "vinsertf128 $0x1, %xmm8, %ymm7, %ymm9",
+                "vperm2f128 $0x31, %ymm8, %ymm7, %ymm7",
+                "vunpckhpd %ymm7, %ymm9, %ymm8",
+                "vsubpd %ymm8, %ymm0, %ymm8",
+                "vunpcklpd %ymm7, %ymm9, %ymm7",
+                "vmulpd %ymm7, %ymm6, %ymm9",
+                "vfmadd231pd %ymm8, %ymm5, %ymm9",
+                "vsubpd %ymm3, %ymm9, %ymm3",
+                "vmulpd %ymm7, %ymm5, %ymm5",
+                "vfnmadd231pd %ymm8, %ymm6, %ymm5",
+                "vaddpd %ymm5, %ymm4, %ymm4",
+                "vpermpd $0x60, %ymm3, %ymm6",
+                "vpermpd $0xd4, %ymm4, %ymm7",
+                "vblendpd $0xa, %ymm6, %ymm7, %ymm6",
+                "vmovupd %ymm6, -0x20(%r9,%rsi)",
+                "vpermpd $0xe6, %ymm3, %ymm3",
+                "vpermpd $0xe6, %ymm4, %ymm4",
+                "vshufpd $0xc, %ymm3, %ymm4, %ymm3",
+                "vmovupd %ymm3, (%r9,%rsi)",
+                "vsubpd %ymm1, %ymm9, %ymm1",
+                "vsubpd %ymm5, %ymm2, %ymm2",
+                "vpermpd $0xec, %ymm1, %ymm3",
+                "vpermpd $0xec, %ymm2, %ymm4",
+                "vshufpd $0x3, %ymm3, %ymm4, %ymm3",
+                "vmovupd %ymm3, -0x20(%r10,%r12)",
+                "vpermpd $0x24, %ymm1, %ymm1",
+                "vpermpd $0xc5, %ymm2, %ymm2",
+                "vblendpd $0xa, %ymm1, %ymm2, %ymm1",
+                "vmovupd %ymm1, (%r10,%r12)",
+                "addq $0x40, %rsi",
+                "addq $-0x40, %r12",
+                "movq %r14, %rax",
+                "addq %r12, %rax",
+                "jne 0x1000bf3f0"
+              ]
+            },
+            {
+              "first_offset": "0x250",
+              "last_offset": "0x342",
+              "instruction_count": 48,
+              "instructions": [
+                "vmovupd 0x10(%r10,%r15), %ymm0",
+                "vmovupd 0x30(%r10,%r15), %ymm1",
+                "vinsertf128 $0x1, %xmm1, %ymm0, %ymm2",
+                "vperm2f128 $0x31, %ymm1, %ymm0, %ymm1",
+                "vunpcklpd %ymm1, %ymm2, %ymm0",
+                "vunpckhpd %ymm1, %ymm2, %ymm1",
+                "vmovupd (%rsi), %ymm2",
+                "vmovupd 0x20(%rsi), %ymm3",
+                "vunpcklpd %ymm2, %ymm3, %ymm4",
+                "vpermpd $0x72, %ymm4, %ymm4",
+                "vunpckhpd %ymm2, %ymm3, %ymm2",
+                "vpermpd $0x72, %ymm2, %ymm2",
+                "vaddpd %ymm2, %ymm1, %ymm3",
+                "vsubpd %ymm4, %ymm0, %ymm5",
+                "vmovupd (%rdx,%r15), %ymm6",
+                "vmovupd 0x20(%rdx,%r15), %ymm7",
+                "vinsertf128 $0x1, %xmm7, %ymm6, %ymm8",
+                "vperm2f128 $0x31, %ymm7, %ymm6, %ymm6",
+                "vunpcklpd %ymm6, %ymm8, %ymm7",
+                "vunpckhpd %ymm6, %ymm8, %ymm6",
+                "vmulpd %ymm7, %ymm3, %ymm8",
+                "vfmadd231pd %ymm6, %ymm5, %ymm8",
+                "vsubpd %ymm2, %ymm8, %ymm2",
+                "vmulpd %ymm7, %ymm5, %ymm5",
+                "vfnmadd231pd %ymm6, %ymm3, %ymm5",
+                "vaddpd %ymm4, %ymm5, %ymm3",
+                "vpermpd $0x60, %ymm2, %ymm4",
+                "vpermpd $0xd4, %ymm3, %ymm6",
+                "vblendpd $0xa, %ymm4, %ymm6, %ymm4",
+                "vmovupd %ymm4, 0x10(%r10,%r15)",
+                "vpermpd $0xe6, %ymm2, %ymm2",
+                "vpermpd $0xe6, %ymm3, %ymm3",
+                "vshufpd $0xc, %ymm2, %ymm3, %ymm2",
+                "vmovupd %ymm2, 0x30(%r10,%r15)",
+                "vsubpd %ymm1, %ymm8, %ymm1",
+                "vsubpd %ymm5, %ymm0, %ymm0",
+                "vpermpd $0xec, %ymm1, %ymm2",
+                "vpermpd $0xec, %ymm0, %ymm3",
+                "vshufpd $0x3, %ymm2, %ymm3, %ymm2",
+                "vmovupd %ymm2, (%rsi)",
+                "vpermpd $0x24, %ymm1, %ymm1",
+                "vpermpd $0xc5, %ymm0, %ymm0",
+                "vblendpd $0xa, %ymm1, %ymm0, %ymm0",
+                "vmovupd %ymm0, 0x20(%rsi)",
+                "addq $0x40, %r15",
+                "addq $-0x40, %rsi",
+                "cmpq %r15, %r14",
+                "jne 0x1000bf530"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "arm64_rebuild": {
+    "source": "555895c101ce3497075a431a0db4f10812f9e899",
+    "sha256": {
+      "optimized/phase5": "e6811ba5bacf020e61d61e213a6dd07b14c967aef5a464941bbdf4904c2d94a0",
+      "optimized/audio_stft": "7aaebcef888735a0ad9ab9aee6e0e95f7193692e3aa1bd19ee97f991565d2e34",
+      "optimized/image_hybrid": "cfa73ff6e7f1e22bade3e0edc1d60ade2d70fcb54ef1a64645e5c971b8270112",
+      "optimized/real_forward": "537621a1e81f27dfe3b73d0ffd3b2820ad35df65426cad3ebb6fcf418a4dda96",
+      "realfft/image": "6f02a8b249bf806e58e325194bbf7430943aa5d0f745ffc19533cf7301b0addc"
+    }
+  }
+}

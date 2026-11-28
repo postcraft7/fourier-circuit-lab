@@ -1,6 +1,5 @@
 //! Apple vDSP real FFT. Application bins are unscaled, one-sided complex values.
-use super::super::fft::Complex;
-use fft_research::kernels::KernelFloat;
+use fft_research::kernels::{Complex, KernelFloat};
 use std::ffi::c_void;
 use std::ptr::NonNull;
 

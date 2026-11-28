@@ -104,53 +104,31 @@ mod hw {
     }
 }
 #[inline(always)]
-fn phase(i: usize, x: u32) -> u32 {
-    if (i & (i >> 4) & 15).count_ones() % 2 == 1 {
-        sub(0, x)
-    } else {
-        x
-    }
-}
-#[inline(always)]
 fn groups<V: Word>(alg: WhtAlgorithm, input: &[u32], out: &mut [u32], work: &mut [u32]) {
     let w = V::W;
     for (src, dst) in input.chunks_exact(N * w).zip(out.chunks_exact_mut(N * w)) {
         for (i, cell) in work[..N * w].chunks_exact_mut(w).enumerate() {
             for (k, v) in cell.iter_mut().enumerate() {
-                let a = src[k * N + i];
-                *v = if alg == WhtAlgorithm::Contracted {
-                    phase(i, a)
-                } else {
-                    a
-                };
+                *v = src[k * N + i];
             }
         }
-        if alg == WhtAlgorithm::Classical {
-            for axis in 0..8 {
-                let a = 1 << axis;
-                for start in (0..N).step_by(2 * a) {
-                    for j in start..start + a {
-                        let lo = V::load(&work[j * w..]);
-                        let hi = V::load(&work[(j + a) * w..]);
-                        lo.add(hi).store(&mut work[j * w..]);
-                        lo.sub(hi).store(&mut work[(j + a) * w..]);
-                    }
-                }
-            }
-        } else {
-            // Each doubled reflection cancels one factor of the final scalar 16.
-            for axis in 0..4 {
-                let a = 1 << axis;
-                let b = a << 4;
-                for start in (0..N).step_by(2 * b) {
-                    for block in (start..start + b).step_by(2 * a) {
-                        for j in block..block + a {
-                            let ix = [j, j + a, j + b, j + b + a];
-                            let [p, q, r, s] = ix.map(|i| V::load(&work[i * w..]));
-                            let sum = p.add(q).add(r.add(s));
-                            for (i, z) in ix.into_iter().zip([s, r, q, p]) {
-                                sum.sub(z.add(z)).store(&mut work[i * w..]);
-                            }
+        for axis in 0..4 {
+            // On the reflected pair, absorb diag(1,1,1,-1) on both sides and
+            // swap the middle outputs. The resulting local operator is H2 x H2.
+            let (a, b) = match alg {
+                WhtAlgorithm::Classical => (1 << (2 * axis), 2 << (2 * axis)),
+                WhtAlgorithm::Contracted => (1 << axis, 16 << axis),
+            };
+            for start in (0..N).step_by(2 * b) {
+                for block in (start..start + b).step_by(2 * a) {
+                    for j in block..block + a {
+                        let ix = [j, j + a, j + b, j + b + a];
+                        let [p, q, r, s] = ix.map(|i| V::load(&work[i * w..]));
+                        let (u, v) = (p.add(q), p.sub(q));
+                        let (t, h) = (r.add(s), r.sub(s));
+                        let output = [u.add(t), v.add(h), u.sub(t), v.sub(h)];
+                        for (i, z) in ix.into_iter().zip(output) {
+                            z.store(&mut work[i * w..]);
                         }
                     }
                 }
@@ -158,11 +136,7 @@ fn groups<V: Word>(alg: WhtAlgorithm, input: &[u32], out: &mut [u32], work: &mut
         }
         for (i, cell) in work[..N * w].chunks_exact(w).enumerate() {
             for (k, &v) in cell.iter().enumerate() {
-                if alg == WhtAlgorithm::Contracted {
-                    dst[k * N + ((i & 15) * 16 + i / 16)] = phase(i, v);
-                } else {
-                    dst[k * N + i] = v;
-                }
+                dst[k * N + i] = v;
             }
         }
     }

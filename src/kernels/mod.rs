@@ -48,12 +48,15 @@ pub enum Cpu {
     Scalar,
 }
 type ColumnTransform<T> = unsafe fn(&Core<T>, &mut [Complex<T>], usize, &mut [T], bool);
+type RowTransform<T> = unsafe fn(&mut Core<T>, &mut [Complex<T>], bool, Option<&[Complex<T>]>);
+type BinPairs<T> = unsafe fn(&mut [Complex<T>], &[Complex<T>], Option<&[Complex<T>]>);
 type Reference<T> = (Fft<T>, Option<Box<Newton<8, T>>>);
 #[doc(hidden)]
 pub struct Dispatch<T: Real> {
     name: &'static str,
     width: usize,
-    run: unsafe fn(&mut Core<T>, &mut [Complex<T>], bool),
+    run: RowTransform<T>,
+    bin_pairs: BinPairs<T>,
     columns: ColumnTransform<T>,
     packed: unsafe fn(&Core<T>, &mut [T], bool),
 }
@@ -69,8 +72,22 @@ macro_rules! precision {
             use lanes::arch::$v;
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
-            pub(super) unsafe fn run(core: &mut Core<$t>, x: &mut [Complex<$t>], inverse: bool) {
-                engine::run::<$v>(core, x, inverse);
+            pub(super) unsafe fn run(
+                core: &mut Core<$t>,
+                x: &mut [Complex<$t>],
+                inverse: bool,
+                source: Option<&[Complex<$t>]>,
+            ) {
+                engine::run::<$v>(core, x, inverse, source);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn bin_pairs(
+                x: &mut [Complex<$t>],
+                roots: &[Complex<$t>],
+                source: Option<&[Complex<$t>]>,
+            ) {
+                real::bin_pairs::<$v>(x, roots, source);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -107,6 +124,7 @@ macro_rules! precision {
                             name,
                             width: <lanes::arch::$v as lanes::Lane>::WIDTH,
                             run: $m::run,
+                            bin_pairs: $m::bin_pairs,
                             columns: $m::columns,
                             packed: $m::packed,
                         };
@@ -116,6 +134,7 @@ macro_rules! precision {
                     name: "scalar",
                     width: 1,
                     run: engine::run::<lanes::Scalar<Self>>,
+                    bin_pairs: real::bin_pairs::<lanes::Scalar<Self>>,
                     columns: columns::transform::<lanes::Scalar<Self>>,
                     packed: engine::packed::<lanes::Scalar<Self>>,
                 }
@@ -126,13 +145,30 @@ macro_rules! precision {
 precision!(f32, F32, f32_native);
 precision!(f64, F64, f64_native);
 
+// When sixteen branches remain, two radix-4 passes avoid a wide radix-8
+// butterfly followed by a separate radix-2 pass on the largest block.
+fn use_radix8(n: usize, h: usize) -> bool {
+    h <= n / 8 && h != n / 16
+}
 struct Core<T: Real> {
+    algorithm: Algorithm,
     n: usize,
     variant: Variant,
     roots: Vec<Complex<T>>,
     offsets: Vec<usize>,
     work: Vec<Complex<T>>,
     weights: Option<Box<Weights<T>>>,
+}
+impl<T: Real> Core<T> {
+    fn leaf(&self, inverse: bool) -> leaf::Leaf<'_, T> {
+        if inverse || self.algorithm == Algorithm::Classical {
+            leaf::Leaf::Classical
+        } else if self.variant == Variant::Fused {
+            leaf::Leaf::Reduced
+        } else {
+            leaf::Leaf::Triangles(self.weights.as_deref().expect("triangle plan"))
+        }
+    }
 }
 pub struct Plan<T: KernelFloat> {
     core: Core<T>,
@@ -149,16 +185,29 @@ impl<T: KernelFloat> Plan<T> {
             .then(|| (Fft::new(n), hybrid.then(|| Box::new(Newton::new()))));
         let stage_major = matches!(variant, Variant::Across | Variant::Fused);
         let mut roots = Vec::new();
-        if stage_major {
+        if stage_major && n > 8 {
             roots.resize(n, Complex::default());
             let mut h = 8;
             while h < n {
-                for (k, z) in roots[h..2 * h].iter_mut().enumerate() {
-                    *z = Complex::cis(-TAU * k as f64 / (2 * h) as f64);
+                let powers: &[usize] = if variant != Variant::Fused || h == 8 {
+                    &[1]
+                } else if use_radix8(n, h) {
+                    &[4, 2, 6, 1, 5, 3, 7]
+                } else if h <= n / 4 {
+                    &[2, 1, 3]
+                } else {
+                    &[1]
+                };
+                let size = (1 + powers.len()) * h;
+                // Each contiguous stream rotates one binary-reversed input branch.
+                for (&power, stream) in powers.iter().zip(roots[h..size].chunks_exact_mut(h)) {
+                    for (j, z) in stream.iter_mut().enumerate() {
+                        *z = Complex::cis(-TAU * (power * j) as f64 / size as f64);
+                    }
                 }
-                h *= 2;
+                h = size;
             }
-        } else if reference.is_none() {
+        } else if !stage_major && reference.is_none() {
             roots = (0..n / 2)
                 .map(|k| Complex::cis(-TAU * k as f64 / n as f64))
                 .collect();
@@ -171,7 +220,8 @@ impl<T: KernelFloat> Plan<T> {
                 .collect();
             work.resize(n, Complex::default());
         }
-        let weights = (reference.is_none() && hybrid).then(|| Box::new(Weights::new()));
+        let weights = (reference.is_none() && hybrid && variant != Variant::Fused)
+            .then(|| Box::new(Weights::new()));
         let dispatch = T::dispatch(if matches!(variant, Variant::Reference | Variant::Fixed) {
             Cpu::Scalar
         } else {
@@ -179,6 +229,7 @@ impl<T: KernelFloat> Plan<T> {
         });
         Ok(Self {
             core: Core {
+                algorithm: alg,
                 n,
                 variant,
                 roots,
@@ -224,8 +275,15 @@ impl<T: KernelFloat> Plan<T> {
             }
         } else {
             // The private table is constructed only after checking the required CPU features.
-            unsafe { (self.dispatch.run)(&mut self.core, rows, inverse) }
+            unsafe { (self.dispatch.run)(&mut self.core, rows, inverse, None) }
         }
+    }
+    /// The real-input adapter supplies one read-only row and disjoint output bins.
+    fn forward_from(&mut self, source: &[Complex<T>], out: &mut [Complex<T>]) {
+        debug_assert_eq!(self.core.variant, Variant::Fused);
+        debug_assert_eq!(source.len(), self.core.n);
+        debug_assert_eq!(out.len(), self.core.n);
+        unsafe { (self.dispatch.run)(&mut self.core, out, false, Some(source)) }
     }
     /// Workspace for column transforms, in scalars. Reuse across calls.
     pub fn column_scratch_len(&self) -> usize {
