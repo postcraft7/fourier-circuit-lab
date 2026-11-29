@@ -189,21 +189,28 @@ impl<T: KernelFloat> CoprimePlan<T> {
         self.apply::<true>(input, output);
     }
 
-    fn apply<const INVERSE: bool>(&mut self, input: &[Complex<T>], output: &mut [Complex<T>]) {
-        assert_eq!(input.len(), self.len(), "wrong coprime FFT input length");
-        assert_eq!(output.len(), self.len(), "wrong coprime FFT output length");
+    fn transform_rows(&mut self, input: &[Complex<T>], inverse: bool) {
         for (z, &j) in self.work.iter_mut().zip(&self.input_index) {
             *z = input[j];
         }
-        self.rows.transform(&mut self.work, INVERSE);
-        if self.layout == CoprimeLayout::Batched {
-            for (b, column) in self.column.chunks_exact_mut(self.first).enumerate() {
-                for (a, z) in column.iter_mut().enumerate() {
-                    *z = self.work[a * self.second + b];
-                }
+        self.rows.transform(&mut self.work, inverse);
+    }
+
+    fn transform_columns(&mut self, inverse: bool) {
+        for (b, column) in self.column.chunks_exact_mut(self.first).enumerate() {
+            for (a, z) in column.iter_mut().enumerate() {
+                *z = self.work[a * self.second + b];
             }
-            // This call preserves the existing batch-SIMD path for short factors.
-            self.columns.transform(&mut self.column, INVERSE);
+        }
+        self.columns.transform(&mut self.column, inverse);
+    }
+
+    fn apply<const INVERSE: bool>(&mut self, input: &[Complex<T>], output: &mut [Complex<T>]) {
+        assert_eq!(input.len(), self.len(), "wrong coprime FFT input length");
+        assert_eq!(output.len(), self.len(), "wrong coprime FFT output length");
+        self.transform_rows(input, INVERSE);
+        if self.layout == CoprimeLayout::Batched {
+            self.transform_columns(INVERSE);
             for (&z, &k) in self.column.iter().zip(&self.output_index) {
                 output[k] = z;
             }
@@ -221,6 +228,63 @@ impl<T: KernelFloat> CoprimePlan<T> {
             {
                 output[k] = z;
             }
+        }
+    }
+}
+
+/// Prepared circular convolution of two complex sequences, with a fixed kernel.
+pub struct CoprimeFilter<T: KernelFloat> {
+    plan: CoprimePlan<T>,
+    response: Vec<Complex<T>>,
+}
+
+impl<T: KernelFloat> CoprimeFilter<T> {
+    pub fn new(
+        first: usize,
+        second: usize,
+        kernel: &[Complex<T>],
+        alg: Algorithm,
+        cpu: Cpu,
+    ) -> Result<Self, &'static str> {
+        if first.checked_mul(second) != Some(kernel.len()) {
+            return Err("filter length must equal the product of its factors");
+        }
+        let mut plan = CoprimePlan::with_layout(first, second, alg, cpu, CoprimeLayout::Batched)?;
+        // Neither the filter response nor the working spectrum leaves CRT order.
+        plan.output_index = Vec::new();
+        plan.transform_rows(kernel, false);
+        plan.transform_columns(false);
+        let response = plan.column.clone();
+        Ok(Self { plan, response })
+    }
+
+    pub fn heap_bytes(&self) -> usize {
+        self.plan.heap_bytes() + size_of_val(self.response.as_slice())
+    }
+
+    pub fn apply(&mut self, input: &[Complex<T>], out: &mut [Complex<T>]) {
+        let p = &mut self.plan;
+        assert_eq!(input.len(), p.len());
+        assert_eq!(out.len(), p.len());
+        p.transform_rows(input, false);
+        p.transform_columns(false);
+        for (z, w) in p.column.iter_mut().zip(&self.response) {
+            *z = Complex {
+                re: z.re * w.re - z.im * w.im,
+                im: z.re * w.im + z.im * w.re,
+            };
+        }
+        // Invert the column and row transforms in reverse order. Each child
+        // scales its own axis, giving 1/(first*second) exactly once.
+        p.columns.transform(&mut p.column, true);
+        for (b, column) in p.column.chunks_exact(p.first).enumerate() {
+            for (a, &z) in column.iter().enumerate() {
+                p.work[a * p.second + b] = z;
+            }
+        }
+        p.rows.transform(&mut p.work, true);
+        for (&z, &j) in p.work.iter().zip(&p.input_index) {
+            out[j] = z;
         }
     }
 }

@@ -34,6 +34,8 @@ type Run<T> = unsafe fn(&[C<T>], &mut [C<T>], bool);
 pub trait Radix5Float: KernelFloat {
     #[doc(hidden)]
     fn radix5_dispatch(variant: Radix5Variant, cpu: Cpu) -> (Run<Self>, &'static str);
+    #[doc(hidden)]
+    fn full_radix5_dispatch(variant: Radix5Variant, cpu: Cpu) -> FullDispatch<Self>;
 }
 
 /// Reusable batch of independent natural-order five-point complex transforms.
@@ -179,6 +181,39 @@ unsafe fn scalar<T: Real, const METHOD: u8>(input: &[C<T>], output: &mut [C<T>],
     rows::<Scalar<T>, METHOD>(input, output, inverse);
 }
 
+/// Function pointers for the selected full-transform codelet and its scalar tails.
+#[doc(hidden)]
+pub struct FullDispatch<T> {
+    pub(super) rows: super::CoprimeRows<T>,
+    pub(super) mixed: super::MixedMerge<T>,
+    pub(super) scalar_mixed: super::MixedMerge<T>,
+}
+
+#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+#[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+#[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+unsafe fn native_rows<V: Lane, const METHOD: u8>(
+    n: usize,
+    input: Option<&[C<V::S>]>,
+    out: &mut [C<V::S>],
+    inverse: bool,
+) {
+    super::columns::coprime_rows_method::<V, METHOD>(n, input, out, inverse);
+}
+
+#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+#[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+#[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+unsafe fn native_mixed<V: Lane, const METHOD: u8>(
+    r: usize,
+    input: &[C<V::S>],
+    roots: &[C<V::S>],
+    out: &mut [C<V::S>],
+    inverse: bool,
+) {
+    super::mixed_simd::merge_five::<V, METHOD>(r, input, roots, out, inverse);
+}
+
 macro_rules! precision {
     ($t:ty, $lane:ident, $entry:ident) => {
         #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
@@ -188,6 +223,30 @@ macro_rules! precision {
             rows::<super::lanes::arch::$lane, METHOD>(input, output, inverse);
         }
         impl Radix5Float for $t {
+            fn full_radix5_dispatch(variant: Radix5Variant, cpu: Cpu) -> FullDispatch<Self> {
+                fn select<const METHOD: u8>(cpu: Cpu) -> FullDispatch<$t> {
+                    let scalar_mixed = super::mixed_simd::merge_five::<Scalar<$t>, METHOD>;
+                    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+                    if <$t>::dispatch(cpu).width > 1 {
+                        return FullDispatch {
+                            rows: native_rows::<super::lanes::arch::$lane, METHOD>,
+                            mixed: native_mixed::<super::lanes::arch::$lane, METHOD>,
+                            scalar_mixed,
+                        };
+                    }
+                    let _ = cpu;
+                    FullDispatch {
+                        rows: super::columns::coprime_rows_method::<Scalar<$t>, METHOD>,
+                        mixed: scalar_mixed,
+                        scalar_mixed,
+                    }
+                }
+                match variant {
+                    Radix5Variant::Current => select::<3>(cpu),
+                    Radix5Variant::CosineFactored => select::<1>(cpu),
+                    Radix5Variant::Winograd => select::<2>(cpu),
+                }
+            }
             fn radix5_dispatch(variant: Radix5Variant, cpu: Cpu) -> (Run<Self>, &'static str) {
                 #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
                 {

@@ -14,6 +14,22 @@ impl<T: KernelFloat> ComplexPlan<T> {
             fft: LengthPlan::new(n, alg, cpu)?,
         })
     }
+    /// Measure a certified radix-five expression inside the normal factorization.
+    /// `Current` selects the generated 16-multiply control with the same schedule.
+    #[cfg(feature = "upstream-experiments")]
+    pub fn with_radix5(
+        n: usize,
+        alg: Algorithm,
+        cpu: Cpu,
+        variant: super::radix5_experiment::Radix5Variant,
+    ) -> Result<Self, &'static str>
+    where
+        T: super::radix5_experiment::Radix5Float,
+    {
+        let mut plan = Self::new(n, alg, cpu)?;
+        plan.fft.set_radix5(&T::full_radix5_dispatch(variant, cpu));
+        Ok(plan)
+    }
     pub fn heap_bytes(&self) -> usize {
         self.fft.heap_bytes()
     }

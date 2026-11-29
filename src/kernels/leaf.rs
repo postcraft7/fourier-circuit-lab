@@ -102,6 +102,29 @@ pub(super) fn classical<V: Lane>(x: [C<V>; 8]) -> [C<V>; 8] {
     ]
 }
 
+/// Method zero follows the normal planner. All other methods are bound at plan creation.
+#[inline(always)]
+pub(super) fn scheduled_odd<V: Lane, const R: usize, const METHOD: u8>(
+    term: impl Fn(usize) -> C<V>,
+    mut write: impl FnMut(usize, C<V>),
+) {
+    #[cfg(feature = "upstream-experiments")]
+    if R == 5 && METHOD != 0 {
+        let x = std::array::from_fn(term);
+        let bins = match METHOD {
+            1 => super::radix5_generated::cosine_factored(x),
+            2 => super::radix5_generated::winograd(x),
+            3 => super::radix5_generated::current(x),
+            _ => unreachable!(),
+        };
+        for (k, z) in bins.into_iter().enumerate() {
+            write(k, z);
+        }
+        return;
+    }
+    short_odd::<V, R>(term, &mut write);
+}
+
 #[inline(always)]
 pub(super) fn short_odd<V: Lane, const R: usize>(
     term: impl Fn(usize) -> C<V>,

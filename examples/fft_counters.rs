@@ -109,6 +109,63 @@ mod mac {
         })
     }
 
+    #[cfg(feature = "upstream-experiments")]
+    fn upstream(method: &str, n: usize, reps: usize) -> Result<(), Box<dyn std::error::Error>> {
+        use fft_research::kernels::{
+            ComplexPlan,
+            coprime_experiment::{CoprimeLayout, CoprimePlan},
+            radix5_experiment::Radix5Variant,
+        };
+        let (kind, cpu) = method
+            .strip_prefix("upstream-")
+            .unwrap()
+            .rsplit_once('-')
+            .ok_or("expected a CPU suffix")?;
+        let cpu = match cpu {
+            "auto" => Cpu::Auto,
+            "scalar" => Cpu::Scalar,
+            _ => return Err("unknown CPU".into()),
+        };
+        let mut rng = noise().map(|x| f64::from(x) / f64::from(u32::MAX) - 0.5);
+        let input: Vec<_> = (0..n)
+            .map(|_| Complex {
+                re: rng.next().unwrap(),
+                im: rng.next().unwrap(),
+            })
+            .collect();
+        let mut out = vec![Complex::default(); n];
+        if kind == "gt" {
+            let (p, q) = match n {
+                120 => (24, 5),
+                480 => (15, 32),
+                1008 => (7, 144),
+                _ => return Err("unknown Good-Thomas counter case".into()),
+            };
+            let mut plan =
+                CoprimePlan::with_layout(p, q, Algorithm::Newton8, cpu, CoprimeLayout::Batched)?;
+            return Ok(measure(method, n, 1, reps, || {
+                plan.forward(black_box(&input), black_box(&mut out));
+                black_box(&out);
+            })?);
+        }
+        let mut plan = match kind {
+            "current" => ComplexPlan::new(n, Algorithm::Newton8, cpu)?,
+            "generated16" | "cosine12" | "winograd10" => {
+                let variant = match kind {
+                    "generated16" => Radix5Variant::Current,
+                    "cosine12" => Radix5Variant::CosineFactored,
+                    _ => Radix5Variant::Winograd,
+                };
+                ComplexPlan::with_radix5(n, Algorithm::Newton8, cpu, variant)?
+            }
+            _ => return Err("unknown upstream plan".into()),
+        };
+        Ok(measure(method, n, 1, reps, || {
+            plan.forward(black_box(&input), black_box(&mut out));
+            black_box(&out);
+        })?)
+    }
+
     fn wht(method: &str, rows: usize, reps: usize) -> Result<(), Box<dyn std::error::Error>> {
         let len = rows.checked_mul(256).ok_or("WHT dimensions overflow")?;
         let input: Vec<_> = noise().take(len).map(|x| x % MODULUS).collect();
@@ -140,6 +197,10 @@ mod mac {
         let (n, reps) = (n.parse::<usize>()?, reps.parse::<usize>()?);
         if n == 0 || reps == 0 {
             return Err("size and repetition count must be positive".into());
+        }
+        #[cfg(feature = "upstream-experiments")]
+        if method.starts_with("upstream-") {
+            return upstream(method, n, reps);
         }
         if method.starts_with("wht-") {
             return wht(method, n, reps);

@@ -19,3 +19,7 @@ required-features = ["upstream-experiments"]
 [[example]]
 name = "coprime_study"
 required-features = ["upstream-experiments"]
+
+[[example]]
+name = "upstream_pipeline"
+required-features = ["upstream-experiments"]

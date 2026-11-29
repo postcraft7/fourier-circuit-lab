@@ -84,6 +84,7 @@ class Node:
     parents: tuple[int, ...]
     form: tuple[Field, ...]
     depth: int
+    constant: Field | None = None
 
 
 class Dag:
@@ -103,7 +104,7 @@ class Dag:
         else:
             assert kind == "sub"
             form = tuple(x - y for x, y in zip(left.form, self.nodes[b].form))
-        self.nodes.append(Node(kind, parents, form, 1 + max(self.nodes[p].depth for p in parents)))
+        self.nodes.append(Node(kind, parents, form, 1 + max(self.nodes[p].depth for p in parents), constant))
         return len(self.nodes) - 1
 
     def add(self, a, b):

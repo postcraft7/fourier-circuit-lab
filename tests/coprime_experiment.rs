@@ -179,3 +179,41 @@ fn wrong_output_length_fails_before_execution() {
     let mut plan = CoprimePlan::<f64>::new(3, 5, Algorithm::Classical, Cpu::Scalar).unwrap();
     plan.forward(&[Complex::default(); 15], &mut [Complex::default(); 14]);
 }
+
+#[test]
+fn closed_filter_undoes_crt_order_for_every_time_sample() {
+    use fft_research::kernels::coprime_experiment::CoprimeFilter;
+    for (p, q) in [(1, 1), (5, 1), (3, 5), (5, 3), (24, 5), (7, 144)] {
+        let n = p * q;
+        for cpu in [Cpu::Scalar, Cpu::Auto] {
+            let mut h = vec![Complex::<f64>::default(); n];
+            h[n - 1].im = -1.;
+            let mut plan = CoprimeFilter::new(p, q, &h, Algorithm::Newton8, cpu).unwrap();
+            let x: Vec<_> = (0..n)
+                .map(|j| Complex {
+                    re: (j % 29) as f64,
+                    im: (j % 7) as f64,
+                })
+                .collect();
+            let mut y = vec![Complex::default(); n];
+            for _ in 0..2 {
+                plan.apply(&x, &mut y);
+                for (j, v) in y.iter().enumerate() {
+                    let a = x[(j + 1) % n];
+                    assert!((v.re - a.im).hypot(v.im + a.re) < 1e-12);
+                }
+            }
+        }
+    }
+    assert!(
+        CoprimeFilter::<f32>::new(
+            2,
+            2,
+            &[Complex::default(); 4],
+            Algorithm::Newton8,
+            Cpu::Auto
+        )
+        .is_err()
+    );
+    assert!(CoprimeFilter::<f32>::new(2, 3, &[], Algorithm::Newton8, Cpu::Auto).is_err());
+}
