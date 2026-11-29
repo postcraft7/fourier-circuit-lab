@@ -19,11 +19,15 @@ mod audit;
 #[cfg(all(windows, target_arch = "x86_64"))]
 mod blocked;
 mod columns;
+#[cfg(feature = "upstream-experiments")]
+pub mod coprime_experiment;
 mod engine;
 mod folded;
 mod length;
 mod mixed_simd;
 mod nd;
+#[cfg(feature = "upstream-experiments")]
+pub mod radix5_experiment;
 #[cfg(all(windows, target_arch = "x86_64"))]
 mod x86;
 pub use nd::{ComplexNdPlan, ComplexPlan, RealNdPlan, SpectrumOrder};
