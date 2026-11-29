@@ -4,7 +4,15 @@
 
 Apple M4 Proで、1本の実数列の順変換と、独立に与えたスペクトルの逆変換を別々に測った。比較元はWindows・Metalの実験を取り込んだ `ae79a90`、測定対象は `4f24d9b`。37サイズ × 2精度 × 2方向、計148条件を同一ハーネスで比較した。今回版の所要時間の中央値は、**148条件中125条件**で旧版より短く、**93条件**で計測できた最速の外部対照より短かった。[全148条件の比較表](../results/general-fft-comparison.csv)
 
+![Mac #15・Windows #16の実機比較](figures/general-overview.ja.svg)
+
+以下の両機種の計測は異なる実装コミット・外部対照を使用している。Macの#16後の再測定は未実施。Windows #16はFFTW MEASUREを含む。
+
 ## 1次元の実数変換
+
+![全2冪条件の比較](figures/general-powers.ja.svg)
+
+![全非2冪条件の比較](figures/general-irregular.ja.svg)
 
 単位は1変換当たりの µs。旧版と今回版はいずれも `Newton8` を選択した。従来型FFTも同じ計測で記録した。空欄に相当する「—」は、このvDSP radix-2アダプターの対象外を示す。
 
@@ -103,7 +111,7 @@ Apple M4 Pro、macOS 26.6.2、Rust 1.100.0、単一スレッド、計画とバ�
 
 arm64 macOSではデバッグ・リリースそれぞれ51テストとrustdocの例が通った。x86-64のRosettaでは、スカラーとAVX2/FMAの各設定で18件のリリーステストが通った。`ROSETTA_ADVERTISE_AVX=1` で倍精度4レーンの選択を確認した。Windows x86-64 GNU向けにはコアと全ターゲット、比較用実行例のクロスコンパイルチェックが通った。
 
-リポジトリのルートから実行する。Windowsでは `python3` を `py -3` に置き換えられる。新しい出力名を指定する。最初の外部比較ビルドはCargoの依存取得が必要。この実装をマージした時点を比較元とする Ryzen 実機の結果を下に収録した。[以前のWindows実測](TRANSFORM_RANGE.ja.md#windows-measurements)
+Macの#15を厳密に追試する場合は、結果収録時の `dfa84fc` または計測版と当時のハーネスを含むチェックアウトを使用する。リポジトリのルートから実行する。Windowsでは `python3` を `py -3` に置き換えられる。新しい出力名を指定する。最初の外部比較ビルドはCargoの依存取得が必要。この実装をマージした時点を比較元とする Ryzen 実機の結果を下に収録した。[以前のWindows実測](TRANSFORM_RANGE.ja.md#windows-measurements)
 
 ```sh
 cargo test --locked --offline --release --all-targets
@@ -117,6 +125,8 @@ python3 scripts/general_fft_study.py verify target/volume-run.jsonl --summary
 <a id="ryzen-windows"></a>
 
 ## Ryzen 7 5825U の Windows ネイティブ FFT・逆 FFT
+
+![Ryzen AVX2の実測と静的補助関数呼出箇所比較](figures/general-avx2.ja.svg)
 
 同じ Ryzen 実機で PR #15 のマージ時点を計り直したところ、実数 FFT・逆 FFT の **148 条件中 131 条件**で Newton8 の中央値が短くなった。RealFFT より高速だったのは **84/148**、実測でプランを選んだ FFTW より高速だったのは **81/148**、両方より高速だったのは **63/148**。候補版の 4 プロセスすべてで同時に両方を上回ったのは **54/148**。速い方の外部ライブラリより所要時間が 5% 以上短かったのは 60 条件だった。
 

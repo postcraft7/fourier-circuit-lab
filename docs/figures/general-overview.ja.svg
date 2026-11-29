@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="535" viewBox="0 0 960 535" role="img" aria-labelledby="title desc"><title id="title">ARMとx86、両実機で高速な実数FFT</title><desc id="desc">MacとWindowsの独立した測定の代表値。棒の目盛はパネルごとに異なる。</desc><rect width="960" height="535" rx="12" fill="#ffffff"/><g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif"><text x="28" y="45" font-size="32" font-weight="750" fill="#142a3c" text-anchor="start">ARMとx86、両実機で高速な実数FFT</text>
+<text x="28" y="76" font-size="18" font-weight="450" fill="#526779" text-anchor="start">37サイズ・単精度／倍精度・順／逆変換・各計測1スレッド</text>
+<rect x="28" y="95" width="444" height="166" fill="#eff4f8" rx="8"/>
+<text x="44" y="124" font-size="22" font-weight="750" fill="#142a3c" text-anchor="start">Apple M4 Pro</text>
+<text x="456" y="123" font-size="14" font-weight="500" fill="#526779" text-anchor="end">#15 · 4f24d9b</text>
+<text x="44" y="180" font-size="42" font-weight="750" fill="#087d79" text-anchor="start">17/18</text>
+<text x="192" y="156" font-size="17" font-weight="650" fill="#142a3c" text-anchor="start">倍精度順・2冪</text>
+<text x="192" y="179" font-size="16" font-weight="450" fill="#526779" text-anchor="start">外部2方式より短い中央値</text>
+<text x="44" y="216" font-size="24" font-weight="750" fill="#142a3c" text-anchor="start">93/148</text>
+<text x="168" y="216" font-size="17" font-weight="500" fill="#526779" text-anchor="start">外部最速との比較で優位</text>
+<text x="44" y="244" font-size="23" font-weight="750" fill="#142a3c" text-anchor="start">125/148</text>
+<text x="168" y="244" font-size="17" font-weight="500" fill="#526779" text-anchor="start">旧自作版より高速</text>
+<rect x="498" y="95" width="444" height="166" fill="#eff4f8" rx="8"/>
+<text x="514" y="124" font-size="22" font-weight="750" fill="#142a3c" text-anchor="start">AMD Ryzen 7 5825U</text>
+<text x="926" y="123" font-size="14" font-weight="500" fill="#526779" text-anchor="end">#16 · 4a027c6</text>
+<text x="514" y="180" font-size="42" font-weight="750" fill="#087d79" text-anchor="start">18/18</text>
+<text x="662" y="156" font-size="17" font-weight="650" fill="#142a3c" text-anchor="start">単精度順・2冪</text>
+<text x="662" y="179" font-size="16" font-weight="450" fill="#526779" text-anchor="start">外部2方式より短い中央値</text>
+<text x="514" y="216" font-size="24" font-weight="750" fill="#142a3c" text-anchor="start">63/148</text>
+<text x="638" y="216" font-size="17" font-weight="500" fill="#526779" text-anchor="start">外部最速との比較で優位</text>
+<text x="514" y="244" font-size="23" font-weight="750" fill="#142a3c" text-anchor="start">131/148</text>
+<text x="638" y="244" font-size="17" font-weight="500" fill="#526779" text-anchor="start">旧自作版より高速</text>
+<text x="28" y="294" font-size="22" font-weight="750" fill="#142a3c" text-anchor="start">代表的な実数変換（µs/変換）</text>
+<text x="28" y="328" font-size="19" font-weight="700" fill="#142a3c" text-anchor="start">M4 Pro · 32,768 · f64 順</text>
+<text x="28" y="363" font-size="15" font-weight="600" fill="#142a3c" text-anchor="start">Rust Newton8</text>
+<rect x="175" y="345" width="134.17707962104106" height="22" fill="#087d79" rx="3"/>
+<text x="457" y="363" font-size="16" font-weight="700" fill="#142a3c" text-anchor="end">48.401</text>
+<text x="28" y="397" font-size="15" font-weight="600" fill="#142a3c" text-anchor="start">RealFFT</text>
+<rect x="175" y="379" width="210.48608795865647" height="22" fill="#456baf" rx="3"/>
+<text x="457" y="397" font-size="16" font-weight="700" fill="#142a3c" text-anchor="end">75.927</text>
+<text x="28" y="431" font-size="15" font-weight="600" fill="#142a3c" text-anchor="start">vDSP</text>
+<rect x="175" y="413" width="222.00000000000003" height="22" fill="#91a1b2" rx="3"/>
+<text x="457" y="431" font-size="16" font-weight="700" fill="#142a3c" text-anchor="end">80.080</text>
+<text x="498" y="328" font-size="19" font-weight="700" fill="#142a3c" text-anchor="start">Ryzen · 1,024 · f32 逆</text>
+<text x="498" y="363" font-size="15" font-weight="600" fill="#142a3c" text-anchor="start">Rust Newton8</text>
+<rect x="645" y="345" width="130.76304407336434" height="22" fill="#087d79" rx="3"/>
+<text x="927" y="363" font-size="16" font-weight="700" fill="#142a3c" text-anchor="end">0.525</text>
+<text x="498" y="397" font-size="15" font-weight="600" fill="#142a3c" text-anchor="start">RealFFT</text>
+<rect x="645" y="379" width="222" height="22" fill="#456baf" rx="3"/>
+<text x="927" y="397" font-size="16" font-weight="700" fill="#142a3c" text-anchor="end">0.892</text>
+<text x="498" y="431" font-size="15" font-weight="600" fill="#142a3c" text-anchor="start">FFTW MEASURE</text>
+<rect x="645" y="413" width="170.9758554612647" height="22" fill="#91a1b2" rx="3"/>
+<text x="927" y="431" font-size="16" font-weight="700" fill="#142a3c" text-anchor="end">0.687</text>
+<line x1="28" y1="462" x2="932" y2="462" stroke="#dbe5eb"/>
+<text x="28" y="488" font-size="16" font-weight="550" fill="#526779" text-anchor="start">別々の実機計測：Mac #15はvDSP/RealFFT、Ryzen #16はFFTW MEASURE/RealFFT。</text>
+<text x="28" y="513" font-size="16" font-weight="450" fill="#526779" text-anchor="start">計画再利用・入力保存・呼び出し側出力。全条件の勝利や漸近計算量改善ではない。</text></g></svg>

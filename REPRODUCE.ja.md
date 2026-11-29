@@ -2,7 +2,12 @@
 
 [概要](README.ja.md) · [English](REPRODUCE.md)
 
-汎用FFT・IFFTの実測では、PR #14と今回版の単体順逆変換を比較し、複素数列・多次元・バッチ・畳み込みも測定しました。[比較条件・生ログ・再現コマンド](docs/GENERAL_FFT.ja.md#測定と再現)
+**最新CPUの実機計測。** Mac #15は汎用実数・複素FFT/IFFT・バッチ・多次元・畳み込み、Ryzen #16は新しいAVX2/FMA版を#15・RealFFT・FFTW MEASUREと比較。過去の計時は記録済みの実装とハーネスを使い、現行mainでの再計測は新規結果として扱う。
+
+- [Mac #15の再現手順](docs/GENERAL_FFT.ja.md#測定と再現)
+- [Windows #16の再現手順・FFTW設定・出力直書き追試](docs/GENERAL_FFT.ja.md#ryzen-windows)
+
+図の検証コマンドは両機種の生標本を再集計し、公開CSV全296行と照合する（新規実機計時不要）。
 
 PR #14とPR #11の実数FFTをWindowsでもmacOSでも同一のスクリプトで測れます。任意長の測定、WHTの軸順序探索、M4 Proの実機カウンタも収録しています。[サイズ別測定の再現手順](docs/TRANSFORM_RANGE.ja.md#再現とwindows実測)
 

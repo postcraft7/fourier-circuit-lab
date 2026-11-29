@@ -6,9 +6,14 @@ English · [日本語](README.ja.md)
 
 An independent Rust research library for fast real and complex FFTs, exact finite-field Walsh–Hadamard transforms, and reusable signal-processing plans. Dependency-free Rust core · NEON / AVX2+FMA / scalar paths · open benchmark protocols, accuracy checks and raw samples.
 
-**Standalone FFT and IFFT now cover arbitrary-length real and complex rows, batches and multidimensional arrays.** On M4 Pro the real transform took less time than the merged PR #14 implementation in 125 of 148 size, precision and direction cases. The study includes independent inverse inputs, natural and transposed spectra, native 2D vDSP and the sizes where external libraries lead. [API, results and reproduction](docs/GENERAL_FFT.md) · [Full 1D comparison](results/general-fft-comparison.csv)
+**Fast standalone FFT and IFFT on both ARM and x86.** Arbitrary-length real and complex transforms, batches and multidimensional plans, with normalized inverse output and reusable buffers. Native single-thread measurements against optimized libraries on two CPUs:
 
-**Native Windows on Ryzen 7 5825U.** Across 148 standalone real FFT/IFFT conditions, the AVX2/FMA path beat the PR #15 baseline in 131 and both RealFFT and FFTW MEASURE in 63. For the single-precision forward transform, it beat both at all 18 tested powers of two (8 to 1,048,576 points). [Windows measurements and generated instructions](docs/GENERAL_FFT.md#ryzen-windows)
+![M4 Pro: 17/18 float64 power-of-two forwards faster than both controls; Ryzen: 18/18 float32 forwards faster than both controls](docs/figures/general-overview.svg)
+
+- **Apple M4 Pro (#15):** 17/18 power-of-two float64 real forward sizes faster than both RealFFT and vDSP, and 93/148 cases faster than the fastest measured external control.
+- **AMD Ryzen 7 5825U (#16):** all 18 power-of-two float32 real forward sizes faster than both RealFFT and FFTW MEASURE (8 to 1,048,576 points); 63/148 cases faster than both and 131/148 faster than the previous in-house build.
+
+These are separate native studies at their recorded revisions, with matched read-only input, caller-owned output, normalized inverses and reused plans. Not all lengths or precisions win. [Full CPU report](docs/GENERAL_FFT.md) · [Mac CSV](results/general-fft-comparison.csv) · [Ryzen CSV](results/ryzen-avx2-comparison.csv)
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
@@ -23,12 +28,13 @@ Recorded with Rust/Cargo 1.100.0. The core build and test need no external crate
 ```sh
 git clone https://github.com/postcraft7/fourier-circuit-lab.git
 cd fourier-circuit-lab
+cargo test --locked --offline --release --test general_fft
 cargo test --locked --offline --release --test real_lengths
 cargo test --locked --offline --release --test phase5
 cargo run --locked --offline --release --example phase5 -- fft 64 2048 v4 newton8 aos
 ```
 
-The last command measures a **complex FFT** kernel locally, a different contract from the real FFT table above. To compare real FFTs with external libraries, run the size sweep. [Measurement protocol](docs/TRANSFORM_RANGE.md#reproduce)
+The last command measures a **complex FFT** kernel locally, a different contract from the real FFT table above. To compare real FFTs with external libraries, run the size sweep. [Mac #15 protocol](docs/GENERAL_FFT.md#measurement-and-reproduction) · [Ryzen #16 protocol](docs/GENERAL_FFT.md#ryzen-windows)
 
 ### Use the Rust API
 
@@ -51,55 +57,85 @@ fn main() {
 }
 ```
 
-Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scalar` to disable explicit SIMD dispatch. See [RealPlan](src/kernels/real.rs), [arbitrary-length complex and multidimensional plans](src/kernels/nd.rs) and [exact WHT](src/wht_kernel.rs).
+Use `Algorithm::Classical` for the optimized conventional variant or `Cpu::Scalar` to disable explicit SIMD dispatch. See [RealPlan](src/kernels/real.rs), [ComplexPlan / RealNdPlan / ComplexNdPlan](src/kernels/nd.rs), [ConvolutionPlan / StftPlan](src/kernels/signal.rs) and [exact WHT](src/wht_kernel.rs). The older `Plan` is still the power-of-two interface.
 
 <a name="benchmarks"></a>
 
-## Earlier CPU and GPU measurements from PR #14
+## Native CPU benchmarks (#15 Mac / #16 Windows)
 
-![PR #14 CPU FFT measurements: 13 of 15 float64 forward sizes on Mac beat both external medians; Ryzen 2048 is 3.27× faster than our prior implementation](docs/figures/range-overview.svg)
+### 1D real FFT and IFFT
 
-[Current general-purpose FFT measurements](docs/GENERAL_FFT.md)
+![Complete power-of-two FFT and IFFT speed-ratio grid, 72 cases per CPU](docs/figures/general-powers.svg)
 
-### Real FFT: length, precision and direction
+Every cell is the fastest measured external time divided by the Newton8 time. Above one is faster; below one is slower. The rows below count wins against the fastest available external control (RealFFT / vDSP on Mac; RealFFT / FFTW MEASURE on Ryzen).
 
-![Speed ratios for all 15 powers of two, two precisions and both directions on each CPU](docs/figures/range-matrix.svg)
+| Real length group | Precision / direction | Mac #15 | Ryzen #16 |
+|---|---|---:|---:|
+| Powers of two | f32 forward | 9/18 | **18/18** |
+| Powers of two | f32 inverse | 8/18 | 14/18 |
+| Powers of two | f64 forward | **17/18** | 7/18 |
+| Powers of two | f64 inverse | 14/18 | 12/18 |
+| Other lengths | f32 forward | 12/19 | 4/19 |
+| Other lengths | f32 inverse | 11/19 | 3/19 |
+| Other lengths | f64 forward | 11/19 | 3/19 |
+| Other lengths | f64 inverse | 11/19 | 2/19 |
+| **Total** | | **93/148** | **63/148** |
 
-Each cell is the fastest external median divided by the Newton8 median. Above one means our path is faster. On M4 Pro the float64 forward path leads both external libraries at **13/15** sizes and the inverse at **11/15**; float32 forward and inverse each lead at 1/15. On Ryzen, RealFFT leads Newton8 in all 60 power-of-two cases.
+![All composite and prime length cases, including slower cases](docs/figures/general-irregular.svg)
 
-Selected float64 forward times (µs/transform; median of four process medians, eight batches per process).
+Mac non-power-of-two cases compare with RealFFT only because the tested vDSP radix-2 adapter does not support those lengths. Windows includes FFTW MEASURE on all 37 lengths. These counts do not compare one CPU directly with the other.
 
-| Real points | Mac Newton8 | Mac RealFFT | Mac vDSP | Ryzen Newton8 | Ryzen RealFFT |
-|---:|---:|---:|---:|---:|---:|
-| 2,048 | 1.877 | 2.567 | 2.350 | 2.788 | 2.746 |
-| 8,192 | 9.777 | 12.702 | 10.861 | 17.291 | 14.119 |
-| 65,536 | 119.195 | 140.639 | 194.479 | 216.048 | 177.002 |
-| 1,048,576 | 3,021.031 | 2,879.365 | 4,388.989 | 6,966.400 | 6,200.600 |
+### AVX2/FMA: native Windows results
 
-For non-power-of-two lengths on Mac, Newton8 leads RealFFT in both precisions, both directions and all four processes at 127, 257, 1,009, 48,000 and 65,537. It loses at lengths including 480 and 960. On Windows it leads in 2 of the 68 irregular-length cases. The public complex `Plan` API remains power-of-two only.
+![Native Ryzen AVX2 improvements, static SIMD helper call sites and remaining non-power-of-two gap](docs/figures/general-avx2.svg)
 
-[Full range study and accuracy](docs/TRANSFORM_RANGE.md) · [Windows results](docs/TRANSFORM_RANGE.md#windows-measurements) · [Mac raw samples](results/raw/fft-range-powers.jsonl) · [Windows raw samples](results/raw/fft-range-windows-powers.jsonl)
+The Windows sweep improved 131/148 cases against PR #15, beat RealFFT at 84/148 and FFTW MEASURE at 81/148. It beat both at 63/148, with all four process medians winning both controls in 54 cases. The short f64 64-point forward improved from 0.591 to 0.045 µs (13.06× our own baseline), while the f64 960-point inverse remains much slower than the external controls.
+
+Selected standalone real-transform medians, µs/transform. Each uses four fresh processes × eight batches. `—` means not tested by that adapter.
+
+| CPU / study | Points · precision · direction | Rust Newton8 | RealFFT | Native control |
+|---|---|---:|---:|---:|
+| M4 Pro #15 | 2,048 · f64 forward | 1.886 | 2.607 | 2.345 (vDSP) |
+| M4 Pro #15 | 32,768 · f64 forward | 48.401 | 75.927 | 80.080 (vDSP) |
+| M4 Pro #15 | 48,000 · f64 inverse | 142.103 | 221.690 | — |
+| Ryzen #16 | 64 · f64 forward | 0.045 | 0.064 | 0.061 (FFTW) |
+| Ryzen #16 | 1,024 · f32 forward | 0.474 | 0.817 | 0.568 (FFTW) |
+| Ryzen #16 | 1,024 · f32 inverse | 0.525 | 0.892 | 0.687 (FFTW) |
+| Ryzen #16 | 1,048,576 · f64 inverse | 5,262.425 | 5,701.775 | 7,018.500 (FFTW) |
+| Ryzen #16 | 960 · f64 inverse | 10.452 | 1.589 | 1.143 (FFTW) |
+
+Measured Mac revision `4f24d9b`; Windows revision `4a027c6`. The Mac #15 study was not rerun after #16. The Windows FFTW 3.3.11 control uses `FFTW_MEASURE | FFTW_PRESERVE_INPUT` on the same 64-byte-aligned buffers; planning is outside the timer. RustFFT 6.4.1 / RealFFT 3.5.0. See [measurement contract and reproduction](docs/GENERAL_FFT.md), [native Windows details](docs/GENERAL_FFT.md#ryzen-windows), [Mac raw samples](results/raw/general-fft-powers.jsonl) and [Ryzen raw samples](results/raw/ryzen-avx2-real.jsonl).
+
+### Complex, batch and multidimensional transforms
+
+The public general-purpose plans are not limited to a fused application pipeline. For natural-order 1,024² float32 real forward transforms, Mac #15 took 1.420 ms against 1.825 ms for separable RealFFT/RustFFT and 4.677 ms for the tested native vDSP adapter. Ryzen #16 took 1.796 ms against 1.997 ms for separable RealFFT/RustFFT. For standalone complex transforms on Ryzen, only 9/40 conditions led RustFFT. The extended suites cover 440 Mac and 340 Windows conditions; these grids differ.
+
+[API, accuracy and all extended-suite measurements](docs/GENERAL_FFT.md)
 
 <a name="gpu"></a>
 
-### GPU: Apple Metal batching experiment
+## GPU: earlier Apple Metal batching experiment (#14)
 
 ![CPU and synchronous Metal completion for batches of 1 to 2048 independent float32 real FFTs](docs/figures/range-metal.svg)
 
 For 2,048-point float32 real FFTs, a single transform is much faster on CPU. At 512 and 2,048 independent FFTs per batch, Metal wins even including submission and synchronous completion. In the repeat run, 512 FFTs took 637.042 µs for Rust CPU, 631.354 µs for vDSP and 399.938 µs for Metal; 2,048 FFTs took 2,815.958, 2,661.729 and 1,310.542 µs. A separate GPU-only control reduced 512-FFT completion time from 393.250 to 182.709 µs by fusing twelve dispatches into one.
 
-The GPU implementation is an experimental float32 forward FFT and exact 256-point WHT benchmark, not a general-purpose GPU library API. GPU execution and host-observed completion are different metrics. Input/output use shared memory with reused plans and buffers.
+The PR #14 GPU implementation is an experimental float32 forward FFT and exact 256-point WHT benchmark, not a general-purpose GPU library API. GPU execution and host-observed completion are different metrics. Input/output use shared memory with reused plans and buffers.
 
 [Metal initial and repeat runs, exact WHT and reproduction](docs/METAL_STUDY.md) · [GPU summary](results/raw/metal-m4-pro/repeat/measurements.json)
 
 <details>
-<summary>Earlier PR #11 measurements (separate session)</summary>
+<summary>Historical CPU figures (#14 and #11, not current CPU results)</summary>
+
+![PR #14 CPU overview](docs/figures/range-overview.svg)
+
+![PR #14 power-of-two grid](docs/figures/range-matrix.svg)
 
 ![PR #11 real FFT comparison](docs/figures/launch-fft.svg)
 
 ![PR #11 application comparison](docs/figures/launch-apps.svg)
 
-[Dataflow optimization report](docs/FFT_DATAFLOW.md) · [Experiment index](docs/EXPERIMENTS.md)
+[PR #14 report](docs/TRANSFORM_RANGE.md) · [PR #11 report](docs/FFT_DATAFLOW.md) · [Experiment index](docs/EXPERIMENTS.md)
 
 </details>
 
@@ -111,9 +147,9 @@ The GPU implementation is an experimental float32 forward FFT and exact 256-poin
 
 ### Audio — multi-channel, low-latency DSP
 
-The latest complete 48 kHz, 2,048-point, 512-sample-hop, 32-channel float64 stream takes **225.135 / 298.125 µs** (p50 / p99) on Mac, versus vDSP 247.292 / 332.000 µs. On Windows Newton8 takes 443.600 / 588.400 µs versus FFTW 432.050 / 611.000 µs: median and tail rankings differ. This includes windowing, FFT, magnitudes, EQ, inverse and overlap-add, with zero timed Rust heap allocations. The range study also measures 480- and 960-point windows. Device latency, maximum channel capacity and power remain unmeasured.
+In the earlier PR #14 application study, the complete 48 kHz, 2,048-point, 512-sample-hop, 32-channel float64 stream takes **225.135 / 298.125 µs** (p50 / p99) on Mac, versus vDSP 247.292 / 332.000 µs. On Windows Newton8 takes 443.600 / 588.400 µs versus FFTW 432.050 / 611.000 µs: median and tail rankings differ. This includes windowing, FFT, magnitudes, EQ, inverse and overlap-add, with zero timed Rust heap allocations. The range study also measures 480- and 960-point windows. Device latency, maximum channel capacity and power remain unmeasured.
 
-[Latest audio and accuracy](docs/TRANSFORM_RANGE.md#applications-and-accuracy) · [Windows audio](docs/TRANSFORM_RANGE.md#windows-measurements) · [Audio demo](docs/media/fourier-radio-ab.mp3)
+[PR #14 audio and accuracy](docs/TRANSFORM_RANGE.md#applications-and-accuracy) · [Windows audio](docs/TRANSFORM_RANGE.md#windows-measurements) · [Audio demo](docs/media/fourier-radio-ab.mp3)
 
 <a name="images"></a>
 
@@ -131,7 +167,7 @@ Earlier matched native-real-FFT studies found that tiling a 963² image reduced 
 
 ### Exact WHT and analytics — search for better schedules
 
-The exact 256-point WHT planner searches 2,520 axis schedules and reuses its row plan on two axes of a 65,536-point transform. All coefficients agree exactly, and the conventional 16-stage transform and composed transform both use 1,048,576 field additions/subtractions.
+In the PR #14 study, the exact 256-point WHT planner searches 2,520 axis schedules and reuses its row plan on two axes of a 65,536-point transform. All coefficients agree exactly, and the conventional 16-stage transform and composed transform both use 1,048,576 field additions/subtractions.
 
 | Method (µs/transform) | M4 Pro | Ryzen 7 5825U |
 |---|---:|---:|
@@ -147,14 +183,14 @@ Tuning costs 7.259 ms on Mac and 16.668 ms on Ryzen for this square; amortize pl
 
 ## What actually made it faster?
 
-- Finish 128-point subtransforms before writing the full array: remove 1 MiB of intermediate logical reads/writes for a 65,536-point float64 real FFT. Measured Mac cycles fall from 578,126 to 470,448. Logical array traffic is not measured DRAM traffic.
-- Select short odd butterflies, radix-3/5, Rader and Bluestein in the plan; preserve the original frequency grid and support both odd and even real FFTs in both directions.
-- In the GPU experiment, keep intermediate stages in threadgroup memory and reduce dispatches and global writes.
-- The earlier eight-point Newton leaf algebraically reduces to a known DIF FFT8. The equally optimized conventional path takes 1.869 µs at 2,048 float64 forward.
+- **AVX2 code generation (#16):** a generic Rust `Fn` boundary left 86 static calls to SIMD helpers inside the old f64 16-point kernel. Inlining the fixed kernel in the AVX2/FMA region removed those helper call sites in the new folded entry. The compiled PE contains `vaddpd`, `vsubpd` and `vfmadd231pd`. No project-wide native CPU flag is required; dispatch happens at plan creation.
+- **Data layout (#16):** align complex values and twiddles with YMM lanes, write directly into caller output where possible, and finish large f64 transforms in blocked rows. In a separate six-process-pair comparison, direct output at 16,384 f64 points reduced 31.711 to 25.700 µs. The first work-buffer candidate had regressed.
+- **Standalone FFT/IFFT (#15):** four-way short real kernels, independent inverse-spectrum input, fused final normalization, Good–Thomas, mixed radix, Rader and Bluestein for arbitrary lengths; natural and transposed multidimensional layouts.
+- **Earlier dataflow (#11/#14):** fuse passes, share real-spectrum pairs, and finish 128-point subtransforms before writing the full array. The 65,536-point f64 real FFT eliminated 1 MiB of logical intermediate reads/writes in #14 (not measured DRAM traffic).
 
-The preprint establishes an exact binary-linear-gate upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$. Our implementation uses known FFT/WHT constructions and dataflow improvements and remains $O(n\log n)$. Bounded 256-point exact cyclic DFT recursion candidates used more gates than classical. The latest speedups do not establish the paper's practical asymptotic advantage.
+The preprint establishes an exact binary-linear-gate upper bound of $O_\varepsilon(n(\log n)^{1/2+\varepsilon})$ for every $\varepsilon>0$. The implemented FFT remains $O(n\log n)$; the reduced Newton-8 leaf is a known DIF FFT8, and short paths share conventional codelets. The `Newton8` label denotes a plan selection, not a claim of a new algorithm. Optimized classical controls are archived as well. Bounded exact cyclic DFT candidates have not realized the theoretical savings.
 
-[Latest range derivation](docs/TRANSFORM_RANGE.md) · [Earlier dataflow derivation](docs/FFT_DATAFLOW.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Recursion gate (Japanese)](docs/LEVEL4_GATE.md)
+[Generated instructions and layout](docs/GENERAL_FFT.md#ryzen-windows) · [Earlier dataflow derivation](docs/FFT_DATAFLOW.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Recursion gate (Japanese)](docs/LEVEL4_GATE.md)
 
 <a name="roadmap"></a>
 
@@ -164,7 +200,7 @@ The long-term goal is a **circuit-to-CPU optimization lab** that searches comput
 
 | Research direction | Potential engineering benefit |
 |---|---|
-| Optimize standalone FFT/IFFT, especially AVX2 and float32 gaps | Faster transforms regardless of application |
+| Optimize remaining standalone FFT/IFFT gaps: Ryzen irregular lengths and complex, Mac large f32 | Faster transforms regardless of application |
 | Extend length, batch, CPU/GPU and cold-cost comparisons | Select a suitable path while accounting for setup, transfer and storage |
 | Extend the prepared convolution, filter and streaming STFT plans | Reduce the cost of repeated calls in specific workloads |
 | Code generation, larger exact circuits and saving recursion | Test when the mathematical savings become CPU savings |
@@ -175,11 +211,12 @@ These are research targets, not claims of delivered speed, energy savings or dev
 
 ## Reproduce, challenge, contribute
 
-The PR #14 size sweep, audio streaming and exact WHT studies ran natively on M4 Pro and Ryzen 7 5825U. Debug and release each passed 44 tests on Mac and 42 on Windows. The test sets include platform-specific backends. [Native Windows results and commands](docs/TRANSFORM_RANGE.md#windows-measurements)
+Latest archived native test runs: 51 tests in both debug and release on Mac (#15), 50 in both on Windows (#16), with platform-specific suites. Windows also reports one rustdoc example and seven FFTW-enabled STFT tests. Standalone real maximum relative L2 error: Mac f32 2.60e-7 / f64 2.15e-15; Windows f32 2.61e-7 / f64 2.16e-15. Both extended benchmark grids recorded zero timed Rust heap allocations. These are results of the measured revisions, not new tests of this documentation commit.
 
 | Find | Read |
 |---|---|
-| Size sweeps, WHT schedules and hardware counters | [Results and Windows commands](docs/TRANSFORM_RANGE.md) |
+| Latest native CPU FFT/IFFT | [Mac #15](docs/GENERAL_FFT.md#measurement-and-reproduction) · [Ryzen #16](docs/GENERAL_FFT.md#ryzen-windows) · [Mac CSV](results/general-fft-comparison.csv) · [Ryzen CSV](results/ryzen-avx2-comparison.csv) |
+| Earlier (#14) size sweeps, WHT schedules and hardware counters | [Results and Windows commands](docs/TRANSFORM_RANGE.md) |
 | M4 Pro GPU batches and fused FFT stages | [Metal timings and reproduction](docs/METAL_STUDY.md) |
 | Optimization stages and older comparisons | [Phase 5](docs/PHASE5.md) · [Experiment index](docs/EXPERIMENTS.md) |
 | Earlier Windows hardware results | [Windows benchmarks](docs/WINDOWS_BENCHMARK.md) · [Tiled images](docs/IMAGE_HYBRID_WINDOWS.md) |
