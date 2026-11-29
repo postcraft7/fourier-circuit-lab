@@ -2,11 +2,11 @@
 
 English · [日本語](ROADMAP.ja.md) · [Overview](../README.md)
 
-Native real-transform sweeps now cover 37 lengths on both CPUs (Mac #15, Ryzen #16). Ryzen wins all 18 power-of-two f32 forward sizes against both measured external controls; its irregular lengths and complex transforms remain significant gaps. Mac still has large f32 and some inverse gaps. [Current measurements](GENERAL_FFT.md). The next research prioritizes standalone kernels before optional application fusion.
+Native real-transform sweeps now cover 37 lengths on both CPUs (Mac #15, Ryzen #16). Ryzen wins all 18 power-of-two f32 forward sizes against both measured external controls; its irregular lengths and complex transforms remain significant gaps. Mac still has large f32 and some inverse gaps. [Current measurements](GENERAL_FFT.md). #18 completed native replication and full-transform/filter studies, including new in-place columns. Prioritize standalone kernels; promote experimental paths only after independent validation.
 
 | Priority | Experiment | Acceptance or stop condition |
 |---|---|---|
-| P0 | Reproduce the opt-in [upstream algebra/decomposition study](UPSTREAM_OPTIMIZATION.md) on Mac and Ryzen; test codelet savings inside complete mixed-radix transforms | Choose both candidate and strongest existing Scalar/Auto control on separate selection samples, then validate; include memory, accuracy and the full I/O contract |
+| P0 | Following [#18 three-host results](UPSTREAM_OVERVIEW.md), retest in-place columns on M4 and validate layout selection by CPU, length and precision | Independent candidate/control selection; compare matched earlier layouts; validate new inputs and hosts; include storage, accuracy and planning |
 | P0 | Optimize Ryzen irregular lengths and complex FFT/IFFT, and Mac large f32; preserve the measured power-of-two wins | Same I/O contract and comparable optimization; fresh processes and rotated order; median, p99, cold cost, storage and accuracy |
 | P0 | Profile generated instructions, permutations, cache traffic, plan creation, cold working sets and varying batch sizes on both architectures | Separate logical data movement from measured counters; do not invent unavailable metrics |
 | P1 | Extend the measured fixed/tuned WHT comparison to other CPUs and batch sizes; assess amortization | Same arithmetic and exact results; independent validation inputs and hardware; check p99 and storage |

@@ -1,5 +1,7 @@
 # Good–Thomas FFT columns on a Ryzen 7 5825U
 
+[Three-host overview and all values](UPSTREAM_OVERVIEW.md) · The new column layout was measured on Ryzen; the earlier M4 study does not include it.
+
 Transforming the columns in the row workspace cut the 96-point f32 complex FFT from **0.457 to 0.330 µs forward** and **0.450 to 0.331 µs inverse**. The paired speedups over the best previously available methods were **1.374× and 1.357×**. The 1,008-point prepared f32 filter improved from **17.799 to 14.722 µs (1.211×)**. Across 12 complex FFT and four filter cases, the selected layout won in every held-out process. Fourteen of the 16 median speedups exceeded 1.05×. [日本語](UPSTREAM_RYZEN.ja.md) · [All selections and paired samples](../results/raw/upstream-pipeline-ryzen-5825u-20261129/summary.json)
 
 ## Host and comparison

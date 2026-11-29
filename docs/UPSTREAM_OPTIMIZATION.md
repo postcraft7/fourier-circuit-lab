@@ -1,5 +1,7 @@
 # Upstream FFT optimization: algebra, decomposition, and evidence
 
+> **Original EPYC study.** For the subsequent Mac/Windows replications, full transforms and in-place columns, see the [three-host overview](UPSTREAM_OVERVIEW.md). The findings and roadmap below describe the original stage.
+
 2026-11-29 · Experimental implementation and research report · [Native Ryzen measurements and in-place columns](UPSTREAM_RYZEN.md)
 
 ## Finding and scope

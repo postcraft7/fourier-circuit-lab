@@ -17,7 +17,19 @@
 
 OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まり、NextFFTlab v0.2.0を実装の参照とした非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
 
-[すぐ試す](#quickstart) · [実測結果](#benchmarks) · [GPU](#gpu) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [BTCで開発支援](#support)
+[最新研究](#upstream) · [すぐ試す](#quickstart) · [実測結果](#benchmarks) · [GPU](#gpu) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [BTCで開発支援](#support)
+
+<a name="upstream"></a>
+
+## 最新の研究：計算構造から見直す (#18)
+
+![EPYC・M4・Ryzenの追試と全変換の速度比](docs/figures/upstream-comparison.ja.svg)
+
+**3環境・30,112件の測定記録。** EPYCの有望候補10件のうちMacで4件、Ryzenで6件が再現。Windowsの新しい列変換は、従来最速の実験経路も含む対照に対して16条件すべてで評価4回とも高速（14条件が1.05倍超）。96点f32複素順は0.457 → 0.330 µs、1,008点f32固定フィルタは17.799 → 14.722 µs。Macの1,008点複素順f32は既存通常経路の1.419倍。一方で短い変換の敗例や、5点式の乗算削減が全体の高速化につながらない例も確認した。
+
+**注意：** 図は各CPU内の通常経路との比較。Macは旧配置、Ryzenは新列変換を含むため同一実装のCPU比較ではない。#15/#16の外部ライブラリ比較とは別の実験で、既定plannerは変更していない。
+
+[3環境の比較・全数値](docs/UPSTREAM_OVERVIEW.ja.md) · [Mac追試](docs/UPSTREAM_M4.ja.md) · [Windows追試](docs/UPSTREAM_RYZEN.ja.md) · [数学的導出](docs/UPSTREAM_OPTIMIZATION.ja.md)
 
 <a name="quickstart"></a>
 
@@ -192,11 +204,9 @@ PR #14では256点WHTの軸順序2,520通りを探索し、同じ計画を2軸�
 
 [生成命令・データ配置](docs/GENERAL_FFT.ja.md#ryzen-windows) · [以前のデータフロー導出](docs/FFT_DATAFLOW.ja.md) · [論文分析](docs/PAPER_ANALYSIS.md) · [再帰の必要条件](docs/LEVEL4_GATE.md)
 
-### 式と分解から見直す上流最適化
+### 上流の式・分解・配置の探索 (#18)
 
-`upstream-experiments` 機能に、同値な5点FFT三候補と、任意の互いに素な因子によるGood–Thomas分解を追加しました。省メモリ／一括処理の配置を選べ、厳密な係数検査・独立した数値検査・再現用runnerを備えています。比較では**既存のScalarとAutoを同じ計時順序に含めます**。既定plannerは維持し、新しいLinux EPYC測定は上のMac・Ryzen実機の外部ライブラリ比較と分けて扱います。
-
-[Ryzen 7 5825U の実測と列変換の最適化](docs/UPSTREAM_RYZEN.ja.md) · [導出・実測・速くならなかった例](docs/UPSTREAM_OPTIMIZATION.ja.md) · [一次資料と証明範囲](docs/UPSTREAM_SOURCES.md)
+同じDAGから厳密検査と5点式のRust生成を行い、Good–Thomasの省メモリ／一括／列変換配置を比較する。5点実乗算は16→10まで削減できるが、演算数だけで採否を決めない。候補は `upstream-experiments` で明示選択する。[詳細と全結果](docs/UPSTREAM_OVERVIEW.ja.md) · [一次資料・証明範囲](docs/UPSTREAM_SOURCES.md)
 
 <a name="roadmap"></a>
 
@@ -217,10 +227,11 @@ PR #14では256点WHTの軸順序2,520通りを探索し、同じ計画を2軸�
 
 ## 再現可能性・研究への参加
 
-最新の記録ではMac #15はデバッグ・リリース各51テスト、Windows #16は各50テストが通過しています（OS固有のテストを含む）。Windowsではrustdoc 1件・FFTW有効のSTFT 7件も通過。実数単体の最大相対L2誤差はMac f32 2.60e-7 / f64 2.15e-15、Windows f32 2.61e-7 / f64 2.16e-15。両機種の拡張計測区間のRustヒープ確保は0回。いずれも各計測版の記録です。
+従来の外部ライブラリ比較の記録ではMac #15はデバッグ・リリース各51テスト、Windows #16は各50テストが通過しています（OS固有のテストを含む）。Windowsではrustdoc 1件・FFTW有効のSTFT 7件も通過。実数単体の最大相対L2誤差はMac f32 2.60e-7 / f64 2.15e-15、Windows f32 2.61e-7 / f64 2.16e-15。両機種の拡張計測区間のRustヒープ確保は0回。いずれも各計測版の記録です。
 
 | 知りたいこと | 資料 |
 |---|---|
+| 上流最適化 (#18) | [3環境の結果](docs/UPSTREAM_OVERVIEW.ja.md) · [比較図の照合](scripts/upstream_overview.mjs) |
 | 最新CPU実測・追試 | [Mac #15](docs/GENERAL_FFT.ja.md#測定と再現) · [Ryzen #16](docs/GENERAL_FFT.ja.md#ryzen-windows) · [Mac CSV](results/general-fft-comparison.csv) · [Ryzen CSV](results/ryzen-avx2-comparison.csv) |
 | 以前の#14サイズ別FFT・WHT軸順序・ハードウェアカウンタ | [測定結果とWindows再現手順](docs/TRANSFORM_RANGE.ja.md) |
 | M4 Pro GPUでの一括変換とFFTの段融合 | [Metalの実測と再現](docs/METAL_STUDY.ja.md) |

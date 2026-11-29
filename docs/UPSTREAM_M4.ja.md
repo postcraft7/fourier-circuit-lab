@@ -1,5 +1,7 @@
 # PR #18 の Apple M4 Pro 追試
 
+[3環境の比較・全数値](UPSTREAM_OVERVIEW.ja.md) · 新しいWindows列変換はこのMac計測より後の実装で、未計測。
+
 2026年11月29日、macOS 26.6.2、Apple M4 Pro、arm64、Rust 1.100.0、release既定、1スレッド。
 
 **このMacで採用候補に残ったのは、1,008点複素FFTのGood–Thomas分解と、同じ長さの固定複素フィルタだった。** 既存のClassical・Newton8、Scalar・Autoの4通りから選んだ対照に対し、1,008点の複素FFTは1.162〜1.419倍、固定フィルタは約1.29倍。精度と方向の各条件で、候補選択後の4プロセスすべてで勝った。96・120点のGood–Thomasと、960点実数FFTの5点式置換には、同じ採用根拠が得られなかった。[追加実験の全結果](../results/raw/upstream-pipeline-m4-pro-20261129/summary.json)

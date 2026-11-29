@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="782" viewBox="0 0 960 782" role="img" aria-labelledby="title desc"><title id="title">Upstream FFT: different winning paths</title><desc id="desc">PR #18 · Selected ordinary control / candidate on each host (&gt;1 is faster). Four of ten frozen EPYC choices replicated on M4 and six on Ryzen. All 16 complex FFT and filter cases shown.</desc><g font-family="system-ui, -apple-system, sans-serif" fill="#172b3a">
+<rect x="0" y="0" width="960" height="782" rx="16" fill="#f7f9fc"/>
+<text x="32" y="47" font-size="31" font-weight="750">Upstream FFT: different winning paths</text>
+<text x="32" y="76" font-size="17" fill="#40566a">PR #18 · Selected ordinary control / candidate on each host (&gt;1 is faster)</text>
+<rect x="32" y="98" width="284" height="111" rx="10" fill="#e5edf6"/>
+<text x="47" y="123" font-size="17" font-weight="650">M4 Pro</text>
+<text x="47" y="164" font-size="35" font-weight="800" fill="#125d75">4 / 10</text>
+<text x="47" y="190" font-size="13" fill="#38536b">Frozen EPYC wins replicated</text>
+<rect x="338" y="98" width="284" height="111" rx="10" fill="#e5edf6"/>
+<text x="353" y="123" font-size="17" font-weight="650">Ryzen 5825U</text>
+<text x="353" y="164" font-size="35" font-weight="800" fill="#125d75">6 / 10</text>
+<text x="353" y="190" font-size="13" fill="#38536b">Frozen EPYC wins replicated</text>
+<rect x="644" y="98" width="284" height="111" rx="10" fill="#e5edf6"/>
+<text x="659" y="123" font-size="17" font-weight="650">Ryzen in-place columns</text>
+<text x="659" y="164" font-size="35" font-weight="800" fill="#125d75">16 / 16</text>
+<text x="659" y="190" font-size="13" fill="#38536b">Beat best previous method in all trials</text>
+<text x="32" y="242" font-size="22" font-weight="700">Full-transform speedups (locally selected candidates)</text>
+<text x="37" y="273" font-size="16" font-weight="650">Transform / precision</text>
+<text x="476" y="273" font-size="18" text-anchor="middle" font-weight="700">M4 Pro</text>
+<text x="789" y="273" font-size="18" text-anchor="middle" font-weight="700">Ryzen 5825U</text>
+<text x="476" y="294" font-size="13" fill="#506579" text-anchor="middle">Earlier Good–Thomas layouts</text>
+<text x="789" y="294" font-size="13" fill="#506579" text-anchor="middle">New in-place columns</text>
+<rect x="32" y="304" width="896" height="38" rx="5" fill="#eff3f8"/>
+<text x="43" y="329" font-size="18" font-weight="600">Complex FFT 96 · f32</text>
+<rect x="332" y="307" width="140" height="31" rx="6" fill="#fae4de"/><text x="402" y="328" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.819×</text>
+<rect x="480" y="307" width="140" height="31" rx="6" fill="#fae4de"/><text x="550" y="328" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.836×</text>
+<rect x="644" y="307" width="140" height="31" rx="6" fill="#d9eee5"/><text x="714" y="328" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.374×</text>
+<rect x="792" y="307" width="140" height="31" rx="6" fill="#d9eee5"/><text x="862" y="328" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.488×</text>
+<text x="43" y="369" font-size="18" font-weight="600">Complex FFT 96 · f64</text>
+<rect x="332" y="347" width="140" height="31" rx="6" fill="#fae4de"/><text x="402" y="368" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.827×</text>
+<rect x="480" y="347" width="140" height="31" rx="6" fill="#fae4de"/><text x="550" y="368" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.936×</text>
+<rect x="644" y="347" width="140" height="31" rx="6" fill="#d9eee5"/><text x="714" y="368" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.833×</text>
+<rect x="792" y="347" width="140" height="31" rx="6" fill="#d9eee5"/><text x="862" y="368" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.830×</text>
+<rect x="32" y="384" width="896" height="38" rx="5" fill="#eff3f8"/>
+<text x="43" y="409" font-size="18" font-weight="600">Complex FFT 120 · f32</text>
+<rect x="332" y="387" width="140" height="31" rx="6" fill="#fae4de"/><text x="402" y="408" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.840×</text>
+<rect x="480" y="387" width="140" height="31" rx="6" fill="#fae4de"/><text x="550" y="408" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.842×</text>
+<rect x="644" y="387" width="140" height="31" rx="6" fill="#d9eee5"/><text x="714" y="408" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.134×</text>
+<rect x="792" y="387" width="140" height="31" rx="6" fill="#d9eee5"/><text x="862" y="408" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.206×</text>
+<text x="43" y="449" font-size="18" font-weight="600">Complex FFT 120 · f64</text>
+<rect x="332" y="427" width="140" height="31" rx="6" fill="#fae4de"/><text x="402" y="448" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.751×</text>
+<rect x="480" y="427" width="140" height="31" rx="6" fill="#fae4de"/><text x="550" y="448" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.805×</text>
+<rect x="644" y="427" width="140" height="31" rx="6" fill="#d9eee5"/><text x="714" y="448" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.360×</text>
+<rect x="792" y="427" width="140" height="31" rx="6" fill="#d9eee5"/><text x="862" y="448" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.420×</text>
+<rect x="32" y="464" width="896" height="38" rx="5" fill="#eff3f8"/>
+<text x="43" y="489" font-size="18" font-weight="600">Complex FFT 1,008 · f32</text>
+<rect x="332" y="467" width="140" height="31" rx="6" fill="#d9eee5"/><text x="402" y="488" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.419×</text>
+<rect x="480" y="467" width="140" height="31" rx="6" fill="#d9eee5"/><text x="550" y="488" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.206×</text>
+<rect x="644" y="467" width="140" height="31" rx="6" fill="#d9eee5"/><text x="714" y="488" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.219×</text>
+<rect x="792" y="467" width="140" height="31" rx="6" fill="#d9eee5"/><text x="862" y="488" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.204×</text>
+<text x="43" y="529" font-size="18" font-weight="600">Complex FFT 1,008 · f64</text>
+<rect x="332" y="507" width="140" height="31" rx="6" fill="#d9eee5"/><text x="402" y="528" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.266×</text>
+<rect x="480" y="507" width="140" height="31" rx="6" fill="#d9eee5"/><text x="550" y="528" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.162×</text>
+<rect x="644" y="507" width="140" height="31" rx="6" fill="#d9eee5"/><text x="714" y="528" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.141×</text>
+<rect x="792" y="507" width="140" height="31" rx="6" fill="#d9eee5"/><text x="862" y="528" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.118×</text>
+<path d="M32 545H928" stroke="#c4d0dc"/>
+<rect x="32" y="554" width="896" height="38" rx="5" fill="#eff3f8"/>
+<text x="43" y="579" font-size="18" font-weight="600">Prepared filter 120 · f32</text>
+<rect x="332" y="557" width="288" height="31" rx="6" fill="#fae4de"/><text x="476" y="578" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.927×</text>
+<rect x="644" y="557" width="288" height="31" rx="6" fill="#d9eee5"/><text x="788" y="578" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.152×</text>
+<text x="43" y="619" font-size="18" font-weight="600">Prepared filter 120 · f64</text>
+<rect x="332" y="597" width="288" height="31" rx="6" fill="#fae4de"/><text x="476" y="618" font-size="18" font-weight="700" text-anchor="middle" fill="#943b2b">0.908×</text>
+<rect x="644" y="597" width="288" height="31" rx="6" fill="#d9eee5"/><text x="788" y="618" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.559×</text>
+<rect x="32" y="634" width="896" height="38" rx="5" fill="#eff3f8"/>
+<text x="43" y="659" font-size="18" font-weight="600">Prepared filter 1,008 · f32</text>
+<rect x="332" y="637" width="288" height="31" rx="6" fill="#d9eee5"/><text x="476" y="658" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.293×</text>
+<rect x="644" y="637" width="288" height="31" rx="6" fill="#d9eee5"/><text x="788" y="658" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.268×</text>
+<text x="43" y="699" font-size="18" font-weight="600">Prepared filter 1,008 · f64</text>
+<rect x="332" y="677" width="288" height="31" rx="6" fill="#d9eee5"/><text x="476" y="698" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.294×</text>
+<rect x="644" y="677" width="288" height="31" rx="6" fill="#d9eee5"/><text x="788" y="698" font-size="18" font-weight="700" text-anchor="middle" fill="#145c43">1.196×</text>
+<text x="32" y="733" font-size="15" fill="#3f5568">Complex FFT: forward / inverse. Prepared filter: FFT + product + IFFT.</text>
+<text x="32" y="755" font-size="14" fill="#3f5568">Four held-out processes per host; new columns not timed on M4. No external-library comparison.</text>
+</g></svg>

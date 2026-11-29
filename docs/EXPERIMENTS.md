@@ -6,7 +6,7 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 
 | Stage | Evidence |
 |---|---|
-| Upstream algebra and decomposition (opt-in, Linux EPYC) | [Radix-five compression, generalized Good–Thomas, exact checks and matched Scalar/Auto controls](UPSTREAM_OPTIMIZATION.md) |
+| Upstream algebra, decomposition and layout (#18, three hosts) | [Comparison and all values](UPSTREAM_OVERVIEW.md) · [EPYC original](UPSTREAM_OPTIMIZATION.md) · [M4 details (Japanese)](UPSTREAM_M4.ja.md) · [Ryzen columns](UPSTREAM_RYZEN.md) |
 | Native Ryzen AVX2/FMA (#16) | [Real FFT/IFFT, FFTW MEASURE, instruction sites, extended suite](GENERAL_FFT.md#ryzen-windows) |
 | General-purpose FFT and inverse (#15) | [Standalone real and complex transforms, batches, N-D and prepared convolution on M4 Pro](GENERAL_FFT.md) |
 | Apple Metal FFT and WHT batches | [Synchronous CPU/GPU timings, fused-stage control and two recordings](METAL_STUDY.md) |
