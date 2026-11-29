@@ -169,7 +169,8 @@ def record(out, cpu_label):
         rows = [json.loads(line) for line in raw.splitlines()]
         validate(rows, i)
         p = out / f"trial-{i}.jsonl"
-        p.write_text(raw + "\n")
+        # Hash the same LF bytes that Git will check out on every platform.
+        p.write_text(raw + "\n", encoding="utf-8", newline="\n")
         raw_sha[p.name] = sha(p)
         data.extend(rows)
     if inputs() != sources:

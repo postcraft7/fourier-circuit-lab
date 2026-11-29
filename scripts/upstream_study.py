@@ -137,7 +137,7 @@ def cpu_description():
     return platform.processor()
 
 
-def record(out, trials, suites):
+def record(out, trials, suites, cpu_label=None):
     if trials < 1 or out.exists():
         raise ValueError("record needs a new directory and at least one trial")
     # Build once. The child processes below run sequentially, never concurrently.
@@ -152,7 +152,7 @@ def record(out, trials, suites):
     hashes = source_hashes()
     meta = dict(schema="upstream-study-v2", recorded_at=datetime.now(timezone.utc).isoformat(),
                 revision=command("git", "rev-parse", "HEAD"), trials=trials, suites=suites,
-                platform=platform.platform(), machine=platform.machine(), cpu=cpu_description(),
+                platform=platform.platform(), machine=platform.machine(), cpu=cpu_label or cpu_description(),
                 rustc=command("rustc", "-Vv"), rustflags=os.environ.get("RUSTFLAGS", ""),
                 source_hashes=hashes, binary_sha256={s: digest(binaries[s]) for s in suites},
                 protocol="Sequential fresh processes; coprime two complete cyclic method rotations (12/20/28 batches), radix5 nine batches; warm-cache; planning excluded; no CPU affinity/frequency lock.",
@@ -165,7 +165,8 @@ def record(out, trials, suites):
             rows = [json.loads(line) for line in command(str(binaries[suite]), str(trial)).splitlines()]
             validate(suite, rows, trial)
             path = out / f"{suite}-{trial}.jsonl"
-            with path.open("x") as f:
+            # Git checks out these hashed records with LF on every platform.
+            with path.open("x", encoding="utf-8", newline="\n") as f:
                 for row in rows:
                     print(json.dumps(row, separators=(",", ":")), file=f)
     if source_hashes() != hashes:
@@ -271,11 +272,12 @@ def main():
     action.add_argument("--record", type=Path, metavar="NEW_DIR")
     action.add_argument("--verify", type=Path, metavar="ARCHIVE_DIR")
     parser.add_argument("--trials", type=int, default=4)
+    parser.add_argument("--cpu-label", help="CPU model when the OS reports only the architecture")
     parser.add_argument("--suites", nargs="+", choices=("radix5", "coprime"), default=["radix5", "coprime"])
     parser.add_argument("--check-source", action="store_true", help="also compare current source with archived hashes")
     args = parser.parse_args()
     if args.record:
-        record(args.record.resolve(), args.trials, list(dict.fromkeys(args.suites)))
+        record(args.record.resolve(), args.trials, list(dict.fromkeys(args.suites)), args.cpu_label)
     else:
         meta, _ = load(args.verify)
         if args.check_source and source_hashes() != meta["source_hashes"]:
