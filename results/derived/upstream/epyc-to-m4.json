@@ -1,0 +1,1464 @@
+{
+  "source_revision": "c349f238c6f82ffa8aca9380ad22b483c83f407e",
+  "target_revision": "a34109c07c72fe3566ff526fc73619aa6abdd112",
+  "source": "upstream-epyc-20261129",
+  "target": "upstream-m4-pro-20261129",
+  "cases": [
+    {
+      "n": 96,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 1.0713006663109184,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 205.53070175438597,
+      "target_frozen_ns": 246.7419590643275,
+      "target_speedups": [
+        0.8356012169324745,
+        0.8303702784621656
+      ],
+      "target_speedup": 0.83298574769732,
+      "target_reselected_speedup": 0.83298574769732
+    },
+    {
+      "n": 96,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 1.0823655684926332,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 210.49561403508773,
+      "target_frozen_ns": 251.1264619883041,
+      "target_speedups": [
+        0.8351835096510765,
+        0.8412505478451424
+      ],
+      "target_speedup": 0.8382170287481094,
+      "target_reselected_speedup": 0.8382170287481094
+    },
+    {
+      "n": 96,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.8360715653856521,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 205.8654970760234,
+      "target_frozen_ns": 285.8793859649123,
+      "target_speedups": [
+        0.719789099017091,
+        0.7204371461739482
+      ],
+      "target_speedup": 0.7201131225955195,
+      "target_reselected_speedup": 0.7201131225955195
+    },
+    {
+      "n": 96,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.8885527924482146,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 210.49634502923976,
+      "target_frozen_ns": 301.83991228070175,
+      "target_speedups": [
+        0.6971179673321235,
+        0.697637329610455
+      ],
+      "target_speedup": 0.6973776484712892,
+      "target_reselected_speedup": 0.6973776484712892
+    },
+    {
+      "n": 96,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 32,
+      "layout": "batched",
+      "source_speedup": 1.000579568107757,
+      "source_wins": 1,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 209.45979532163744,
+      "target_frozen_ns": 240.77119883040936,
+      "target_speedups": [
+        0.8694992412746585,
+        0.870408504176158
+      ],
+      "target_speedup": 0.8699538727254083,
+      "target_reselected_speedup": 0.8895340232041455
+    },
+    {
+      "n": 96,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 1.03959307803945,
+      "source_wins": 1,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 218.8720760233918,
+      "target_frozen_ns": 240.74049707602342,
+      "target_speedups": [
+        0.9096200701165976,
+        0.9087040971168436
+      ],
+      "target_speedup": 0.9091620836167207,
+      "target_reselected_speedup": 0.9091620836167207
+    },
+    {
+      "n": 96,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.8552005809065273,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 209.703216374269,
+      "target_frozen_ns": 275.25073099415204,
+      "target_speedups": [
+        0.7620039424257076,
+        0.7617211974470887
+      ],
+      "target_speedup": 0.7618625699363981,
+      "target_reselected_speedup": 0.7618625699363981
+    },
+    {
+      "n": 96,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 32,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.9903839206288076,
+      "source_wins": 1,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 218.68859649122808,
+      "target_frozen_ns": 294.59064327485385,
+      "target_speedups": [
+        0.7421963769158633,
+        0.7424984736348339
+      ],
+      "target_speedup": 0.7423474252753486,
+      "target_reselected_speedup": 0.7423474252753486
+    },
+    {
+      "n": 120,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 24,
+      "second": 5,
+      "layout": "batched",
+      "source_speedup": 1.1116397555644988,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 227.98813868613138,
+      "target_frozen_ns": 281.09854014598545,
+      "target_speedups": [
+        0.8113191611008601,
+        0.8108037984536349
+      ],
+      "target_speedup": 0.8110614797772475,
+      "target_reselected_speedup": 0.8206125849747725
+    },
+    {
+      "n": 120,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 24,
+      "second": 5,
+      "layout": "batched",
+      "source_speedup": 1.1904811566532787,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 229.69890510948903,
+      "target_frozen_ns": 285.6979927007299,
+      "target_speedups": [
+        0.8044147942165047,
+        0.8035680018422097
+      ],
+      "target_speedup": 0.8039913980293572,
+      "target_reselected_speedup": 0.8153811763443319
+    },
+    {
+      "n": 120,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 40,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.7651968100990851,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 228.55839416058393,
+      "target_frozen_ns": 362.5684306569343,
+      "target_speedups": [
+        0.6266132665832289,
+        0.6342011385199241
+      ],
+      "target_speedup": 0.6304072025515766,
+      "target_reselected_speedup": 0.6304072025515766
+    },
+    {
+      "n": 120,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 40,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.8379714573393329,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 229.62317518248176,
+      "target_frozen_ns": 374.1259124087591,
+      "target_speedups": [
+        0.6144478299933591,
+        0.6130718635809989
+      ],
+      "target_speedup": 0.613759846787179,
+      "target_reselected_speedup": 0.613759846787179
+    },
+    {
+      "n": 120,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 24,
+      "second": 5,
+      "layout": "batched",
+      "source_speedup": 1.2392345268643719,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 248.82116788321167,
+      "target_frozen_ns": 312.84215328467155,
+      "target_speedups": [
+        0.7950401167031365,
+        0.7956734693877551
+      ],
+      "target_speedup": 0.7953567930454457,
+      "target_reselected_speedup": 0.7953567930454457
+    },
+    {
+      "n": 120,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 24,
+      "second": 5,
+      "layout": "batched",
+      "source_speedup": 1.254079130042298,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 252.0912408759124,
+      "target_frozen_ns": 329.9498175182482,
+      "target_speedups": [
+        0.7597290946786454,
+        0.7683319502074689
+      ],
+      "target_speedup": 0.7640305224430571,
+      "target_reselected_speedup": 0.7640305224430571
+    },
+    {
+      "n": 120,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 8,
+      "second": 15,
+      "layout": "batched",
+      "source_speedup": 0.7550064242667549,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 245.97080291970804,
+      "target_frozen_ns": 411.80109489051097,
+      "target_speedups": [
+        0.5982241953385128,
+        0.5963889527786133
+      ],
+      "target_speedup": 0.597306574058563,
+      "target_reselected_speedup": 0.740274798621944
+    },
+    {
+      "n": 120,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 40,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.8224412612680541,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 255.58941605839416,
+      "target_frozen_ns": 385.5301094890511,
+      "target_speedups": [
+        0.6569583938004991,
+        0.6688140350877193
+      ],
+      "target_speedup": 0.6628862144441092,
+      "target_reselected_speedup": 0.7156800640567303
+    },
+    {
+      "n": 240,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 80,
+      "layout": "batched",
+      "source_speedup": 0.7500940005380112,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 498.0255474452555,
+      "target_frozen_ns": 719.8138686131387,
+      "target_speedups": [
+        0.6908709700290695,
+        0.6928934010152284
+      ],
+      "target_speedup": 0.691882185522149,
+      "target_reselected_speedup": 0.6943771659230116
+    },
+    {
+      "n": 240,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 80,
+      "layout": "batched",
+      "source_speedup": 0.7834987466404778,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 503.9525547445255,
+      "target_frozen_ns": 749.6167883211679,
+      "target_speedups": [
+        0.6733617692599843,
+        0.6711989328971453
+      ],
+      "target_speedup": 0.6722803510785648,
+      "target_reselected_speedup": 0.6745908775503616
+    },
+    {
+      "n": 240,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 80,
+      "layout": "batched",
+      "source_speedup": 0.7916266423898555,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 498.02372262773724,
+      "target_frozen_ns": 816.8339416058394,
+      "target_speedups": [
+        0.6106235069919748,
+        0.608778889964879
+      ],
+      "target_speedup": 0.6097011984784269,
+      "target_reselected_speedup": 0.6221604166949462
+    },
+    {
+      "n": 240,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 80,
+      "layout": "batched",
+      "source_speedup": 0.8192976772786023,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 504.48722627737226,
+      "target_frozen_ns": 834.6259124087592,
+      "target_speedups": [
+        0.6037541154917384,
+        0.605140248222298
+      ],
+      "target_speedup": 0.6044471818570182,
+      "target_reselected_speedup": 0.6126500679853459
+    },
+    {
+      "n": 240,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 80,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.9003261332699604,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 564.7791970802921,
+      "target_frozen_ns": 726.2007299270074,
+      "target_speedups": [
+        0.7788553503377257,
+        0.7765475334791275
+      ],
+      "target_speedup": 0.7777014419084266,
+      "target_reselected_speedup": 0.7777014419084266
+    },
+    {
+      "n": 240,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 80,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.9230227123764083,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 566.6040145985401,
+      "target_frozen_ns": 732.5109489051094,
+      "target_speedups": [
+        0.7742669287332009,
+        0.7727535106838245
+      ],
+      "target_speedup": 0.7735102197085126,
+      "target_reselected_speedup": 0.7735102197085126
+    },
+    {
+      "n": 240,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 80,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.7946611072825998,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 563.8704379562043,
+      "target_frozen_ns": 849.2244525547446,
+      "target_speedups": [
+        0.6631411951348493,
+        0.6648515283842795
+      ],
+      "target_speedup": 0.6639963617595643,
+      "target_reselected_speedup": 0.6686917424996479
+    },
+    {
+      "n": 240,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 80,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.8117967008416955,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 570.3302919708029,
+      "target_frozen_ns": 867.779197080292,
+      "target_speedups": [
+        0.6540023370101188,
+        0.6605553159784637
+      ],
+      "target_speedup": 0.6572788264942913,
+      "target_reselected_speedup": 0.6618655620495362
+    },
+    {
+      "n": 480,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 32,
+      "layout": "batched",
+      "source_speedup": 0.9057053786663436,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1253.0253623188405,
+      "target_frozen_ns": 1979.4710144927535,
+      "target_speedups": [
+        0.635031711854228,
+        0.6309899359560841
+      ],
+      "target_speedup": 0.6330108239051561,
+      "target_reselected_speedup": 0.7426047048221073
+    },
+    {
+      "n": 480,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 32,
+      "layout": "batched",
+      "source_speedup": 0.8954619945176774,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1267.5108695652175,
+      "target_frozen_ns": 2016.9130434782608,
+      "target_speedups": [
+        0.6291901097242881,
+        0.6276919097199768
+      ],
+      "target_speedup": 0.6284410097221325,
+      "target_reselected_speedup": 0.7491070663811563
+    },
+    {
+      "n": 480,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 160,
+      "second": 3,
+      "layout": "compact",
+      "source_speedup": 0.858574930267283,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1255.7355072463768,
+      "target_frozen_ns": 2208.336956521739,
+      "target_speedups": [
+        0.5691272617690604,
+        0.5681390096939932
+      ],
+      "target_speedup": 0.5686331357315269,
+      "target_reselected_speedup": 0.6201481284047379
+    },
+    {
+      "n": 480,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 96,
+      "second": 5,
+      "layout": "batched",
+      "source_speedup": 0.822246368470688,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1265.550724637681,
+      "target_frozen_ns": 2256.945652173913,
+      "target_speedups": [
+        0.5624598339374309,
+        0.5590149787141211
+      ],
+      "target_speedup": 0.560737406325776,
+      "target_reselected_speedup": 0.59972965438091
+    },
+    {
+      "n": 480,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 32,
+      "layout": "batched",
+      "source_speedup": 0.9202900286526983,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1425.4202898550725,
+      "target_frozen_ns": 1852.5108695652175,
+      "target_speedups": [
+        0.7643094890510949,
+        0.7746464479714485
+      ],
+      "target_speedup": 0.7694779685112717,
+      "target_reselected_speedup": 0.8185525643370516
+    },
+    {
+      "n": 480,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 32,
+      "layout": "batched",
+      "source_speedup": 0.9441488984509733,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1451.090579710145,
+      "target_frozen_ns": 1885.717391304348,
+      "target_speedups": [
+        0.7685193006166061,
+        0.7705153846153846
+      ],
+      "target_speedup": 0.7695173426159954,
+      "target_reselected_speedup": 0.8057041238951729
+    },
+    {
+      "n": 480,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 96,
+      "second": 5,
+      "layout": "compact",
+      "source_speedup": 0.8652853989608461,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1433.4202898550725,
+      "target_frozen_ns": 2154.586956521739,
+      "target_speedups": [
+        0.6654501298386771,
+        0.665125397647407
+      ],
+      "target_speedup": 0.6652877637430421,
+      "target_reselected_speedup": 0.7227121541123924
+    },
+    {
+      "n": 480,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 32,
+      "layout": "batched",
+      "source_speedup": 0.9116089250317014,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1464.072463768116,
+      "target_frozen_ns": 2084.38768115942,
+      "target_speedups": [
+        0.7000738196651429,
+        0.7047393199651265
+      ],
+      "target_speedup": 0.7024065698151347,
+      "target_reselected_speedup": 0.7074716378300148
+    },
+    {
+      "n": 960,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 64,
+      "layout": "batched",
+      "source_speedup": 0.7934061551641955,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1852.3857142857144,
+      "target_frozen_ns": 3481.5428571428574,
+      "target_speedups": [
+        0.5435897435897435,
+        0.5205239959616853
+      ],
+      "target_speedup": 0.5320568697757144,
+      "target_reselected_speedup": 0.7013005492207408
+    },
+    {
+      "n": 960,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 64,
+      "second": 15,
+      "layout": "batched",
+      "source_speedup": 0.566735607851602,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1829.1714285714286,
+      "target_frozen_ns": 3548.5071428571428,
+      "target_speedups": [
+        0.5150115752390538,
+        0.515941002189875
+      ],
+      "target_speedup": 0.5154762887144644,
+      "target_reselected_speedup": 0.6837296723968405
+    },
+    {
+      "n": 960,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 320,
+      "layout": "batched",
+      "source_speedup": 0.8784168998500452,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1804.1571428571428,
+      "target_frozen_ns": 4287.207142857143,
+      "target_speedups": [
+        0.4205403568847037,
+        0.42110666666666674
+      ],
+      "target_speedup": 0.4208235117756852,
+      "target_reselected_speedup": 0.42666074276450106
+    },
+    {
+      "n": 960,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 320,
+      "layout": "batched",
+      "source_speedup": 0.8470233063123018,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 1825.5928571428572,
+      "target_frozen_ns": 4492.864285714286,
+      "target_speedups": [
+        0.4062003179650238,
+        0.4064629365248441
+      ],
+      "target_speedup": 0.406331627244934,
+      "target_reselected_speedup": 0.41727836157138387
+    },
+    {
+      "n": 960,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 64,
+      "layout": "batched",
+      "source_speedup": 0.4985132726093966,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 2766.078571428571,
+      "target_frozen_ns": 3812.2,
+      "target_speedups": [
+        0.7264094242096405,
+        0.724766355140187
+      ],
+      "target_speedup": 0.7255878896749137,
+      "target_reselected_speedup": 0.8023889624089284
+    },
+    {
+      "n": 960,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 15,
+      "second": 64,
+      "layout": "batched",
+      "source_speedup": 0.3782765863359936,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 2841.0714285714284,
+      "target_frozen_ns": 3967.2714285714283,
+      "target_speedups": [
+        0.7167011681747361,
+        0.7155709219858156
+      ],
+      "target_speedup": 0.7161360450802758,
+      "target_reselected_speedup": 0.7903239757253719
+    },
+    {
+      "n": 960,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 5,
+      "second": 192,
+      "layout": "batched",
+      "source_speedup": 0.9042405845521435,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 2777.6785714285716,
+      "target_frozen_ns": 4213.692857142857,
+      "target_speedups": [
+        0.6499513491705626,
+        0.6684544918259548
+      ],
+      "target_speedup": 0.6592029204982588,
+      "target_reselected_speedup": 0.672885526378335
+    },
+    {
+      "n": 960,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 320,
+      "second": 3,
+      "layout": "batched",
+      "source_speedup": 0.829446876529448,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 2814.3,
+      "target_frozen_ns": 4496.421428571429,
+      "target_speedups": [
+        0.6175273875356141,
+        0.6342725302384115
+      ],
+      "target_speedup": 0.6258999588870128,
+      "target_reselected_speedup": 0.6547546349828202
+    },
+    {
+      "n": 1008,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 63,
+      "second": 16,
+      "layout": "compact",
+      "source_speedup": 0.9548562999513259,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5110.166666666667,
+      "target_frozen_ns": 4207.689393939394,
+      "target_speedups": [
+        1.2147628782861586,
+        1.2142025988623224
+      ],
+      "target_speedup": 1.2144827385742405,
+      "target_reselected_speedup": 1.4024936966748254
+    },
+    {
+      "n": 1008,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 9,
+      "second": 112,
+      "layout": "batched",
+      "source_speedup": 0.6880662138676059,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5151.818181818182,
+      "target_frozen_ns": 7485.484848484848,
+      "target_speedups": [
+        0.6893586433814225,
+        0.6871242733337515
+      ],
+      "target_speedup": 0.688241458357587,
+      "target_reselected_speedup": 1.197787348334197
+    },
+    {
+      "n": 1008,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 144,
+      "second": 7,
+      "layout": "compact",
+      "source_speedup": 1.2157786320429098,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5125.628787878788,
+      "target_frozen_ns": 4116.80303030303,
+      "target_speedups": [
+        1.2464714548802946,
+        1.243632271493612
+      ],
+      "target_speedup": 1.2450518631869534,
+      "target_reselected_speedup": 1.2718681446997215
+    },
+    {
+      "n": 1008,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 16,
+      "second": 63,
+      "layout": "batched",
+      "source_speedup": 1.1061936326380628,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5128.469696969697,
+      "target_frozen_ns": 4653.416666666666,
+      "target_speedups": [
+        1.100973596125133,
+        1.103202383047511
+      ],
+      "target_speedup": 1.102087989586322,
+      "target_reselected_speedup": 1.102087989586322
+    },
+    {
+      "n": 1008,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 9,
+      "second": 112,
+      "layout": "batched",
+      "source_speedup": 0.7419693676973474,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5435.931818181818,
+      "target_frozen_ns": 6967.174242424242,
+      "target_speedups": [
+        0.7799314907712505,
+        0.7805097229444953
+      ],
+      "target_speedup": 0.7802206068578729,
+      "target_reselected_speedup": 1.3199238759731295
+    },
+    {
+      "n": 1008,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 112,
+      "second": 9,
+      "layout": "compact",
+      "source_speedup": 0.7265594003566045,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5478.85606060606,
+      "target_frozen_ns": 7225.060606060606,
+      "target_speedups": [
+        0.7622643178486579,
+        0.7543953428158592
+      ],
+      "target_speedup": 0.7583298303322585,
+      "target_reselected_speedup": 1.154514925462291
+    },
+    {
+      "n": 1008,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 7,
+      "second": 144,
+      "layout": "batched",
+      "source_speedup": 1.1704902775848773,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5478.537878787879,
+      "target_frozen_ns": 4481.068181818182,
+      "target_speedups": [
+        1.223395139321879,
+        1.2217748573309921
+      ],
+      "target_speedup": 1.2225849983264356,
+      "target_reselected_speedup": 1.2225849983264356
+    },
+    {
+      "n": 1008,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 63,
+      "second": 16,
+      "layout": "compact",
+      "source_speedup": 1.104223825647836,
+      "source_wins": 2,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 5446.651515151516,
+      "target_frozen_ns": 5103.537878787879,
+      "target_speedups": [
+        1.0650767447994618,
+        1.0693918215613383
+      ],
+      "target_speedup": 1.0672342831804,
+      "target_reselected_speedup": 1.0729372361475618
+    },
+    {
+      "n": 4800,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 75,
+      "second": 64,
+      "layout": "compact",
+      "source_speedup": 0.6768929940572949,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 12017.857142857141,
+      "target_frozen_ns": 20098.214285714283,
+      "target_speedups": [
+        0.5946928337962848,
+        0.6012152722287922
+      ],
+      "target_speedup": 0.5979540530125385,
+      "target_reselected_speedup": 0.7397585289527246
+    },
+    {
+      "n": 4800,
+      "bits": 32,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 1600,
+      "second": 3,
+      "layout": "compact",
+      "source_speedup": 0.4444677049515914,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 11991.035714285714,
+      "target_frozen_ns": 16510.464285714286,
+      "target_speedups": [
+        0.7245689301344946,
+        0.7279733488134329
+      ],
+      "target_speedup": 0.7262711394739638,
+      "target_reselected_speedup": 0.7362983481303718
+    },
+    {
+      "n": 4800,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 1600,
+      "second": 3,
+      "layout": "compact",
+      "source_speedup": 0.9252058731713936,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 11956.821428571428,
+      "target_frozen_ns": 27477.678571428572,
+      "target_speedups": [
+        0.43566771851990715,
+        0.434627333625753
+      ],
+      "target_speedup": 0.4351475260728301,
+      "target_reselected_speedup": 0.45601545887351236
+    },
+    {
+      "n": 4800,
+      "bits": 32,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 1600,
+      "second": 3,
+      "layout": "compact",
+      "source_speedup": 0.8351691131778323,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 11861.607142857143,
+      "target_frozen_ns": 28589.25,
+      "target_speedups": [
+        0.4152792799994005,
+        0.4145154760774279
+      ],
+      "target_speedup": 0.4148973780384142,
+      "target_reselected_speedup": 0.4400946818666276
+    },
+    {
+      "n": 4800,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 64,
+      "second": 75,
+      "layout": "batched",
+      "source_speedup": 0.46553919304661756,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 19699.428571428572,
+      "target_frozen_ns": 24906.285714285714,
+      "target_speedups": [
+        0.7895406312159059,
+        0.7923655693304699
+      ],
+      "target_speedup": 0.7909531002731879,
+      "target_reselected_speedup": 0.8545048438749314
+    },
+    {
+      "n": 4800,
+      "bits": 64,
+      "cpu": "auto",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 25,
+      "second": 192,
+      "layout": "batched",
+      "source_speedup": 0.3021606634690797,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 19852.714285714286,
+      "target_frozen_ns": 25745.535714285714,
+      "target_speedups": [
+        0.7725445098718393,
+        0.7696777777777778
+      ],
+      "target_speedup": 0.7711111438248086,
+      "target_reselected_speedup": 0.8589067548050473
+    },
+    {
+      "n": 4800,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "forward",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 1600,
+      "layout": "batched",
+      "source_speedup": 0.9191644026818664,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 19617.535714285714,
+      "target_frozen_ns": 28433.035714285714,
+      "target_speedups": [
+        0.6905842037777161,
+        0.6893208296089809
+      ],
+      "target_speedup": 0.6899525166933484,
+      "target_reselected_speedup": 0.7213653152077847
+    },
+    {
+      "n": 4800,
+      "bits": 64,
+      "cpu": "scalar",
+      "algorithm": "newton8",
+      "direction": "inverse",
+      "method": "good_thomas",
+      "first": 3,
+      "second": 1600,
+      "layout": "batched",
+      "source_speedup": 0.912734739951524,
+      "source_wins": 0,
+      "target_control": "auto",
+      "target_trials": [
+        2,
+        3
+      ],
+      "target_control_ns": 19751.5,
+      "target_frozen_ns": 29427.107142857145,
+      "target_speedups": [
+        0.6722821508458328,
+        0.670113781563736
+      ],
+      "target_speedup": 0.6711979662047844,
+      "target_reselected_speedup": 0.7089504943950724
+    }
+  ]
+}

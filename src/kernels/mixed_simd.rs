@@ -6,7 +6,7 @@ use super::{
 };
 
 #[inline(always)]
-fn block<V: Lane, const R: usize, const INV: bool>(
+fn block<V: Lane, const R: usize, const INV: bool, const METHOD: u8>(
     src: &[&[C<V::S>]; R],
     roots: &[&[C<V::S>]],
     dst: &mut [&mut [C<V::S>]; R],
@@ -28,7 +28,7 @@ fn block<V: Lane, const R: usize, const INV: bool>(
         }
         V::store_complex(&mut dst[r][k..], z);
     };
-    leaf::short_odd::<V, R>(
+    leaf::scheduled_odd::<V, R, METHOD>(
         |r| {
             if r == 0 {
                 V::load_complex(&src[0][k..])
@@ -41,7 +41,7 @@ fn block<V: Lane, const R: usize, const INV: bool>(
 }
 
 #[inline(always)]
-fn pass<V: Lane, const R: usize, const INV: bool>(
+fn pass<V: Lane, const R: usize, const INV: bool, const METHOD: u8>(
     x: &[C<V::S>],
     roots: &[C<V::S>],
     out: &mut [C<V::S>],
@@ -57,10 +57,10 @@ fn pass<V: Lane, const R: usize, const INV: bool>(
     let norm = V::S::from_f64(1. / n as f64);
     let end = m / V::WIDTH * V::WIDTH;
     for k in (0..end).step_by(V::WIDTH) {
-        block::<V, R, INV>(&src, &roots, &mut dst, k, V::splat(norm));
+        block::<V, R, INV, METHOD>(&src, &roots, &mut dst, k, V::splat(norm));
     }
     for k in end..m {
-        block::<Scalar<V::S>, R, INV>(&src, &roots, &mut dst, k, Scalar(norm));
+        block::<Scalar<V::S>, R, INV, METHOD>(&src, &roots, &mut dst, k, Scalar(norm));
     }
 }
 
@@ -73,10 +73,27 @@ pub(super) fn merge<V: Lane>(
     inverse: bool,
 ) {
     match (r, inverse) {
-        (3, false) => pass::<V, 3, false>(x, roots, out),
-        (3, true) => pass::<V, 3, true>(x, roots, out),
-        (5, false) => pass::<V, 5, false>(x, roots, out),
-        (5, true) => pass::<V, 5, true>(x, roots, out),
+        (3, false) => pass::<V, 3, false, 0>(x, roots, out),
+        (3, true) => pass::<V, 3, true, 0>(x, roots, out),
+        (5, false) => pass::<V, 5, false, 0>(x, roots, out),
+        (5, true) => pass::<V, 5, true, 0>(x, roots, out),
         _ => unreachable!(),
+    }
+}
+
+#[cfg(feature = "upstream-experiments")]
+#[inline(always)]
+pub(super) fn merge_five<V: Lane, const METHOD: u8>(
+    radix: usize,
+    x: &[C<V::S>],
+    roots: &[C<V::S>],
+    out: &mut [C<V::S>],
+    inverse: bool,
+) {
+    debug_assert_eq!(radix, 5);
+    if inverse {
+        pass::<V, 5, true, METHOD>(x, roots, out);
+    } else {
+        pass::<V, 5, false, METHOD>(x, roots, out);
     }
 }

@@ -229,7 +229,7 @@ fn columns<V: Lane>(
 // Good–Thomas: j = p*Q + q*P (mod P*Q), with coprime P,Q.
 // Frequency k reads residues k mod P and k mod Q, with no inter-factor twiddle.
 #[inline(always)]
-fn good_group<V: Lane, const P: usize, const Q: usize>(
+fn good_group<V: Lane, const P: usize, const Q: usize, const METHOD: u8>(
     plane: &mut impl Plane<V::S>,
     col: usize,
     inverse: bool,
@@ -270,7 +270,7 @@ fn good_group<V: Lane, const P: usize, const Q: usize>(
     let norm = V::splat(V::S::from_f64(1. / (P * Q) as f64));
     for q in 0..Q {
         let mut z = [a[0][q]; P];
-        leaf::short_odd::<V, P>(|p| a[p][q], |p, v| z[p] = v);
+        leaf::scheduled_odd::<V, P, METHOD>(|p| a[p][q], |p, v| z[p] = v);
         for j in 0..P {
             let k = q + Q * j;
             let mut v = z[k % P];
@@ -285,17 +285,17 @@ fn good_group<V: Lane, const P: usize, const Q: usize>(
     }
 }
 #[inline(always)]
-fn good_columns<V: Lane, const P: usize, const Q: usize>(
+fn good_columns<V: Lane, const P: usize, const Q: usize, const METHOD: u8>(
     plane: &mut impl Plane<V::S>,
     cols: usize,
     inverse: bool,
 ) {
     let end = cols / V::WIDTH * V::WIDTH;
     for c in (0..end).step_by(V::WIDTH) {
-        good_group::<V, P, Q>(plane, c, inverse);
+        good_group::<V, P, Q, METHOD>(plane, c, inverse);
     }
     for c in end..cols {
-        good_group::<Scalar<V::S>, P, Q>(plane, c, inverse);
+        good_group::<Scalar<V::S>, P, Q, METHOD>(plane, c, inverse);
     }
 }
 pub(super) fn coprime_length(n: usize) -> bool {
@@ -310,8 +310,8 @@ pub(super) fn coprime<V: Lane>(
     inv: bool,
 ) {
     match src {
-        None => coprime_plane::<V>(len, cols, &mut InPlace(dst, cols), inv),
-        Some(src) if inv => coprime_plane::<V>(
+        None => coprime_plane::<V, 0>(len, cols, &mut InPlace(dst, cols), inv),
+        Some(src) if inv => coprime_plane::<V, 0>(
             len,
             cols,
             &mut Exchange::<_, true> {
@@ -322,7 +322,7 @@ pub(super) fn coprime<V: Lane>(
             },
             inv,
         ),
-        Some(src) => coprime_plane::<V>(
+        Some(src) => coprime_plane::<V, 0>(
             len,
             cols,
             &mut Exchange::<_, false> {
@@ -337,18 +337,25 @@ pub(super) fn coprime<V: Lane>(
 }
 
 #[inline(always)]
-fn coprime_plane<V: Lane>(len: usize, cols: usize, plane: &mut impl Plane<V::S>, inv: bool) {
+fn coprime_plane<V: Lane, const METHOD: u8>(
+    len: usize,
+    cols: usize,
+    plane: &mut impl Plane<V::S>,
+    inv: bool,
+) {
     match len {
-        3 => good_columns::<V, 3, 1>(plane, cols, inv),
-        5 => good_columns::<V, 5, 1>(plane, cols, inv),
-        6 => good_columns::<V, 3, 2>(plane, cols, inv),
-        10 => good_columns::<V, 5, 2>(plane, cols, inv),
-        12 => good_columns::<V, 3, 4>(plane, cols, inv),
-        20 => good_columns::<V, 5, 4>(plane, cols, inv),
-        24 => good_columns::<V, 3, 8>(plane, cols, inv),
-        40 => good_columns::<V, 5, 8>(plane, cols, inv),
-        48 => good_columns::<V, 3, 16>(plane, cols, inv),
-        80 => good_columns::<V, 5, 16>(plane, cols, inv),
+        3 => good_columns::<V, 3, 1, METHOD>(plane, cols, inv),
+        5 => good_columns::<V, 5, 1, METHOD>(plane, cols, inv),
+        6 => good_columns::<V, 3, 2, METHOD>(plane, cols, inv),
+        #[cfg(feature = "upstream-experiments")]
+        7 => good_columns::<V, 7, 1, METHOD>(plane, cols, inv),
+        10 => good_columns::<V, 5, 2, METHOD>(plane, cols, inv),
+        12 => good_columns::<V, 3, 4, METHOD>(plane, cols, inv),
+        20 => good_columns::<V, 5, 4, METHOD>(plane, cols, inv),
+        24 => good_columns::<V, 3, 8, METHOD>(plane, cols, inv),
+        40 => good_columns::<V, 5, 8, METHOD>(plane, cols, inv),
+        48 => good_columns::<V, 3, 16, METHOD>(plane, cols, inv),
+        80 => good_columns::<V, 5, 16, METHOD>(plane, cols, inv),
         _ => unreachable!(),
     }
 }
@@ -375,5 +382,15 @@ pub(super) fn coprime_rows<V: Lane>(
     dst: &mut [C<V::S>],
     inv: bool,
 ) {
-    coprime_plane::<V>(len, dst.len() / len, &mut Rows { src, dst, len }, inv);
+    coprime_rows_method::<V, 0>(len, src, dst, inv);
+}
+
+#[inline(always)]
+pub(super) fn coprime_rows_method<V: Lane, const METHOD: u8>(
+    len: usize,
+    src: Option<&[C<V::S>]>,
+    dst: &mut [C<V::S>],
+    inv: bool,
+) {
+    coprime_plane::<V, METHOD>(len, dst.len() / len, &mut Rows { src, dst, len }, inv);
 }

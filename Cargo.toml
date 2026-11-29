@@ -10,3 +10,16 @@ license = "Apache-2.0"
 [features]
 fftw = []
 assembly-audit = []
+upstream-experiments = []
+
+[[example]]
+name = "radix5_study"
+required-features = ["upstream-experiments"]
+
+[[example]]
+name = "coprime_study"
+required-features = ["upstream-experiments"]
+
+[[example]]
+name = "upstream_pipeline"
+required-features = ["upstream-experiments"]

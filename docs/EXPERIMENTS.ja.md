@@ -6,6 +6,7 @@
 
 | 段階 | 主な成果と資料 |
 |---|---|
+| 上流の式・分解・配置（#18、3環境） | [比較と全数値](UPSTREAM_OVERVIEW.ja.md) · [EPYC原報](UPSTREAM_OPTIMIZATION.ja.md) · [M4追試](UPSTREAM_M4.ja.md) · [Ryzen列変換](UPSTREAM_RYZEN.ja.md) |
 | Ryzen実機AVX2/FMA（#16） | [実数順逆・FFTW MEASURE・生成命令・拡張測定](GENERAL_FFT.ja.md#ryzen-windows) |
 | 汎用FFT・IFFT（#15） | [M4 Proでの実数・複素単体、バッチ、多次元、畳み込みの比較](GENERAL_FFT.ja.md) |
 | Apple MetalのFFT・WHT一括処理 | [CPUとの完了時間比較・段融合の対照・初回と再測定](METAL_STUDY.ja.md) |

@@ -17,7 +17,19 @@ These are separate native studies at their recorded revisions, with matched read
 
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
-[Quick start](#quickstart) · [Benchmarks](#benchmarks) · [GPU](#gpu) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support with BTC](#support)
+[Latest research](#upstream) · [Quick start](#quickstart) · [Benchmarks](#benchmarks) · [GPU](#gpu) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support with BTC](#support)
+
+<a name="upstream"></a>
+
+## Latest research: optimize the computation itself (#18)
+
+![EPYC transfer and full-transform speedups on M4 and Ryzen](docs/figures/upstream-comparison.svg)
+
+**Three hosts, 30,112 measurement records.** Four of ten promising EPYC choices replicated on Mac, six on Ryzen. The new Windows in-place column schedule beat the best previous method (including earlier experimental paths) in all four evaluation processes for all 16 cases; 14 exceeded 1.05× median speedup. At 96-point f32 complex forward: 0.457 → 0.330 µs; at 1,008-point f32 prepared filter: 17.799 → 14.722 µs. On M4, the 1,008-point f32 complex forward candidate was 1.419× faster than the selected ordinary control. Shorter shapes can regress; fewer radix-five multiplies did not consistently improve full transforms.
+
+**Scope:** the figure compares with ordinary plans on each host. M4 uses earlier layouts; Ryzen includes the new columns. This is not a same-implementation CPU ranking or the #15/#16 external-library comparison. Default dispatch is unchanged.
+
+[Three-host comparison and all values](docs/UPSTREAM_OVERVIEW.md) · [M4 details (Japanese)](docs/UPSTREAM_M4.ja.md) · [Windows details](docs/UPSTREAM_RYZEN.md) · [Derivations](docs/UPSTREAM_OPTIMIZATION.md)
 
 <a name="quickstart"></a>
 
@@ -192,6 +204,10 @@ The preprint establishes an exact binary-linear-gate upper bound of $O_\varepsil
 
 [Generated instructions and layout](docs/GENERAL_FFT.md#ryzen-windows) · [Earlier dataflow derivation](docs/FFT_DATAFLOW.md) · [Paper analysis (Japanese)](docs/PAPER_ANALYSIS.md) · [Recursion gate (Japanese)](docs/LEVEL4_GATE.md)
 
+### Algebra, factorization and layout search (#18)
+
+Use a shared DAG for exact checks and radix-five Rust generation; compare Compact, Batched and InPlaceColumns Good–Thomas layouts. Real multiplies fall from 16 to 10, but arithmetic count alone is not an adoption criterion. Candidates are opt-in via `upstream-experiments`. [All results](docs/UPSTREAM_OVERVIEW.md) · [Primary sources and proof scope](docs/UPSTREAM_SOURCES.md)
+
 <a name="roadmap"></a>
 
 ## Where we want to go next
@@ -211,10 +227,11 @@ These are research targets, not claims of delivered speed, energy savings or dev
 
 ## Reproduce, challenge, contribute
 
-Latest archived native test runs: 51 tests in both debug and release on Mac (#15), 50 in both on Windows (#16), with platform-specific suites. Windows also reports one rustdoc example and seven FFTW-enabled STFT tests. Standalone real maximum relative L2 error: Mac f32 2.60e-7 / f64 2.15e-15; Windows f32 2.61e-7 / f64 2.16e-15. Both extended benchmark grids recorded zero timed Rust heap allocations. These are results of the measured revisions, not new tests of this documentation commit.
+Archived external-library comparison test runs: 51 tests in both debug and release on Mac (#15), 50 in both on Windows (#16), with platform-specific suites. Windows also reports one rustdoc example and seven FFTW-enabled STFT tests. Standalone real maximum relative L2 error: Mac f32 2.60e-7 / f64 2.15e-15; Windows f32 2.61e-7 / f64 2.16e-15. Both extended benchmark grids recorded zero timed Rust heap allocations. These are results of the measured revisions, not new tests of this documentation commit.
 
 | Find | Read |
 |---|---|
+| Upstream optimization (#18) | [Three-host results](docs/UPSTREAM_OVERVIEW.md) · [Figure verification](scripts/upstream_overview.mjs) |
 | Latest native CPU FFT/IFFT | [Mac #15](docs/GENERAL_FFT.md#measurement-and-reproduction) · [Ryzen #16](docs/GENERAL_FFT.md#ryzen-windows) · [Mac CSV](results/general-fft-comparison.csv) · [Ryzen CSV](results/ryzen-avx2-comparison.csv) |
 | Earlier (#14) size sweeps, WHT schedules and hardware counters | [Results and Windows commands](docs/TRANSFORM_RANGE.md) |
 | M4 Pro GPU batches and fused FFT stages | [Metal timings and reproduction](docs/METAL_STUDY.md) |

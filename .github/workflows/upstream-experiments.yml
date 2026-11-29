@@ -1,0 +1,40 @@
+name: Upstream FFT experiments
+
+on:
+  pull_request:
+  push:
+    branches: [main, research/upstream-fft-compression]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  correctness:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Default library remains valid
+        run: cargo test --locked --offline --release --all-targets
+      - name: Experimental algorithms and independent numerical oracles
+        run: cargo test --locked --offline --release --all-targets --features upstream-experiments
+      - name: Formatting and lints
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --offline --all-targets --features upstream-experiments -- -D warnings
+      - name: Exact algebra certificates
+        run: |
+          python scripts/radix5_certificate.py
+          python scripts/coprime_certificate.py
+      # Shared CI runners check correctness; publish performance only with a
+      # separately recorded hardware/compiler manifest and fresh-process samples.

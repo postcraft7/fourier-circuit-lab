@@ -294,6 +294,25 @@ impl<T: KernelFloat> RealPlan<T> {
         })
     }
 
+    /// Measure a certified radix-five expression inside the normal factorization.
+    /// `Current` selects the generated 16-multiply control with the same schedule.
+    #[cfg(feature = "upstream-experiments")]
+    pub fn with_radix5(
+        n: usize,
+        channels: usize,
+        alg: Algorithm,
+        cpu: Cpu,
+        variant: super::radix5_experiment::Radix5Variant,
+    ) -> Result<Self, &'static str>
+    where
+        T: super::radix5_experiment::Radix5Float,
+    {
+        let mut plan = Self::new(n, channels, alg, cpu)?;
+        if let Layout::Even { fft, .. } | Layout::Odd { fft, .. } = &mut plan.layout {
+            fft.set_radix5(&T::full_radix5_dispatch(variant, cpu));
+        }
+        Ok(plan)
+    }
     pub fn heap_bytes(&self) -> usize {
         match &self.layout {
             Layout::Short { .. } => 0,

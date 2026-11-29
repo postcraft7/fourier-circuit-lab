@@ -86,6 +86,26 @@ impl<T: KernelFloat> LengthPlan<T> {
         Ok(Self::Convolution(Box::new(Convolution::new(n, alg, cpu)?)))
     }
 
+    // Called once on a freshly built plan. Preserve the planner's SIMD eligibility
+    // for small inner lengths. Other factors keep their original execution path.
+    #[cfg(feature = "upstream-experiments")]
+    pub(super) fn set_radix5(&mut self, dispatch: &super::radix5_experiment::FullDispatch<T>) {
+        match self {
+            Self::Coprime(n, run) if n.is_multiple_of(5) => *run = dispatch.rows,
+            Self::Mixed(plan) => {
+                plan.inner.set_radix5(dispatch);
+                if plan.radix == 5 {
+                    plan.simd = Some(if plan.simd.is_some() {
+                        dispatch.mixed
+                    } else {
+                        dispatch.scalar_mixed
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+
     pub(super) fn heap_bytes(&self) -> usize {
         match self {
             Self::Power(p) => p.heap_bytes(),

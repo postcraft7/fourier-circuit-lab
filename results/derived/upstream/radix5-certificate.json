@@ -1,0 +1,62 @@
+{
+  "schema": "radix5-algebra-v1",
+  "field": "Q[z]/(z^8-z^6+z^4-z^2+1)",
+  "forward_root": "z^16, z=exp(i*pi/10)",
+  "linear_map": "10x10 real representation of a 5x5 complex DFT",
+  "claim": "Exact algebraic identity; not an IEEE-754 or Rust compiler proof",
+  "cost_model": "Real scalar mul/add/sub; unary signs separate; no loads, stores, constants, or inverse normalization",
+  "liveness_model": "Source construction order, inputs and retained outputs included, constants excluded; allocate result before releasing final-use operands",
+  "production_default_changed": false,
+  "rust_source_sha256": "25534568a5db95db51cdced65b13ce579cba4f058b5d90d629f4b53412003c3a",
+  "baseline_leaf_source_sha256": "f74521808a2013cb31c451341e66d912cb051e3b1c1e07ae20c3df293f5c8308",
+  "variants": [
+    {
+      "variant": "current",
+      "exact_coefficients_checked": 100,
+      "equivalent": true,
+      "negative_controls_rejected": [
+        "output_order",
+        "coefficient",
+        "sign"
+      ],
+      "real_multiplications": 16,
+      "real_additions_subtractions": 32,
+      "unary_sign_changes": 2,
+      "unit_operation_depth": 5,
+      "peak_live_scalar_values": 19,
+      "dag_operation_nodes_including_signs": 50
+    },
+    {
+      "variant": "cosine_factored",
+      "exact_coefficients_checked": 100,
+      "equivalent": true,
+      "negative_controls_rejected": [
+        "output_order",
+        "coefficient",
+        "sign"
+      ],
+      "real_multiplications": 12,
+      "real_additions_subtractions": 32,
+      "unary_sign_changes": 2,
+      "unit_operation_depth": 6,
+      "peak_live_scalar_values": 17,
+      "dag_operation_nodes_including_signs": 46
+    },
+    {
+      "variant": "winograd",
+      "exact_coefficients_checked": 100,
+      "equivalent": true,
+      "negative_controls_rejected": [
+        "output_order",
+        "coefficient",
+        "sign"
+      ],
+      "real_multiplications": 10,
+      "real_additions_subtractions": 34,
+      "unary_sign_changes": 2,
+      "unit_operation_depth": 6,
+      "peak_live_scalar_values": 15,
+      "dag_operation_nodes_including_signs": 46
+    }
+  ]
+}

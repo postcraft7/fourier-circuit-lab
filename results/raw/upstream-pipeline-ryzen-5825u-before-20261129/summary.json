@@ -1,0 +1,2142 @@
+{
+  "training": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "evaluation": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "rows": 3904,
+  "conditions": 488,
+  "selected": [
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 439.78770131771597,
+      "validation_control_ns": 452.08638360175695,
+      "process_speedups": [
+        1.0280591067574298,
+        1.032943143812709,
+        1.0146261298274446,
+        1.0238651535380507
+      ],
+      "speedup": 1.0259621301477404,
+      "wins": 4,
+      "candidate_heap_bytes": 3616,
+      "control_heap_bytes": 2152
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 32,
+      "direction": "forward",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 439.78770131771597,
+      "validation_control_ns": 452.08638360175695,
+      "process_speedups": [
+        1.0280591067574298,
+        1.032943143812709,
+        1.0146261298274446,
+        1.0238651535380507
+      ],
+      "speedup": 1.0259621301477404,
+      "wins": 4,
+      "candidate_heap_bytes": 3616,
+      "control_heap_bytes": 2152
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 475.36603221083453,
+      "validation_control_ns": 492.09370424597364,
+      "process_speedups": [
+        1.0432566043565579,
+        1.0281192378610942,
+        1.040554962646745,
+        1.028862478777589
+      ],
+      "speedup": 1.034708720712167,
+      "wins": 4,
+      "candidate_heap_bytes": 3616,
+      "control_heap_bytes": 2152
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 475.36603221083453,
+      "validation_control_ns": 492.09370424597364,
+      "process_speedups": [
+        1.0432566043565579,
+        1.0281192378610942,
+        1.040554962646745,
+        1.028862478777589
+      ],
+      "speedup": 1.034708720712167,
+      "wins": 4,
+      "candidate_heap_bytes": 3616,
+      "control_heap_bytes": 2152
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 301.64714494875545,
+      "validation_control_ns": 452.3060029282577,
+      "process_speedups": [
+        1.4769193972733796,
+        1.5264684554024655,
+        1.504142300194932,
+        1.6285563751317176
+      ],
+      "speedup": 1.5153053777986987,
+      "wins": 4,
+      "candidate_heap_bytes": 5664,
+      "control_heap_bytes": 4000
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 64,
+      "direction": "forward",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 301.64714494875545,
+      "validation_control_ns": 452.3060029282577,
+      "process_speedups": [
+        1.4769193972733796,
+        1.5264684554024655,
+        1.504142300194932,
+        1.6285563751317176
+      ],
+      "speedup": 1.5153053777986987,
+      "wins": 4,
+      "candidate_heap_bytes": 5664,
+      "control_heap_bytes": 4000
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 285.72474377745243,
+      "validation_control_ns": 485.0658857979503,
+      "process_speedups": [
+        1.7395312088490915,
+        1.7204218106995883,
+        1.6965288412455335,
+        1.2574747667111026
+      ],
+      "speedup": 1.708475325972561,
+      "wins": 4,
+      "candidate_heap_bytes": 5664,
+      "control_heap_bytes": 4000
+    },
+    {
+      "suite": "complex",
+      "n": 96,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_32x3_batched",
+        "auto"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 285.72474377745243,
+      "validation_control_ns": 485.0658857979503,
+      "process_speedups": [
+        1.7395312088490915,
+        1.7204218106995883,
+        1.6965288412455335,
+        1.2574747667111026
+      ],
+      "speedup": 1.708475325972561,
+      "wins": 4,
+      "candidate_heap_bytes": 5664,
+      "control_heap_bytes": 4000
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 592.6873857404022,
+      "validation_control_ns": 589.0310786106033,
+      "process_speedups": [
+        0.9856313054111892,
+        1.0114242193450114,
+        1.0130564731791725,
+        0.997510115157174
+      ],
+      "speedup": 1.0044671672510928,
+      "wins": 2,
+      "candidate_heap_bytes": 1928,
+      "control_heap_bytes": 1928
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 32,
+      "direction": "forward",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_24x5_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 642.8702010968921,
+      "validation_control_ns": 589.0310786106033,
+      "process_speedups": [
+        0.915518954990771,
+        0.9154832483110438,
+        0.9169870425743984,
+        0.9227004462357852
+      ],
+      "speedup": 0.9162529987825847,
+      "wins": 0,
+      "candidate_heap_bytes": 3840,
+      "control_heap_bytes": 1928
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 32,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 592.6873857404022,
+      "validation_control_ns": 589.0310786106033,
+      "process_speedups": [
+        0.9856313054111892,
+        1.0114242193450114,
+        1.0130564731791725,
+        0.997510115157174
+      ],
+      "speedup": 1.0044671672510928,
+      "wins": 2,
+      "candidate_heap_bytes": 1928,
+      "control_heap_bytes": 1928,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 1928,
+      "matched_process_speedups": [
+        1.0247630693977376,
+        1.0336633663366337,
+        1.0377536573855592,
+        1.0180516651104887
+      ],
+      "matched_speedup": 1.0292132178671856
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 624.4515539305302,
+      "validation_control_ns": 634.0950639853747,
+      "process_speedups": [
+        1.013766842413591,
+        1.0187116126267677,
+        1.015661592505855,
+        1.0152247108768848
+      ],
+      "speedup": 1.01544315169137,
+      "wins": 4,
+      "candidate_heap_bytes": 1928,
+      "control_heap_bytes": 1928
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_24x5_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 649.7257769652651,
+      "validation_control_ns": 634.0950639853747,
+      "process_speedups": [
+        0.9687893631910428,
+        0.9810178817056397,
+        0.9898716119828816,
+        0.9807665111016829
+      ],
+      "speedup": 0.9808921964036613,
+      "wins": 0,
+      "candidate_heap_bytes": 3840,
+      "control_heap_bytes": 1928
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 624.4515539305302,
+      "validation_control_ns": 634.0950639853747,
+      "process_speedups": [
+        1.013766842413591,
+        1.0187116126267677,
+        1.015661592505855,
+        1.0152247108768848
+      ],
+      "speedup": 1.01544315169137,
+      "wins": 4,
+      "candidate_heap_bytes": 1928,
+      "control_heap_bytes": 1928,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 1928,
+      "matched_process_speedups": [
+        1.0221148213239601,
+        1.0215683473789459,
+        1.015661592505855,
+        1.0141999707217098
+      ],
+      "matched_speedup": 1.0186149699424005
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "gt_24x5_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 443.327239488117,
+      "validation_control_ns": 544.1956124314443,
+      "process_speedups": [
+        1.2284713638236506,
+        1.2179853181076672,
+        1.226578621543541,
+        1.229464100972481
+      ],
+      "speedup": 1.2275249926835958,
+      "wins": 4,
+      "candidate_heap_bytes": 5760,
+      "control_heap_bytes": 3584
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 64,
+      "direction": "forward",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_24x5_batched",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 443.327239488117,
+      "validation_control_ns": 544.1956124314443,
+      "process_speedups": [
+        1.2284713638236506,
+        1.2179853181076672,
+        1.226578621543541,
+        1.229464100972481
+      ],
+      "speedup": 1.2275249926835958,
+      "wins": 4,
+      "candidate_heap_bytes": 5760,
+      "control_heap_bytes": 3584
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 64,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 586.3802559414992,
+      "validation_control_ns": 544.1956124314443,
+      "process_speedups": [
+        0.9311367895065584,
+        0.924756154203437,
+        0.926000934725035,
+        0.9268444860396193
+      ],
+      "speedup": 0.9264227103823272,
+      "wins": 0,
+      "candidate_heap_bytes": 3584,
+      "control_heap_bytes": 3584,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 3584,
+      "matched_process_speedups": [
+        1.0270143660212367,
+        1.0269391546679054,
+        1.0325595887209846,
+        1.0263609421307127
+      ],
+      "matched_speedup": 1.0269767603445712
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "gt_24x5_batched",
+        "auto"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 444.3784277879342,
+      "validation_control_ns": 575.2742230347349,
+      "process_speedups": [
+        1.2887080366225838,
+        1.0922757905650597,
+        1.3032445923460898,
+        1.3045833333333332
+      ],
+      "speedup": 1.2959763144843368,
+      "wins": 4,
+      "candidate_heap_bytes": 5760,
+      "control_heap_bytes": 3584
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_24x5_batched",
+        "auto"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 444.3784277879342,
+      "validation_control_ns": 575.2742230347349,
+      "process_speedups": [
+        1.2887080366225838,
+        1.0922757905650597,
+        1.3032445923460898,
+        1.3045833333333332
+      ],
+      "speedup": 1.2959763144843368,
+      "wins": 4,
+      "candidate_heap_bytes": 5760,
+      "control_heap_bytes": 3584
+    },
+    {
+      "suite": "complex",
+      "n": 120,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 605.8957952468007,
+      "validation_control_ns": 575.2742230347349,
+      "process_speedups": [
+        0.9396232013054443,
+        0.9523881271658883,
+        0.9492501136191486,
+        0.9459214501510573
+      ],
+      "speedup": 0.947585781885103,
+      "wins": 0,
+      "candidate_heap_bytes": 3584,
+      "control_heap_bytes": 3584,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 3584,
+      "matched_process_speedups": [
+        1.020620086040647,
+        1.0213952086786198,
+        1.022875321920921,
+        1.0188821752265862
+      ],
+      "matched_speedup": 1.0210076473596335
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "current",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1223.5401459854015,
+      "validation_control_ns": 1223.5401459854015,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 3528,
+      "control_heap_bytes": 3528
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 32,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1272.810218978102,
+      "validation_control_ns": 1223.5401459854015,
+      "process_speedups": [
+        0.9644469525959367,
+        0.9564102564102565,
+        0.9690303907380607,
+        0.9595959595959596
+      ],
+      "speedup": 0.9620214560959481,
+      "wins": 0,
+      "candidate_heap_bytes": 3528,
+      "control_heap_bytes": 3528,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 3528,
+      "matched_process_speedups": [
+        1.0018340857787809,
+        1.012820512820513,
+        1.007959479015919,
+        1.0064935064935066
+      ],
+      "matched_speedup": 1.0072264927547128
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1300.0,
+      "validation_control_ns": 1300.0,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 3528,
+      "control_heap_bytes": 3528
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1333.3941605839416,
+      "validation_control_ns": 1300.0,
+      "process_speedups": [
+        0.9746005735354363,
+        0.9742606790799563,
+        0.9825044772007164,
+        0.9638850889192887
+      ],
+      "speedup": 0.9744306263076963,
+      "wins": 0,
+      "candidate_heap_bytes": 3528,
+      "control_heap_bytes": 3528,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 3528,
+      "matched_process_speedups": [
+        1.0161136146388092,
+        1.0176615553121577,
+        1.0114340818294532,
+        1.0002735978112176
+      ],
+      "matched_speedup": 1.0137738482341312
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "current",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1221.5328467153286,
+      "validation_control_ns": 1221.5328467153286,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 6784,
+      "control_heap_bytes": 6784
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 64,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1287.8649635036495,
+      "validation_control_ns": 1221.5328467153286,
+      "process_speedups": [
+        0.9480194579569146,
+        0.952979384354702,
+        0.9424583392679106,
+        0.9439783876013081
+      ],
+      "speedup": 0.9459989227791114,
+      "wins": 0,
+      "candidate_heap_bytes": 6784,
+      "control_heap_bytes": 6784,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 6784,
+      "matched_process_speedups": [
+        0.9662265462126477,
+        0.9786783394521321,
+        0.9682381427147129,
+        0.9672970282951799
+      ],
+      "matched_speedup": 0.9677675855049463
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1281.1131386861314,
+      "validation_control_ns": 1281.1131386861314,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 6784,
+      "control_heap_bytes": 6784
+    },
+    {
+      "suite": "complex",
+      "n": 240,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1339.324817518248,
+      "validation_control_ns": 1281.1131386861314,
+      "process_speedups": [
+        0.9566999043846469,
+        0.9501616379310346,
+        0.9541496598639455,
+        0.9589302769818531
+      ],
+      "speedup": 0.9554247821242963,
+      "wins": 0,
+      "candidate_heap_bytes": 6784,
+      "control_heap_bytes": 6784,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 6784,
+      "matched_process_speedups": [
+        1.0098347220325092,
+        0.9726562500000001,
+        0.9714285714285715,
+        0.9822622458725611
+      ],
+      "matched_speedup": 0.9774592479362806
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "cosine12",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3024.8175182481755,
+      "validation_control_ns": 3071.3503649635036,
+      "process_speedups": [
+        1.0124879923150816,
+        1.0193179108037205,
+        1.0183074684772067,
+        1.0266797209643863
+      ],
+      "speedup": 1.0188126896404635,
+      "wins": 4,
+      "candidate_heap_bytes": 9904,
+      "control_heap_bytes": 9904
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 32,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3024.8175182481755,
+      "validation_control_ns": 3071.3503649635036,
+      "process_speedups": [
+        1.0124879923150816,
+        1.0193179108037205,
+        1.0183074684772067,
+        1.0266797209643863
+      ],
+      "speedup": 1.0188126896404635,
+      "wins": 4,
+      "candidate_heap_bytes": 9904,
+      "control_heap_bytes": 9904,
+      "matched": [
+        "generated16",
+        "auto"
+      ],
+      "matched_heap_bytes": 9904,
+      "matched_process_speedups": [
+        0.9975984630163304,
+        1.0045313617934652,
+        1.0204898157129,
+        1.009790723289683
+      ],
+      "matched_speedup": 1.0071610425415742
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3239.5985401459857,
+      "validation_control_ns": 3239.5985401459857,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 9904,
+      "control_heap_bytes": 9904
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "winograd10",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3461.6788321167887,
+      "validation_control_ns": 3239.5985401459857,
+      "process_speedups": [
+        0.9360390990225245,
+        0.9377510040160643,
+        0.9339503575936053,
+        0.923252674213314
+      ],
+      "speedup": 0.9349947283080648,
+      "wins": 0,
+      "candidate_heap_bytes": 9904,
+      "control_heap_bytes": 9904,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 9904,
+      "matched_process_speedups": [
+        1.0063748406289843,
+        1.004016064257028,
+        1.0094657130837188,
+        1.000415411776924
+      ],
+      "matched_speedup": 1.0051954524430062
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3231.204379562044,
+      "validation_control_ns": 3231.204379562044,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 19232,
+      "control_heap_bytes": 19232
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 64,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3467.5182481751826,
+      "validation_control_ns": 3231.204379562044,
+      "process_speedups": [
+        0.8981659742628433,
+        0.9422875131164742,
+        0.93359375,
+        0.9379589230605513
+      ],
+      "speedup": 0.9357763365302756,
+      "wins": 0,
+      "candidate_heap_bytes": 19232,
+      "control_heap_bytes": 19232,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 19232,
+      "matched_process_speedups": [
+        0.9648393960887629,
+        1.008604407135362,
+        0.9992609797297297,
+        1.0076620197935513
+      ],
+      "matched_speedup": 1.0034614997616405
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3366.0583941605837,
+      "validation_control_ns": 3366.0583941605837,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 19232,
+      "control_heap_bytes": 19232
+    },
+    {
+      "suite": "complex",
+      "n": 480,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "winograd10",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3581.0218978102193,
+      "validation_control_ns": 3366.0583941605837,
+      "process_speedups": [
+        0.953128184226615,
+        0.9523176097411234,
+        0.9282657428163846,
+        0.9316004077471968
+      ],
+      "speedup": 0.94195900874416,
+      "wins": 0,
+      "candidate_heap_bytes": 19232,
+      "control_heap_bytes": 19232,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 19232,
+      "matched_process_speedups": [
+        1.0224169553698796,
+        1.019850608820219,
+        1.0058080293458325,
+        0.9951070336391437
+      ],
+      "matched_speedup": 1.0128293190830258
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "winograd10",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 4097.826086956522,
+      "validation_control_ns": 5977.173913043478,
+      "process_speedups": [
+        1.4707146695325093,
+        1.45572733661279,
+        1.468327776802948,
+        1.459060163759345
+      ],
+      "speedup": 1.4636939702811465,
+      "wins": 4,
+      "candidate_heap_bytes": 19152,
+      "control_heap_bytes": 19152
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 32,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "winograd10",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 4097.826086956522,
+      "validation_control_ns": 5977.173913043478,
+      "process_speedups": [
+        1.4707146695325093,
+        1.45572733661279,
+        1.468327776802948,
+        1.459060163759345
+      ],
+      "speedup": 1.4636939702811465,
+      "wins": 4,
+      "candidate_heap_bytes": 19152,
+      "control_heap_bytes": 19152,
+      "matched": [
+        "generated16",
+        "auto"
+      ],
+      "matched_heap_bytes": 19152,
+      "matched_process_speedups": [
+        1.0186279777897187,
+        1.0057976106816584,
+        1.0101772240743991,
+        1.0044499822000712
+      ],
+      "matched_speedup": 1.0079874173780288
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 6316.666666666667,
+      "validation_control_ns": 6316.666666666667,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 19152,
+      "control_heap_bytes": 19152
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "winograd10",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 6929.710144927536,
+      "validation_control_ns": 6316.666666666667,
+      "process_speedups": [
+        0.906443813728582,
+        0.9103448275862069,
+        0.9155384294938554,
+        0.9127249895353705
+      ],
+      "speedup": 0.9115349085607887,
+      "wins": 0,
+      "candidate_heap_bytes": 19152,
+      "control_heap_bytes": 19152,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 19152,
+      "matched_process_speedups": [
+        1.0122989593188267,
+        1.019853709508882,
+        1.0017704644865653,
+        1.018836333193805
+      ],
+      "matched_speedup": 1.015567646256316
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 6276.086956521739,
+      "validation_control_ns": 6276.086956521739,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 37696,
+      "control_heap_bytes": 37696
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 64,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 6879.347826086956,
+      "validation_control_ns": 6276.086956521739,
+      "process_speedups": [
+        0.9073958333333333,
+        0.9150713907985193,
+        0.9181404214762258,
+        0.9075744859420898
+      ],
+      "speedup": 0.9113229383703045,
+      "wins": 0,
+      "candidate_heap_bytes": 37696,
+      "control_heap_bytes": 37696,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 37696,
+      "matched_process_speedups": [
+        0.9928125,
+        1.0181914331041777,
+        1.0099544636238482,
+        0.9983214435585396
+      ],
+      "matched_speedup": 1.0041379535911938
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 6532.246376811594,
+      "validation_control_ns": 6532.246376811594,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 37696,
+      "control_heap_bytes": 37696
+    },
+    {
+      "suite": "complex",
+      "n": 960,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 7126.811594202898,
+      "validation_control_ns": 6532.246376811594,
+      "process_speedups": [
+        0.9058575303928463,
+        0.9229104400700815,
+        0.9281246795857684,
+        0.9088434002218413
+      ],
+      "speedup": 0.9158769201459613,
+      "wins": 0,
+      "candidate_heap_bytes": 37696,
+      "control_heap_bytes": 37696,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 37696,
+      "matched_process_speedups": [
+        1.0016075555109012,
+        1.012779552715655,
+        1.0176355993027786,
+        0.994453967933851
+      ],
+      "matched_speedup": 1.007193554113278
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "gt_7x144_batched",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 7873.863636363636,
+      "validation_control_ns": 9096.590909090908,
+      "process_speedups": [
+        1.160800618835815,
+        1.1514860977948225,
+        1.15466692300298,
+        1.1513867488443759
+      ],
+      "speedup": 1.1530765103989014,
+      "wins": 4,
+      "candidate_heap_bytes": 34560,
+      "control_heap_bytes": 20840
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 32,
+      "direction": "forward",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_7x144_batched",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 7873.863636363636,
+      "validation_control_ns": 9096.590909090908,
+      "process_speedups": [
+        1.160800618835815,
+        1.1514860977948225,
+        1.15466692300298,
+        1.1513867488443759
+      ],
+      "speedup": 1.1530765103989014,
+      "wins": 4,
+      "candidate_heap_bytes": 34560,
+      "control_heap_bytes": 20840
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "gt_16x63_batched",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 8857.575757575758,
+      "validation_control_ns": 9461.742424242424,
+      "process_speedups": [
+        1.0768429278457932,
+        1.0637420631648387,
+        1.048200893233336,
+        1.1046511627906976
+      ],
+      "speedup": 1.070292495505316,
+      "wins": 4,
+      "candidate_heap_bytes": 34360,
+      "control_heap_bytes": 20840
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_16x63_batched",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 8857.575757575758,
+      "validation_control_ns": 9461.742424242424,
+      "process_speedups": [
+        1.0768429278457932,
+        1.0637420631648387,
+        1.048200893233336,
+        1.1046511627906976
+      ],
+      "speedup": 1.070292495505316,
+      "wins": 4,
+      "candidate_heap_bytes": 34360,
+      "control_heap_bytes": 20840
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "gt_144x7_batched",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 8427.272727272728,
+      "validation_control_ns": 9200.757575757576,
+      "process_speedups": [
+        1.084153586946883,
+        1.0955523413487616,
+        1.092022330271925,
+        1.0915455035002695
+      ],
+      "speedup": 1.0917839168860972,
+      "wins": 4,
+      "candidate_heap_bytes": 52720,
+      "control_heap_bytes": 40848
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 64,
+      "direction": "forward",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_144x7_batched",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 8427.272727272728,
+      "validation_control_ns": 9200.757575757576,
+      "process_speedups": [
+        1.084153586946883,
+        1.0955523413487616,
+        1.092022330271925,
+        1.0915455035002695
+      ],
+      "speedup": 1.0917839168860972,
+      "wins": 4,
+      "candidate_heap_bytes": 52720,
+      "control_heap_bytes": 40848
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "gt_16x63_batched",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 8930.30303030303,
+      "validation_control_ns": 9424.621212121212,
+      "process_speedups": [
+        1.0032857829780413,
+        1.060958904109589,
+        1.064278368186493,
+        1.0476630800268998
+      ],
+      "speedup": 1.0543109920682445,
+      "wins": 4,
+      "candidate_heap_bytes": 52032,
+      "control_heap_bytes": 40848
+    },
+    {
+      "suite": "complex",
+      "n": 1008,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "good_thomas",
+      "candidate": [
+        "gt_16x63_batched",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 8930.30303030303,
+      "validation_control_ns": 9424.621212121212,
+      "process_speedups": [
+        1.0032857829780413,
+        1.060958904109589,
+        1.064278368186493,
+        1.0476630800268998
+      ],
+      "speedup": 1.0543109920682445,
+      "wins": 4,
+      "candidate_heap_bytes": 52032,
+      "control_heap_bytes": 40848
+    },
+    {
+      "suite": "filter",
+      "n": 120,
+      "bits": 32,
+      "direction": "circular",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1267.8244972577695,
+      "validation_control_ns": 1267.8244972577695,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 3848,
+      "control_heap_bytes": 3848
+    },
+    {
+      "suite": "filter",
+      "n": 120,
+      "bits": 32,
+      "direction": "circular",
+      "family": "internal",
+      "candidate": [
+        "gt_internal",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 1275.6398537477148,
+      "validation_control_ns": 1267.8244972577695,
+      "process_speedups": [
+        0.9891033402179332,
+        0.9818605307735744,
+        0.9987022350396538,
+        0.9930775886933949
+      ],
+      "speedup": 0.9910904644556641,
+      "wins": 0,
+      "candidate_heap_bytes": 3840,
+      "control_heap_bytes": 3848,
+      "matched": [
+        "gt_natural",
+        "auto"
+      ],
+      "matched_heap_bytes": 5760,
+      "matched_process_speedups": [
+        1.0508510789829784,
+        1.0551242236024845,
+        1.067267483777938,
+        1.053216036919527
+      ],
+      "matched_speedup": 1.0541701302610056
+    },
+    {
+      "suite": "filter",
+      "n": 120,
+      "bits": 64,
+      "direction": "circular",
+      "family": "all",
+      "candidate": [
+        "gt_internal",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 905.8500914076783,
+      "validation_control_ns": 1193.235831809872,
+      "process_speedups": [
+        1.128350384712945,
+        1.3162653662501271,
+        1.3182047912665522,
+        1.3163090561096
+      ],
+      "speedup": 1.3162872111798636,
+      "wins": 4,
+      "candidate_heap_bytes": 6720,
+      "control_heap_bytes": 7424
+    },
+    {
+      "suite": "filter",
+      "n": 120,
+      "bits": 64,
+      "direction": "circular",
+      "family": "internal",
+      "candidate": [
+        "gt_internal",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 905.8500914076783,
+      "validation_control_ns": 1193.235831809872,
+      "process_speedups": [
+        1.128350384712945,
+        1.3162653662501271,
+        1.3182047912665522,
+        1.3163090561096
+      ],
+      "speedup": 1.3162872111798636,
+      "wins": 4,
+      "candidate_heap_bytes": 6720,
+      "control_heap_bytes": 7424,
+      "matched": [
+        "gt_natural",
+        "auto"
+      ],
+      "matched_heap_bytes": 9600,
+      "matched_process_speedups": [
+        0.9299906992474846,
+        1.0910291577771005,
+        1.1040129384413222,
+        1.104160370706155
+      ],
+      "matched_speedup": 1.0975210481092113
+    },
+    {
+      "suite": "filter",
+      "n": 1008,
+      "bits": 32,
+      "direction": "circular",
+      "family": "all",
+      "candidate": [
+        "gt_internal",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 17985.984848484848,
+      "validation_control_ns": 19233.333333333332,
+      "process_speedups": [
+        1.0510334813802527,
+        1.0874863891448194,
+        1.1034526583350985,
+        0.9723300019596315
+      ],
+      "speedup": 1.069259935262536,
+      "wins": 3,
+      "candidate_heap_bytes": 34560,
+      "control_heap_bytes": 36968
+    },
+    {
+      "suite": "filter",
+      "n": 1008,
+      "bits": 32,
+      "direction": "circular",
+      "family": "internal",
+      "candidate": [
+        "gt_internal",
+        "scalar"
+      ],
+      "control": [
+        "current",
+        "scalar"
+      ],
+      "validation_candidate_ns": 17985.984848484848,
+      "validation_control_ns": 19233.333333333332,
+      "process_speedups": [
+        1.0510334813802527,
+        1.0874863891448194,
+        1.1034526583350985,
+        0.9723300019596315
+      ],
+      "speedup": 1.069259935262536,
+      "wins": 3,
+      "candidate_heap_bytes": 34560,
+      "control_heap_bytes": 36968,
+      "matched": [
+        "gt_natural",
+        "scalar"
+      ],
+      "matched_heap_bytes": 50688,
+      "matched_process_speedups": [
+        1.0367270242569184,
+        1.0141552893877208,
+        1.035204405846219,
+        0.9393298059964725
+      ],
+      "matched_speedup": 1.0246798476169698
+    },
+    {
+      "suite": "filter",
+      "n": 1008,
+      "bits": 64,
+      "direction": "circular",
+      "family": "all",
+      "candidate": [
+        "gt_internal",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 18600.0,
+      "validation_control_ns": 19155.303030303032,
+      "process_speedups": [
+        1.0272904483430798,
+        1.0284313725490197,
+        1.033870571872699,
+        1.0237546964004363
+      ],
+      "speedup": 1.0278609104460497,
+      "wins": 4,
+      "candidate_heap_bytes": 60784,
+      "control_heap_bytes": 73104
+    },
+    {
+      "suite": "filter",
+      "n": 1008,
+      "bits": 64,
+      "direction": "circular",
+      "family": "internal",
+      "candidate": [
+        "gt_internal",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 18600.0,
+      "validation_control_ns": 19155.303030303032,
+      "process_speedups": [
+        1.0272904483430798,
+        1.0284313725490197,
+        1.033870571872699,
+        1.0237546964004363
+      ],
+      "speedup": 1.0278609104460497,
+      "wins": 4,
+      "candidate_heap_bytes": 60784,
+      "control_heap_bytes": 73104,
+      "matched": [
+        "gt_natural",
+        "scalar"
+      ],
+      "matched_heap_bytes": 84976,
+      "matched_process_speedups": [
+        1.0328947368421053,
+        1.0386846405228758,
+        1.0549783195614826,
+        1.0324809114046782
+      ],
+      "matched_speedup": 1.0357896886824904
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 32,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "winograd10",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3132.608695652174,
+      "validation_control_ns": 3427.173913043478,
+      "process_speedups": [
+        1.1004672897196262,
+        1.0972658000896458,
+        1.10032437442076,
+        1.087528868360277
+      ],
+      "speedup": 1.098795087255203,
+      "wins": 4,
+      "candidate_heap_bytes": 11816,
+      "control_heap_bytes": 11816
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 32,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "winograd10",
+        "auto"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3132.608695652174,
+      "validation_control_ns": 3427.173913043478,
+      "process_speedups": [
+        1.1004672897196262,
+        1.0972658000896458,
+        1.10032437442076,
+        1.087528868360277
+      ],
+      "speedup": 1.098795087255203,
+      "wins": 4,
+      "candidate_heap_bytes": 11816,
+      "control_heap_bytes": 11816,
+      "matched": [
+        "generated16",
+        "auto"
+      ],
+      "matched_heap_bytes": 11816,
+      "matched_process_speedups": [
+        1.019859813084112,
+        1.0145674585387718,
+        1.0067191844300278,
+        1.0036951501154734
+      ],
+      "matched_speedup": 1.0106433214844
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3593.840579710145,
+      "validation_control_ns": 3593.840579710145,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 11816,
+      "control_heap_bytes": 11816
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 32,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3834.057971014493,
+      "validation_control_ns": 3593.840579710145,
+      "process_speedups": [
+        0.9248738553541394,
+        0.9613134553689375,
+        0.9362104864660231,
+        0.9590891547664995
+      ],
+      "speedup": 0.9476498206162614,
+      "wins": 0,
+      "candidate_heap_bytes": 11816,
+      "control_heap_bytes": 11816,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 11816,
+      "matched_process_speedups": [
+        0.987292094935526,
+        1.008303453481789,
+        0.9994321408290743,
+        1.0183326900810499
+      ],
+      "matched_speedup": 1.0038677971554315
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 64,
+      "direction": "forward",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3555.072463768116,
+      "validation_control_ns": 3555.072463768116,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 23056,
+      "control_heap_bytes": 23056
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 64,
+      "direction": "forward",
+      "family": "radix5",
+      "candidate": [
+        "winograd10",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3878.260869565217,
+      "validation_control_ns": 3555.072463768116,
+      "process_speedups": [
+        0.9385796545105566,
+        0.9365410115552188,
+        0.8976958525345623,
+        0.8981751824817519
+      ],
+      "speedup": 0.9173580970184854,
+      "wins": 0,
+      "candidate_heap_bytes": 23056,
+      "control_heap_bytes": 23056,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 23056,
+      "matched_process_speedups": [
+        1.0084452975047984,
+        1.005114605038833,
+        0.9570506912442396,
+        0.9981751824817519
+      ],
+      "matched_speedup": 1.0016448937602924
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "all",
+      "candidate": [
+        "current_classical",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3723.550724637681,
+      "validation_control_ns": 3723.550724637681,
+      "process_speedups": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "speedup": 1.0,
+      "wins": 0,
+      "candidate_heap_bytes": 23056,
+      "control_heap_bytes": 23056
+    },
+    {
+      "suite": "real",
+      "n": 960,
+      "bits": 64,
+      "direction": "inverse",
+      "family": "radix5",
+      "candidate": [
+        "cosine12",
+        "scalar"
+      ],
+      "control": [
+        "current_classical",
+        "scalar"
+      ],
+      "validation_candidate_ns": 3900.7246376811595,
+      "validation_control_ns": 3723.550724637681,
+      "process_speedups": [
+        0.9503979270775494,
+        0.9587917210516501,
+        0.9465992130410343,
+        0.9352727272727273
+      ],
+      "speedup": 0.9484985700592918,
+      "wins": 0,
+      "candidate_heap_bytes": 23056,
+      "control_heap_bytes": 23056,
+      "matched": [
+        "generated16",
+        "scalar"
+      ],
+      "matched_heap_bytes": 23056,
+      "matched_process_speedups": [
+        1.0035165648713678,
+        0.9994406115979863,
+        1.1045531197301857,
+        1.003818181818182
+      ],
+      "matched_speedup": 1.0036673733447747
+    }
+  ]
+}
