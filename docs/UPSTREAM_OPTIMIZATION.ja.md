@@ -1,6 +1,6 @@
 # 上流の最適化を検証する：式の圧縮と変換の分解
 
-[Apple M4 Proでの追試と全変換の測定](UPSTREAM_M4.ja.md) · [English](UPSTREAM_OPTIMIZATION.md) · [一次資料・一般的な導出](UPSTREAM_SOURCES.md) · [README](../README.ja.md)
+[Ryzen 7 5825U での追試と列変換の最適化](UPSTREAM_RYZEN.ja.md) · [Apple M4 Proでの追試と全変換の測定](UPSTREAM_M4.ja.md) · [English](UPSTREAM_OPTIMIZATION.md) · [一次資料・一般的な導出](UPSTREAM_SOURCES.md) · [README](../README.ja.md)
 
 2026-11-29。対象の出発点は `94da5cc`（PR #17までのmain）。追加した実験は `upstream-experiments` 機能で明示的に有効にする。既定のFFT経路は維持する。
 

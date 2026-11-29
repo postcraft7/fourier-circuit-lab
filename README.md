@@ -196,7 +196,7 @@ The preprint establishes an exact binary-linear-gate upper bound of $O_\varepsil
 
 The opt-in `upstream-experiments` feature compares three algebraically equivalent five-point codelets and generalized Good–Thomas decompositions with compact/batched storage. Exact coefficient checks, independent numerical oracles and a reproducible runner compare candidates against **both existing Scalar and Auto controls in the same timing sequence**. The default planner is unchanged. The new Linux EPYC study is separate from the native Mac/Ryzen library comparisons above.
 
-[Derivations, measured gains and regressions](docs/UPSTREAM_OPTIMIZATION.md) · [Primary research and proof scope](docs/UPSTREAM_SOURCES.md)
+[Ryzen 7 5825U measurements and in-place columns](docs/UPSTREAM_RYZEN.md) · [Derivations, measured gains and regressions](docs/UPSTREAM_OPTIMIZATION.md) · [Primary research and proof scope](docs/UPSTREAM_SOURCES.md)
 
 <a name="roadmap"></a>
 

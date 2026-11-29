@@ -1,6 +1,6 @@
 # Upstream FFT optimization: algebra, decomposition, and evidence
 
-2026-11-29 · Experimental implementation and research report
+2026-11-29 · Experimental implementation and research report · [Native Ryzen measurements and in-place columns](UPSTREAM_RYZEN.md)
 
 ## Finding and scope
 

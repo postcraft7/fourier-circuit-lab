@@ -92,19 +92,20 @@ f64複素順変換のNewton8を固定した。macOSのプロセスカウンタ�
 
 ```sh
 git worktree add --detach target/pr18-source a34109c07c72fe3566ff526fc73619aa6abdd112
+git worktree add --detach target/pr18-m4-pipeline de6a0b94aced31f72d8424c59bc8f82081866ab3
 python3 target/pr18-source/scripts/upstream_study.py --verify results/raw/upstream-m4-pro-20261129 --check-source
 python3 target/pr18-source/scripts/upstream_study.py --verify results/raw/upstream-epyc-20261129 --check-source
 python3 scripts/upstream_transfer.py results/raw/upstream-epyc-20261129 results/raw/upstream-m4-pro-20261129 results/derived/upstream/epyc-to-m4.json --verify
-python3 scripts/generate_radix5.py --check
-cargo test --locked --offline --release --all-targets --features upstream-experiments
-python3 scripts/upstream_pipeline.py --verify results/raw/upstream-pipeline-m4-pro-20261129 --check-source
-python3 scripts/upstream_diagnosis.py --verify results/raw/upstream-diagnosis-m4-pro-20261129.json --check-source
+python3 target/pr18-m4-pipeline/scripts/generate_radix5.py --check
+cargo test --manifest-path target/pr18-m4-pipeline/Cargo.toml --locked --offline --release --all-targets --features upstream-experiments
+python3 target/pr18-m4-pipeline/scripts/upstream_pipeline.py --verify results/raw/upstream-pipeline-m4-pro-20261129 --check-source
+python3 target/pr18-m4-pipeline/scripts/upstream_diagnosis.py --verify results/raw/upstream-diagnosis-m4-pro-20261129.json --check-source
 ```
 
 新しく測る場合は未作成の出力先を使う。最後の診断はmacOSのプロセスカウンタを使用する。
 
 ```sh
 python3 target/pr18-source/scripts/upstream_study.py --record target/new-pr18 --trials 4
-python3 scripts/upstream_pipeline.py --record target/new-pipeline --cpu-label 'Apple M4 Pro'
-python3 scripts/upstream_diagnosis.py --record target/new-diagnosis.json
+python3 target/pr18-m4-pipeline/scripts/upstream_pipeline.py --record target/new-pipeline --cpu-label 'Apple M4 Pro'
+python3 target/pr18-m4-pipeline/scripts/upstream_diagnosis.py --record target/new-diagnosis.json
 ```
