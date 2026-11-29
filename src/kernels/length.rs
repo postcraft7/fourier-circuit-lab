@@ -1,4 +1,4 @@
-//! Complex subtransforms used by the real planner at arbitrary lengths.
+//! Shared natural-order complex planner for real and complex transforms.
 use super::{Algorithm, Complex as C, Cpu, KernelFloat, Plan, Real, Variant};
 use std::f64::consts::{PI, TAU};
 
@@ -39,6 +39,8 @@ fn scale<T: Real>(a: C<T>, w: T) -> C<T> {
 
 pub(super) enum LengthPlan<T: KernelFloat> {
     Power(Plan<T>),
+    Coprime(usize, super::CoprimeRows<T>),
+    ShortOdd(Vec<C<T>>, super::OddComplex<T>),
     Short(Vec<C<T>>),
     Mixed(Box<Mixed<T>>),
     Convolution(Box<Convolution<T>>),
@@ -46,15 +48,29 @@ pub(super) enum LengthPlan<T: KernelFloat> {
 
 impl<T: KernelFloat> LengthPlan<T> {
     pub(super) fn new(n: usize, alg: Algorithm, cpu: Cpu) -> Result<Self, &'static str> {
+        if n == 0 {
+            return Err("FFT length must be positive");
+        }
+        std::alloc::Layout::array::<C<T>>(n).map_err(|_| "FFT dimensions overflow")?;
+        if super::columns::coprime_length(n) {
+            return Ok(Self::Coprime(n, (T::dispatch(cpu).extra)().coprime_rows));
+        }
         if n <= 7 {
             return Ok(Self::Short(
                 (0..n).map(|j| C::cis(-TAU * j as f64 / n as f64)).collect(),
             ));
         }
+        if matches!(n, 11 | 13 | 17) {
+            let d = T::dispatch(cpu);
+            return Ok(Self::ShortOdd(
+                super::short_odd::weights(n, d.width),
+                (d.extra)().odd_complex,
+            ));
+        }
         if n.is_power_of_two() {
             return Ok(Self::Power(Plan::new(n, alg, Variant::Fused, cpu)?));
         }
-        if let Some(radix) = [3, 5].into_iter().find(|&r| n.is_multiple_of(r)) {
+        if let Some(radix) = [3, 5, 7, 2].into_iter().find(|&r| n.is_multiple_of(r)) {
             return Ok(Self::Mixed(Box::new(Mixed::new(n, radix, alg, cpu)?)));
         }
         Ok(Self::Convolution(Box::new(Convolution::new(n, alg, cpu)?)))
@@ -63,7 +79,8 @@ impl<T: KernelFloat> LengthPlan<T> {
     pub(super) fn heap_bytes(&self) -> usize {
         match self {
             Self::Power(p) => p.heap_bytes(),
-            Self::Short(roots) => size_of_val(roots.as_slice()),
+            Self::Coprime(..) => 0,
+            Self::Short(roots) | Self::ShortOdd(roots, _) => size_of_val(roots.as_slice()),
             Self::Mixed(p) => {
                 size_of_val(p.as_ref())
                     + p.inner.heap_bytes()
@@ -84,60 +101,98 @@ impl<T: KernelFloat> LengthPlan<T> {
     }
 
     pub(super) fn forward_from(&mut self, x: &[C<T>], y: &mut [C<T>]) {
-        if let Self::Power(plan) = self {
-            plan.forward_from(x, y);
-        } else {
-            y.copy_from_slice(x);
-            self.forward(y);
-        }
+        self.apply::<false>(y, Some(x));
     }
 
     pub(super) fn forward(&mut self, x: &mut [C<T>]) {
+        self.apply::<false>(x, None);
+    }
+
+    pub(super) fn inverse(&mut self, x: &mut [C<T>]) {
+        self.apply::<true>(x, None);
+    }
+
+    pub(super) fn apply<const INVERSE: bool>(&mut self, out: &mut [C<T>], source: Option<&[C<T>]>) {
         match self {
-            Self::Power(plan) => plan.transform(x, false),
-            Self::Mixed(plan) => plan.forward(x),
-            Self::Convolution(plan) => plan.forward(x),
-            Self::Short(roots) => {
-                match roots.len() {
-                    1 => return,
-                    2 => {
-                        let (a, b) = (x[0], x[1]);
-                        x[0] = sum(a, b);
-                        x[1] = diff(a, b);
-                        return;
-                    }
-                    3 => return short_odd::<T, 3>(x, roots),
-                    5 => return short_odd::<T, 5>(x, roots),
-                    7 => return short_odd::<T, 7>(x, roots),
-                    _ => {}
+            Self::Coprime(n, run) => unsafe { run(*n, source, out, INVERSE) },
+            Self::ShortOdd(w, run) => unsafe { run(source, out, w, INVERSE) },
+            Self::Power(p) => match source {
+                Some(x) if INVERSE => p.inverse_from(x, out),
+                Some(x) => p.forward_from(x, out),
+                None => p.transform(out, INVERSE),
+            },
+            Self::Mixed(p) => {
+                let x = source.unwrap_or(out);
+                match p.radix {
+                    2 => p.gather::<2, INVERSE>(x),
+                    3 => p.gather::<3, INVERSE>(x),
+                    5 => p.gather::<5, INVERSE>(x),
+                    7 => p.gather::<7, INVERSE>(x),
+                    _ => unreachable!(),
                 }
-                let mut copy = [C::default(); 7];
-                copy[..x.len()].copy_from_slice(x);
-                for (k, z) in x.iter_mut().enumerate() {
-                    *z = copy[..roots.len()]
-                        .iter()
-                        .enumerate()
-                        .fold(C::default(), |s, (j, &v)| {
-                            sum(s, product(v, roots[j * k % roots.len()]))
-                        });
+                p.merge::<INVERSE>(out);
+            }
+            Self::Convolution(p) => {
+                let x = source.unwrap_or(out);
+                let zero = input::<T, INVERSE>(x[0]);
+                p.prepare::<INVERSE>(x);
+                p.execute::<INVERSE>(out, zero);
+            }
+            Self::Short(roots) => {
+                if !INVERSE {
+                    if let Some(x) = source {
+                        out.copy_from_slice(x);
+                    }
+                    short(out, roots);
+                    return;
+                }
+                let mut values = [C::default(); 7];
+                let len = roots.len();
+                for (v, &z) in values.iter_mut().zip(source.unwrap_or(out)) {
+                    *v = input::<T, INVERSE>(z);
+                }
+                short(&mut values[..len], roots);
+                let norm = T::from_f64(1. / len as f64);
+                for (z, v) in out.iter_mut().zip(values) {
+                    *z = output::<T, INVERSE>(v, norm);
                 }
             }
         }
     }
+}
 
-    pub(super) fn inverse(&mut self, x: &mut [C<T>]) {
-        if let Self::Power(p) = self {
-            p.transform(x, true);
-            return;
+#[inline(always)]
+fn input<T: Real, const INVERSE: bool>(z: C<T>) -> C<T> {
+    if INVERSE { conj(z) } else { z }
+}
+
+#[inline(always)]
+fn output<T: Real, const INVERSE: bool>(z: C<T>, norm: T) -> C<T> {
+    if INVERSE { scale(conj(z), norm) } else { z }
+}
+
+fn short<T: Real>(x: &mut [C<T>], roots: &[C<T>]) {
+    match x.len() {
+        1 => {}
+        2 => {
+            let (a, b) = (x[0], x[1]);
+            x[0] = sum(a, b);
+            x[1] = diff(a, b);
         }
-        let inv = T::from_f64(1. / x.len() as f64);
-        for z in &mut *x {
-            *z = conj(*z);
+        4 => {
+            let (a, b) = (sum(x[0], x[2]), diff(x[0], x[2]));
+            let (c, d) = (sum(x[1], x[3]), diff(x[1], x[3]));
+            let t = C {
+                re: d.im,
+                im: -d.re,
+            };
+            x[0] = sum(a, c);
+            x[1] = sum(b, t);
+            x[2] = diff(a, c);
+            x[3] = diff(b, t);
         }
-        self.forward(x);
-        for z in x {
-            *z = scale(conj(*z), inv);
-        }
+        7 => short_odd::<T, 7>(x, roots),
+        _ => unreachable!(),
     }
 }
 
@@ -175,7 +230,8 @@ pub(super) struct Mixed<T: KernelFloat> {
     inner: LengthPlan<T>,
     work: Vec<C<T>>,
     roots: Vec<C<T>>,
-    fifth: [C<T>; 2],
+    radix_roots: [C<T>; 7],
+    simd: Option<super::MixedMerge<T>>,
 }
 impl<T: KernelFloat> Mixed<T> {
     fn new(n: usize, radix: usize, alg: Algorithm, cpu: Cpu) -> Result<Self, &'static str> {
@@ -190,18 +246,37 @@ impl<T: KernelFloat> Mixed<T> {
             inner,
             work: vec![C::default(); n],
             roots,
-            fifth: [C::cis(-TAU / 5.), C::cis(-2. * TAU / 5.)],
+            simd: (matches!(radix, 3 | 5) && m >= 8 && T::dispatch(cpu).width > 1)
+                .then(|| (T::dispatch(cpu).extra)().mixed),
+            radix_roots: std::array::from_fn(|j| C::cis(-TAU * j as f64 / radix as f64)),
         })
     }
 
-    fn forward(&mut self, x: &mut [C<T>]) {
-        let m = x.len() / self.radix;
+    fn gather<const R: usize, const INVERSE: bool>(&mut self, x: &[C<T>]) {
+        let m = x.len() / R;
         for (r, row) in self.work.chunks_exact_mut(m).enumerate() {
-            for (z, src) in row.iter_mut().zip(x.chunks_exact(self.radix)) {
-                *z = src[r];
+            for (v, src) in row.iter_mut().zip(x.as_chunks::<R>().0) {
+                *v = input::<T, INVERSE>(src[r]);
             }
-            self.inner.forward(row);
+            if !matches!(self.inner, LengthPlan::Coprime(..)) {
+                self.inner.forward(row);
+            }
         }
+        if let LengthPlan::Coprime(n, run) = self.inner {
+            unsafe {
+                run(n, None, &mut self.work, false);
+            }
+        }
+    }
+
+    fn merge<const INVERSE: bool>(&self, x: &mut [C<T>]) {
+        if let Some(merge) = self.simd {
+            // Selected by feature detection when this immutable plan was constructed.
+            return unsafe { merge(self.radix, &self.work, &self.roots, x, INVERSE) };
+        }
+        let m = x.len() / self.radix;
+        let norm = T::from_f64(1. / x.len() as f64);
+        let write = |z| output::<T, INVERSE>(z, norm);
         let minus_i = |z: C<T>| C {
             re: z.im,
             im: -z.re,
@@ -209,28 +284,38 @@ impl<T: KernelFloat> Mixed<T> {
         for k in 0..m {
             let a = self.work[k];
             let term = |r: usize| product(self.work[r * m + k], self.roots[(r - 1) * m + k]);
-            if self.radix == 3 {
+            if self.radix == 2 {
+                let b = term(1);
+                x[k] = write(sum(a, b));
+                x[k + m] = write(diff(a, b));
+            } else if self.radix == 3 {
                 let (b, c) = (term(1), term(2));
                 let pair = sum(b, c);
                 let base = sum(a, scale(pair, T::from_f64(-0.5)));
                 let turn = scale(minus_i(diff(b, c)), T::from_f64(0.866_025_403_784_438_6));
-                x[k] = sum(a, pair);
-                x[k + m] = sum(base, turn);
-                x[k + 2 * m] = diff(base, turn);
-            } else {
+                x[k] = write(sum(a, pair));
+                x[k + m] = write(sum(base, turn));
+                x[k + 2 * m] = write(diff(base, turn));
+            } else if self.radix == 5 {
                 let (b, c, d, e) = (term(1), term(2), term(3), term(4));
                 let (p, q) = (sum(b, e), sum(c, d));
                 let (u, v) = (minus_i(diff(b, e)), minus_i(diff(c, d)));
-                let [w1, w2] = self.fifth;
+                let (w1, w2) = (self.radix_roots[1], self.radix_roots[2]);
                 let h1 = sum(a, sum(scale(p, w1.re), scale(q, w2.re)));
                 let h2 = sum(a, sum(scale(p, w2.re), scale(q, w1.re)));
                 let t1 = sum(scale(u, -w1.im), scale(v, -w2.im));
                 let t2 = diff(scale(u, -w2.im), scale(v, -w1.im));
-                x[k] = sum(a, sum(p, q));
-                x[k + m] = sum(h1, t1);
-                x[k + 2 * m] = sum(h2, t2);
-                x[k + 3 * m] = diff(h2, t2);
-                x[k + 4 * m] = diff(h1, t1);
+                x[k] = write(sum(a, sum(p, q)));
+                x[k + m] = write(sum(h1, t1));
+                x[k + 2 * m] = write(sum(h2, t2));
+                x[k + 3 * m] = write(diff(h2, t2));
+                x[k + 4 * m] = write(diff(h1, t1));
+            } else {
+                let mut z = [a, term(1), term(2), term(3), term(4), term(5), term(6)];
+                short_odd::<T, 7>(&mut z, &self.radix_roots);
+                for (r, value) in z.into_iter().enumerate() {
+                    x[r * m + k] = write(value);
+                }
             }
         }
     }
@@ -252,7 +337,7 @@ impl<T: KernelFloat> Convolution<T> {
     fn new(n: usize, alg: Algorithm, cpu: Cpu) -> Result<Self, &'static str> {
         // For these Fermat primes, 3 generates all nonzero indices. Rader
         // takes a length-(n-1) cyclic convolution, which is already dyadic.
-        let (index, mut spectrum) = if matches!(n, 17 | 257 | 65537) {
+        let (index, mut spectrum) = if matches!(n, 257 | 65537) {
             let order: Vec<_> = std::iter::successors(Some(1), |&p| Some((3 * p) % n))
                 .take(n - 1)
                 .collect();
@@ -293,21 +378,25 @@ impl<T: KernelFloat> Convolution<T> {
         })
     }
 
-    fn forward(&mut self, x: &mut [C<T>]) {
+    fn prepare<const INVERSE: bool>(&mut self, x: &[C<T>]) {
         match &self.index {
             ConvolutionIndex::Chirp(w) => {
                 let (active, pad) = self.work.split_at_mut(x.len());
-                for ((v, &z), &c) in active.iter_mut().zip(&*x).zip(w) {
-                    *v = product(z, c);
+                for ((v, &z), &c) in active.iter_mut().zip(x).zip(w) {
+                    *v = product(input::<T, INVERSE>(z), c);
                 }
                 pad.fill(C::default());
             }
             ConvolutionIndex::Rader(order) => {
                 for (v, &i) in self.work.iter_mut().zip(order) {
-                    *v = x[i];
+                    *v = input::<T, INVERSE>(x[i]);
                 }
             }
         }
+    }
+
+    fn execute<const INVERSE: bool>(&mut self, x: &mut [C<T>], zero: C<T>) {
+        let norm = T::from_f64(1. / x.len() as f64);
         self.fft.transform(&mut self.work, false);
         let dc = self.work[0];
         for (z, &w) in self.work.iter_mut().zip(&self.spectrum) {
@@ -317,17 +406,16 @@ impl<T: KernelFloat> Convolution<T> {
         match &self.index {
             ConvolutionIndex::Chirp(w) => {
                 for ((v, &z), &c) in x.iter_mut().zip(&self.work).zip(w) {
-                    *v = product(z, c);
+                    *v = output::<T, INVERSE>(product(z, c), norm);
                 }
             }
             ConvolutionIndex::Rader(order) => {
-                let zero = x[0];
-                x[0] = sum(zero, dc);
+                x[0] = output::<T, INVERSE>(sum(zero, dc), norm);
                 for (&i, &value) in std::iter::once(&order[0])
                     .chain(order[1..].iter().rev())
                     .zip(&self.work)
                 {
-                    x[i] = sum(zero, value);
+                    x[i] = output::<T, INVERSE>(sum(zero, value), norm);
                 }
             }
         }

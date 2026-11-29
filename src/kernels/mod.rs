@@ -1,5 +1,16 @@
-//! Single-threaded power-of-two complex FFTs and arbitrary-length real FFTs.
-//! Plans reuse all numerical storage.
+//! Single-threaded real and complex FFTs with reusable numerical storage.
+//! Plans reuse all numerical storage. Natural-order forward transforms are
+//! unscaled and inverse transforms include normalization.
+//!
+//! ```
+//! use fft_research::kernels::{Algorithm, Complex, Cpu, RealNdPlan};
+//! let mut plan = RealNdPlan::<f32>::new(&[16, 25], Algorithm::Newton8, Cpu::Auto)?;
+//! let input = vec![1.0; plan.samples_per_volume()];
+//! let mut spectrum = vec![Complex::default(); plan.bins_per_volume()];
+//! plan.forward(&input, &mut spectrum);
+//! assert!((spectrum[0].re - 400.0).abs() < 0.001);
+//! # Ok::<(), &'static str>(())
+//! ```
 #[cfg(all(
     feature = "assembly-audit",
     any(target_arch = "aarch64", target_arch = "x86_64")
@@ -7,9 +18,17 @@
 mod audit;
 mod columns;
 mod engine;
+mod folded;
 mod length;
+mod mixed_simd;
+mod nd;
+pub use nd::{ComplexNdPlan, ComplexPlan, RealNdPlan, SpectrumOrder};
 mod real;
+mod short_odd;
+mod short_real;
+mod signal;
 pub use real::RealPlan;
+pub use signal::{ConvolutionPlan, StftPlan};
 mod lanes;
 mod leaf;
 mod reference_fft;
@@ -50,8 +69,21 @@ pub enum Cpu {
     Scalar,
 }
 type ColumnTransform<T> = unsafe fn(&Core<T>, &mut [Complex<T>], usize, &mut [T], bool);
+type ColumnExchange<T> =
+    unsafe fn(&Core<T>, &[Complex<T>], &mut [Complex<T>], usize, &mut [T], bool);
 type RowTransform<T> = unsafe fn(&mut Core<T>, &mut [Complex<T>], bool, Option<&[Complex<T>]>);
 type BinPairs<T> = unsafe fn(&mut [Complex<T>], &[Complex<T>], Option<&[Complex<T>]>);
+type BinProduct<T> = unsafe fn(&mut [Complex<T>], &[Complex<T>], &[Complex<T>], &[Complex<T>]);
+type MixedMerge<T> = unsafe fn(usize, &[Complex<T>], &[Complex<T>], &mut [Complex<T>], bool);
+type FoldedInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T], &[[Complex<T>; 3]]);
+type FoldedForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>], &[[Complex<T>; 3]]);
+type CoprimeColumns<T> = unsafe fn(usize, usize, Option<&[Complex<T>]>, &mut [Complex<T>], bool);
+type CoprimeRows<T> = unsafe fn(usize, Option<&[Complex<T>]>, &mut [Complex<T>], bool);
+type OddForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>], &[Complex<T>]);
+type OddComplex<T> = unsafe fn(Option<&[Complex<T>]>, &mut [Complex<T>], &[Complex<T>], bool);
+type OddInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T], &[Complex<T>]);
+type ShortForward<T> = unsafe fn(usize, &[T], &mut [Complex<T>]);
+type ShortInverse<T> = unsafe fn(usize, &[Complex<T>], &mut [T]);
 type Reference<T> = (Fft<T>, Option<Box<Newton<8, T>>>);
 #[doc(hidden)]
 pub struct Dispatch<T: Real> {
@@ -60,8 +92,24 @@ pub struct Dispatch<T: Real> {
     run: RowTransform<T>,
     run_tiled: RowTransform<T>,
     bin_pairs: BinPairs<T>,
+    extra: fn() -> Extra<T>,
     columns: ColumnTransform<T>,
+    exchange: ColumnExchange<T>,
     packed: unsafe fn(&Core<T>, &mut [T], bool),
+}
+struct Extra<T: Real> {
+    run_128: RowTransform<T>,
+    product: BinProduct<T>,
+    mixed: MixedMerge<T>,
+    folded: FoldedInverse<T>,
+    folded_forward: FoldedForward<T>,
+    coprime: CoprimeColumns<T>,
+    coprime_rows: CoprimeRows<T>,
+    odd_forward: OddForward<T>,
+    odd_complex: OddComplex<T>,
+    odd_inverse: OddInverse<T>,
+    short_forward: ShortForward<T>,
+    short_inverse: ShortInverse<T>,
 }
 pub trait KernelFloat: Real + Into<f64> {
     #[doc(hidden)]
@@ -95,12 +143,124 @@ macro_rules! precision {
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn run_128(
+                core: &mut Core<$t>,
+                x: &mut [Complex<$t>],
+                inverse: bool,
+                source: Option<&[Complex<$t>]>,
+            ) {
+                engine::run_128::<$v, { <$v as lanes::Lane>::WIDTH }>(core, x, inverse, source);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
             pub(super) unsafe fn bin_pairs(
                 x: &mut [Complex<$t>],
                 roots: &[Complex<$t>],
                 source: Option<&[Complex<$t>]>,
             ) {
                 real::bin_pairs::<$v>(x, roots, source);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn odd_forward(
+                n: usize,
+                x: &[$t],
+                y: &mut [Complex<$t>],
+                w: &[Complex<$t>],
+            ) {
+                short_odd::forward_rows::<$v>(n, x, y, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn odd_complex(
+                src: Option<&[Complex<$t>]>,
+                out: &mut [Complex<$t>],
+                w: &[Complex<$t>],
+                inv: bool,
+            ) {
+                short_odd::complex_row::<$v>(src, out, w, inv);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn odd_inverse(
+                n: usize,
+                y: &[Complex<$t>],
+                x: &mut [$t],
+                w: &[Complex<$t>],
+            ) {
+                short_odd::inverse_rows::<$v>(n, y, x, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn coprime_rows(
+                n: usize,
+                src: Option<&[Complex<$t>]>,
+                dst: &mut [Complex<$t>],
+                inv: bool,
+            ) {
+                super::columns::coprime_rows::<$v>(n, src, dst, inv);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn coprime(
+                n: usize,
+                cols: usize,
+                src: Option<&[Complex<$t>]>,
+                dst: &mut [Complex<$t>],
+                inv: bool,
+            ) {
+                super::columns::coprime::<$v>(n, cols, src, dst, inv);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn folded_forward(
+                n: usize,
+                x: &[$t],
+                y: &mut [Complex<$t>],
+                w: &[[Complex<$t>; 3]],
+            ) {
+                folded::forward_rows::<$v>(n, x, y, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn folded(
+                n: usize,
+                y: &[Complex<$t>],
+                x: &mut [$t],
+                w: &[[Complex<$t>; 3]],
+            ) {
+                folded::run::<$v>(n, y, x, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn product(
+                z: &mut [Complex<$t>],
+                roots: &[Complex<$t>],
+                x: &[Complex<$t>],
+                w: &[Complex<$t>],
+            ) {
+                real::bin_product::<$v>(z, roots, x, w);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn mixed(
+                r: usize,
+                x: &[Complex<$t>],
+                w: &[Complex<$t>],
+                out: &mut [Complex<$t>],
+                inv: bool,
+            ) {
+                mixed_simd::merge::<$v>(r, x, w, out, inv);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn short_forward(n: usize, x: &[$t], y: &mut [Complex<$t>]) {
+                short_real::forward::<$v>(n, x, y);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn short_inverse(n: usize, y: &[Complex<$t>], x: &mut [$t]) {
+                short_real::inverse::<$v>(n, y, x);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -112,6 +272,18 @@ macro_rules! precision {
                 inv: bool,
             ) {
                 super::columns::transform::<$v>(c, x, stride, s, inv);
+            }
+            #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
+            #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
+            pub(super) unsafe fn exchange(
+                core: &Core<$t>,
+                src: &[Complex<$t>],
+                dst: &mut [Complex<$t>],
+                cols: usize,
+                scratch: &mut [$t],
+                inverse: bool,
+            ) {
+                super::columns::exchange::<$v>(core, src, dst, cols, scratch, inverse);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -139,7 +311,22 @@ macro_rules! precision {
                             run: $m::run,
                             run_tiled: $m::run_tiled,
                             bin_pairs: $m::bin_pairs,
+                            extra: || Extra {
+                                run_128: $m::run_128,
+                                product: $m::product,
+                                mixed: $m::mixed,
+                                folded: $m::folded,
+                                folded_forward: $m::folded_forward,
+                                coprime: $m::coprime,
+                                coprime_rows: $m::coprime_rows,
+                                odd_forward: $m::odd_forward,
+                                odd_complex: $m::odd_complex,
+                                odd_inverse: $m::odd_inverse,
+                                short_forward: $m::short_forward,
+                                short_inverse: $m::short_inverse,
+                            },
                             columns: $m::columns,
+                            exchange: $m::exchange,
                             packed: $m::packed,
                         };
                     }
@@ -150,7 +337,22 @@ macro_rules! precision {
                     run: engine::run::<lanes::Scalar<Self>>,
                     run_tiled: engine::run::<lanes::Scalar<Self>>,
                     bin_pairs: real::bin_pairs::<lanes::Scalar<Self>>,
+                    extra: || Extra {
+                        run_128: engine::run::<lanes::Scalar<Self>>,
+                        product: real::bin_product::<lanes::Scalar<Self>>,
+                        mixed: mixed_simd::merge::<lanes::Scalar<Self>>,
+                        folded: folded::run::<lanes::Scalar<Self>>,
+                        folded_forward: folded::forward_rows::<lanes::Scalar<Self>>,
+                        coprime: columns::coprime::<lanes::Scalar<Self>>,
+                        coprime_rows: columns::coprime_rows::<lanes::Scalar<Self>>,
+                        odd_forward: short_odd::forward_rows::<lanes::Scalar<Self>>,
+                        odd_inverse: short_odd::inverse_rows::<lanes::Scalar<Self>>,
+                        odd_complex: short_odd::complex_row::<lanes::Scalar<Self>>,
+                        short_forward: short_real::forward::<lanes::Scalar<Self>>,
+                        short_inverse: short_real::inverse::<lanes::Scalar<Self>>,
+                    },
                     columns: columns::transform::<lanes::Scalar<Self>>,
+                    exchange: columns::exchange::<lanes::Scalar<Self>>,
                     packed: engine::packed::<lanes::Scalar<Self>>,
                 }
             }
@@ -242,10 +444,17 @@ impl<T: KernelFloat> Plan<T> {
         } else {
             cpu
         });
-        // A 128-point tile needs eight or more independent residue classes.
-        // Tiny transforms and scalar CPUs keep the contiguous-output 16-point leaf.
-        if variant == Variant::Fused && n >= 1024 && dispatch.width > 1 {
-            dispatch.run = dispatch.run_tiled;
+        // Adjacent f32 residues can fill a vector at smaller sizes. From 1,024
+        // complex values the selected SIMD kernel completes 128-point tiles.
+        if variant == Variant::Fused
+            && (n == 128 || n >= 1024 || (size_of::<T>() == 4 && n >= 16 * dispatch.width))
+            && dispatch.width > 1
+        {
+            dispatch.run = if n == 128 {
+                (dispatch.extra)().run_128
+            } else {
+                dispatch.run_tiled
+            };
         }
         Ok(Self {
             core: Core {
@@ -304,6 +513,12 @@ impl<T: KernelFloat> Plan<T> {
         debug_assert_eq!(source.len(), self.core.n);
         debug_assert_eq!(out.len(), self.core.n);
         unsafe { (self.dispatch.run)(&mut self.core, out, false, Some(source)) }
+    }
+    fn inverse_from(&mut self, source: &[Complex<T>], out: &mut [Complex<T>]) {
+        debug_assert_eq!(self.core.variant, Variant::Fused);
+        debug_assert_eq!(source.len(), self.core.n);
+        debug_assert_eq!(out.len(), self.core.n);
+        unsafe { (self.dispatch.run)(&mut self.core, out, true, Some(source)) }
     }
     /// Workspace for column transforms, in scalars. Reuse across calls.
     pub fn column_scratch_len(&self) -> usize {

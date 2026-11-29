@@ -70,7 +70,7 @@ pub(super) fn radix4<V: Lane>([a, b, c, d]: [C<V>; 4], [w2, w1, w3]: [C<V>; 3]) 
     ]
 }
 #[inline(always)]
-fn fft4<V: Lane>(a: C<V>, b: C<V>, c: C<V>, d: C<V>) -> [C<V>; 4] {
+pub(super) fn fft4<V: Lane>(a: C<V>, b: C<V>, c: C<V>, d: C<V>) -> [C<V>; 4] {
     let (e, f) = (add(a, c), sub(a, c));
     let (g, h) = (add(b, d), minus_i(sub(b, d)));
     [add(e, g), add(f, h), sub(e, g), sub(f, h)]
@@ -100,6 +100,73 @@ pub(super) fn classical<V: Lane>(x: [C<V>; 8]) -> [C<V>; 8] {
         sub(e[2], b[2]),
         sub(e[3], b[3]),
     ]
+}
+
+#[inline(always)]
+pub(super) fn short_odd<V: Lane, const R: usize>(
+    term: impl Fn(usize) -> C<V>,
+    mut write: impl FnMut(usize, C<V>),
+) {
+    let (a, b, c) = (term(0), term(1), term(2));
+    let scaled = |z: C<V>, w: f64| {
+        let w = V::splat(V::S::from_f64(w));
+        C {
+            re: z.re.mul(w),
+            im: z.im.mul(w),
+        }
+    };
+    if R == 3 {
+        let p = add(b, c);
+        let h = add(a, scaled(p, -0.5));
+        let t = scaled(minus_i(sub(b, c)), 0.8660254037844386);
+        write(0, add(a, p));
+        write(1, add(h, t));
+        write(2, sub(h, t));
+    } else {
+        let (d, e) = (term(3), term(4));
+        let (p, q) = (add(b, e), add(c, d));
+        let (u, v) = (minus_i(sub(b, e)), minus_i(sub(c, d)));
+        // cos(2pi/5), cos(4pi/5), sin(2pi/5), sin(4pi/5).
+        let (c1, c2, s1, s2) = (
+            0.30901699437494745,
+            -0.8090169943749473,
+            0.9510565162951535,
+            0.5877852522924731,
+        );
+        let h1 = add(a, add(scaled(p, c1), scaled(q, c2)));
+        let h2 = add(a, add(scaled(p, c2), scaled(q, c1)));
+        let t1 = add(scaled(u, s1), scaled(v, s2));
+        let t2 = sub(scaled(u, s2), scaled(v, s1));
+        write(0, add(a, add(p, q)));
+        write(1, add(h1, t1));
+        write(2, add(h2, t2));
+        write(3, sub(h2, t2));
+        write(4, sub(h1, t1));
+    }
+}
+
+#[inline(always)]
+pub(super) fn merge16<V: Lane>(a: [C<V>; 8], b: [C<V>; 8], mut store: impl FnMut(usize, C<V>)) {
+    let c = V::splat(V::S::from_f64(0.9238795325112867));
+    let t = V::splat(V::S::from_f64(0.3826834323650898));
+    let z = V::splat(V::S::default());
+    let (nc, nt) = (z.sub(c), z.sub(t));
+    let rotate = |j: usize, re, im| mul(b[j], C { re, im });
+    let s = V::splat(V::S::from_f64(std::f64::consts::FRAC_1_SQRT_2));
+    let t = [
+        b[0],
+        rotate(1, c, nt),
+        rotate_eighth(b[2], s),
+        rotate(3, t, nc),
+        minus_i(b[4]),
+        rotate(5, nt, nc),
+        minus_i(rotate_eighth(b[6], s)),
+        rotate(7, nc, nt),
+    ];
+    for j in 0..8 {
+        store(j, add(a[j], t[j]));
+        store(j + 8, sub(a[j], t[j]));
+    }
 }
 
 // Natural DFT8 inputs are branch indices 0,4,2,6,1,5,3,7 in the preceding stage.

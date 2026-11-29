@@ -68,14 +68,14 @@ macro_rules! probes {
         #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
         #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
         fn $fused(c: &Core<$t>, src: &[C<$t>], dst: &mut [C<$t>]) {
-            sixteen::<$v>(src, dst, &c.offsets, &c.roots, true, false);
+            sixteen::<$v>(src, dst, &c.offsets, true, false);
         }
         #[unsafe(no_mangle)]
         #[inline(never)]
         #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
         #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
         fn $fused_class(c: &Core<$t>, src: &[C<$t>], dst: &mut [C<$t>]) {
-            sixteen::<$v>(src, dst, &c.offsets, &c.roots, false, false);
+            sixteen::<$v>(src, dst, &c.offsets, false, false);
         }
     };
 }

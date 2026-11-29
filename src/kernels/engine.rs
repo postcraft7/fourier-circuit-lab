@@ -107,7 +107,6 @@ pub(super) fn sixteen<V: Lane>(
     input: &[C<V::S>],
     out: &mut [C<V::S>],
     base: &[usize],
-    roots: &[C<V::S>],
     newton: bool,
     inverse: bool,
 ) {
@@ -123,7 +122,7 @@ pub(super) fn sixteen<V: Lane>(
                 // 2*j+side is in 0..16 and every lane offset was checked against stride.
                 let mut z = unsafe { *input.get_unchecked((2 * j + side) * stride + indices[k]) };
                 if inverse {
-                    z.im = -z.im;
+                    std::mem::swap(&mut z.re, &mut z.im);
                 }
                 z
             })
@@ -133,42 +132,42 @@ pub(super) fn sixteen<V: Lane>(
     let a = leaf::fused_leaf(read(0), newton);
     let b = leaf::fused_leaf(read(1), newton);
     let out = &mut out[..16 * V::WIDTH];
-    merge16::<V>(a, b, roots, |j, v| {
+    leaf::merge16::<V>(a, b, |j, v| {
         leaf::scatter(v, |k, z| out[16 * k + j] = z);
     });
 }
 
+// Adjacent SIMD lanes read adjacent residues. Reverse only the small row
+// index when choosing output streams, outside the sixteen butterflies.
 #[inline(always)]
-fn merge16<V: Lane>(
-    a: [C<V>; 8],
-    b: [C<V>; 8],
-    roots: &[C<V::S>],
-    mut store: impl FnMut(usize, C<V>),
+fn adjacent16<V: Lane, const LANES: usize>(
+    input: &[C<V::S>],
+    out: &mut [C<V::S>],
+    newton: bool,
+    inverse: bool,
 ) {
-    let rotate = |j: usize| {
-        let w = roots[8 + j];
-        leaf::mul(
-            b[j],
-            C {
-                re: V::splat(w.re),
-                im: V::splat(w.im),
-            },
-        )
-    };
-    let s = V::splat(V::S::from_f64(std::f64::consts::FRAC_1_SQRT_2));
-    let t = [
-        b[0],
-        rotate(1),
-        leaf::rotate_eighth(b[2], s),
-        rotate(3),
-        leaf::minus_i(b[4]),
-        rotate(5),
-        leaf::minus_i(leaf::rotate_eighth(b[6], s)),
-        rotate(7),
-    ];
-    for j in 0..8 {
-        store(j, leaf::add(a[j], t[j]));
-        store(j + 8, leaf::sub(a[j], t[j]));
+    let stride = input.len() / 16;
+    let rows = out.as_chunks_mut::<16>().0;
+    for r in (0..stride).step_by(LANES) {
+        let index = if stride == 1 {
+            0
+        } else {
+            r.reverse_bits() >> (usize::BITS - stride.ilog2())
+        };
+        let mut streams = rows.chunks_exact_mut(stride / LANES);
+        let dst: [_; LANES] = std::array::from_fn(|_| &mut streams.next().unwrap()[index]);
+        let read = |j: usize| {
+            let mut v = V::load_complex(&input[j * stride + r..]);
+            if inverse {
+                std::mem::swap(&mut v.re, &mut v.im);
+            }
+            v
+        };
+        let a = leaf::fused_leaf(std::array::from_fn(|j| read(2 * j)), newton);
+        let b = leaf::fused_leaf(std::array::from_fn(|j| read(2 * j + 1)), newton);
+        leaf::merge16::<V>(a, b, |j, v| {
+            leaf::scatter(v, |lane, z| dst[REVERSE8[lane] / (8 / LANES)][j] = z)
+        });
     }
 }
 
@@ -182,7 +181,6 @@ fn tiled_leaves<V: Lane, const LANES: usize>(
     newton: bool,
     inverse: bool,
 ) {
-    // SIMD lanes are adjacent input residues of independent 128-point subtransforms.
     let stride = input.len() / 128;
     let mut parts = [C {
         re: V::splat(V::S::default()),
@@ -193,15 +191,15 @@ fn tiled_leaves<V: Lane, const LANES: usize>(
         for (g, &base) in REVERSE8.iter().enumerate() {
             let read = |j: usize| {
                 let pos = (8 * j + base) * stride + r;
-                let mut v = V::load_complex(&input[pos..pos + V::WIDTH]);
+                let mut z = V::load_complex(&input[pos..pos + V::WIDTH]);
                 if inverse {
-                    v.im = V::splat(V::S::default()).sub(v.im);
+                    std::mem::swap(&mut z.re, &mut z.im);
                 }
-                v
+                z
             };
             let a = leaf::fused_leaf(std::array::from_fn(|j| read(2 * j)), newton);
             let b = leaf::fused_leaf(std::array::from_fn(|j| read(2 * j + 1)), newton);
-            merge16::<V>(a, b, roots, |j, v| parts[g * 16 + j] = v);
+            leaf::merge16::<V>(a, b, |j, v| parts[g * 16 + j] = v);
         }
         // Reversing the low lane bits selects distinct output streams. The
         // other bits address the same 128-point row within each stream.
@@ -229,7 +227,8 @@ fn tiled_leaves<V: Lane, const LANES: usize>(
 }
 
 // Write the final stage straight back to an in-place caller. Normalize and
-// conjugate inverse results while the butterfly outputs are still in registers.
+// restore the component order on the final store: S(z) = i*conj(z), so
+// S(FFT(S(x)))/N is the inverse. A register swap needs no arithmetic.
 #[inline(always)]
 fn finish<V: Lane, const R: usize>(
     src: &[C<V::S>],
@@ -243,7 +242,6 @@ fn finish<V: Lane, const R: usize>(
     let mut dst_rows = dst.chunks_exact_mut(h);
     let mut rows_out: [_; R] = std::array::from_fn(|_| dst_rows.next().unwrap());
     let scale = V::splat(V::S::from_f64(1. / src.len() as f64));
-    let neg = V::splat(V::S::from_f64(-1. / src.len() as f64));
     for j in (0..h).step_by(V::WIDTH) {
         let load = |i: usize| V::load_complex(&rows[i][j..j + V::WIDTH]);
         let root = |i: usize| V::load_complex(&roots[i * h + j..i * h + j + V::WIDTH]);
@@ -251,8 +249,8 @@ fn finish<V: Lane, const R: usize>(
             for (row, &z) in rows_out.iter_mut().zip(values) {
                 let result = if inverse {
                     C {
-                        re: z.re.mul(scale),
-                        im: z.im.mul(neg),
+                        re: z.im.mul(scale),
+                        im: z.re.mul(scale),
                     }
                 } else {
                     z
@@ -277,6 +275,23 @@ fn finish<V: Lane, const R: usize>(
 }
 
 #[inline(always)]
+fn radix8_blocks<V: Lane>(x: &mut [C<V::S>], roots: &[C<V::S>], h: usize) {
+    for block in x.chunks_exact_mut(8 * h) {
+        let mut rows = block.chunks_exact_mut(h);
+        let mut rows: [_; 8] = std::array::from_fn(|_| rows.next().unwrap());
+        for j in (0..h).step_by(V::WIDTH) {
+            let load = |i: usize| V::load_complex(&rows[i][j..j + V::WIDTH]);
+            let z = leaf::radix8(load, |i| {
+                V::load_complex(&roots[i * h + j..i * h + j + V::WIDTH])
+            });
+            for (r, v) in rows.iter_mut().zip(z) {
+                V::store_complex(&mut r[j..j + V::WIDTH], v);
+            }
+        }
+    }
+}
+
+#[inline(always)]
 fn merge_stages<V: Lane>(
     x: &mut [C<V::S>],
     roots: &[C<V::S>],
@@ -287,11 +302,27 @@ fn merge_stages<V: Lane>(
     if n == 16 {
         if let Some((dst, inverse)) = last {
             if inverse {
-                scale_inverse(x, n);
+                let scale = V::S::from_f64(1. / n as f64);
+                for (y, z) in dst.iter_mut().zip(x) {
+                    *y = C {
+                        re: z.im * scale,
+                        im: z.re * scale,
+                    };
+                }
+            } else {
+                dst.copy_from_slice(x);
             }
-            dst.copy_from_slice(x);
         }
         return;
+    }
+    // Finish two consecutive radix-8 levels while each 8,192-point block is
+    // resident in cache. Keep the final normalized write in its existing path.
+    if h == 128 && n > 8192 && super::use_radix8(n, h) && super::use_radix8(n, 8 * h) {
+        for tile in x.chunks_exact_mut(64 * h) {
+            radix8_blocks::<V>(tile, roots, h);
+            radix8_blocks::<V>(tile, roots, 8 * h);
+        }
+        h *= 64;
     }
     while super::use_radix8(x.len(), h) {
         if h * 8 == n
@@ -300,19 +331,7 @@ fn merge_stages<V: Lane>(
             finish::<V, 8>(x, dst, roots, inv);
             return;
         }
-        for block in x.chunks_exact_mut(8 * h) {
-            let mut rows = block.chunks_exact_mut(h);
-            let mut rows: [_; 8] = std::array::from_fn(|_| rows.next().unwrap());
-            for j in (0..h).step_by(V::WIDTH) {
-                let load = |i: usize| V::load_complex(&rows[i][j..j + V::WIDTH]);
-                let z = leaf::radix8(load, |i| {
-                    V::load_complex(&roots[i * h + j..i * h + j + V::WIDTH])
-                });
-                for (r, v) in rows.iter_mut().zip(z) {
-                    V::store_complex(&mut r[j..j + V::WIDTH], v);
-                }
-            }
-        }
+        radix8_blocks::<V>(x, roots, h);
         h *= 8;
     }
     while h <= x.len() / 4 {
@@ -368,7 +387,6 @@ fn gather_leaves16<V: Lane>(
     input: &[C<V::S>],
     out: &mut [C<V::S>],
     offsets: &[usize],
-    roots: &[C<V::S>],
     newton: bool,
     inverse: bool,
 ) {
@@ -379,7 +397,6 @@ fn gather_leaves16<V: Lane>(
             input,
             &mut out[16 * pair..],
             &offsets[2 * pair..],
-            roots,
             newton,
             inverse,
         );
@@ -389,10 +406,36 @@ fn gather_leaves16<V: Lane>(
             input,
             &mut out[16 * pair..],
             &offsets[2 * pair..],
-            roots,
             newton,
             inverse,
         );
+    }
+}
+
+#[inline(always)]
+pub(super) fn run_128<V: Lane, const LANES: usize>(
+    core: &mut Core<V::S>,
+    rows: &mut [C<V::S>],
+    inverse: bool,
+    source: Option<&[C<V::S>]>,
+) {
+    let roots = &core.roots[..128];
+    let work = &mut core.work[..128];
+    // Eight independent length-16 rows and their one radix-8 merge.
+    for dst in rows.as_chunks_mut::<128>().0 {
+        let src = source.map(|x| &x[..128]).unwrap_or(dst);
+        if inverse {
+            adjacent16::<V, LANES>(src, work, false, true);
+            finish::<V, 8>(work, dst, roots, true);
+        } else {
+            adjacent16::<V, LANES>(
+                src,
+                work,
+                core.algorithm == super::Algorithm::Newton8,
+                false,
+            );
+            finish::<V, 8>(work, dst, roots, false);
+        }
     }
 }
 
@@ -403,14 +446,28 @@ pub(super) fn run_tiled<V: Lane, const LANES: usize>(
     inverse: bool,
     source: Option<&[C<V::S>]>,
 ) {
+    let tile = if core.n >= 1024 { 128 } else { 16 };
+    let prepare =
+        |src: &[C<V::S>], dst: &mut [C<V::S>], roots: &[C<V::S>], newton: bool, inv: bool| {
+            if tile == 128 {
+                tiled_leaves::<V, LANES>(src, dst, roots, newton, inv);
+            } else {
+                adjacent16::<V, LANES>(src, dst, newton, inv);
+            }
+        };
     let newton = !inverse && core.algorithm == super::Algorithm::Newton8;
     if let Some(source) = source {
-        tiled_leaves::<V, LANES>(source, rows, &core.roots, newton, false);
-        merge_stages::<V>(rows, &core.roots, 128, None);
+        if inverse {
+            prepare(source, &mut core.work, &core.roots, false, true);
+            merge_stages::<V>(&mut core.work, &core.roots, tile, Some((rows, true)));
+        } else {
+            prepare(source, rows, &core.roots, newton, false);
+            merge_stages::<V>(rows, &core.roots, tile, None);
+        }
     } else {
         for row in rows.chunks_exact_mut(core.n) {
-            tiled_leaves::<V, LANES>(row, &mut core.work, &core.roots, newton, inverse);
-            merge_stages::<V>(&mut core.work, &core.roots, 128, Some((row, inverse)));
+            prepare(row, &mut core.work, &core.roots, newton, inverse);
+            merge_stages::<V>(&mut core.work, &core.roots, tile, Some((row, inverse)));
         }
     }
 }
@@ -440,11 +497,15 @@ pub(super) fn run<V: Lane>(
         return;
     }
     if let Some(source) = source {
+        if inverse {
+            gather_leaves16::<V>(source, &mut core.work, &core.offsets, false, true);
+            merge_stages::<V>(&mut core.work, &core.roots, 16, Some((rows, true)));
+            return;
+        }
         gather_leaves16::<V>(
             source,
             rows,
             &core.offsets,
-            &core.roots,
             core.algorithm == super::Algorithm::Newton8,
             false,
         );
@@ -457,7 +518,6 @@ pub(super) fn run<V: Lane>(
                 x,
                 &mut core.work,
                 &core.offsets,
-                &core.roots,
                 !inverse && core.algorithm == super::Algorithm::Newton8,
                 inverse,
             );

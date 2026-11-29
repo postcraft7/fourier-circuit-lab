@@ -2,7 +2,9 @@
 
 [Overview](README.md) · [日本語](REPRODUCE.ja.md)
 
-To compare the current FFT with PR #11 at multiple sizes, use the same source-based runner on Windows or macOS. The study includes exact WHT schedule selection and M4 Pro hardware counters. [Range study and commands](docs/TRANSFORM_RANGE.md#reproduce)
+The standalone FFT and IFFT study compares the current library with PR #14 and covers complex rows, batches, arbitrary-rank arrays and prepared convolution. [Matched sizes, raw data and reproduction commands](docs/GENERAL_FFT.md#measurement-and-reproduction)
+
+To compare PR #14 with PR #11 at multiple sizes, use the same source-based runner on Windows or macOS. The study includes exact WHT schedule selection and M4 Pro hardware counters. [Range study and commands](docs/TRANSFORM_RANGE.md#reproduce)
 
 The Metal study can be rerun on Apple Silicon. Its archived samples can be verified with Python on any OS. [GPU benchmark and verification commands](docs/METAL_STUDY.md#reproduce)
 

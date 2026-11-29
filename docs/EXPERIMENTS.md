@@ -6,6 +6,7 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 
 | Stage | Evidence |
 |---|---|
+| General-purpose FFT and inverse | [Standalone real and complex transforms, batches, N-D and prepared convolution on M4 Pro](GENERAL_FFT.md) |
 | Apple Metal FFT and WHT batches | [Synchronous CPU/GPU timings, fused-stage control and two recordings](METAL_STUDY.md) |
 | Transform range and Walsh schedules | [M4 Pro and hardware counters](TRANSFORM_RANGE.md) · [Windows Ryzen 7 5825U](TRANSFORM_RANGE.md#windows-measurements) |
 | Dataflow optimization (#11) | [Derivation, measurements and accuracy on M4 Pro](FFT_DATAFLOW.md) · [Windows comparison against #11](TRANSFORM_RANGE.md#windows-measurements) |
