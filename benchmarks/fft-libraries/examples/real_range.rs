@@ -12,9 +12,14 @@ mod accelerate;
 
 #[cfg(target_os = "macos")]
 use accelerate::Sample as PlatformSample;
-#[cfg(not(target_os = "macos"))]
+#[cfg(all(windows, feature = "fftw"))]
+#[path = "real_range/fftw.rs"]
+mod fftw;
+#[cfg(all(windows, feature = "fftw"))]
+use fftw::Sample as PlatformSample;
+#[cfg(not(any(target_os = "macos", all(windows, feature = "fftw"))))]
 trait PlatformSample {}
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", all(windows, feature = "fftw"))))]
 impl<T> PlatformSample for T {}
 
 trait Sample: KernelFloat + FftNum + PlatformSample {}
@@ -68,8 +73,10 @@ impl Options {
                 && (o.methods == "all"
                     || o.methods
                         .split(',')
-                        .all(|m| ["classical", "newton8", "realfft", "vdsp"].contains(&m)
-                            && (m != "vdsp" || cfg!(target_os = "macos")))),
+                        .all(|m| ["classical", "newton8", "realfft"].contains(&m)
+                            || (m == "vdsp" && cfg!(target_os = "macos"))
+                            || (["fftw-estimate", "fftw-measure"].contains(&m)
+                                && cfg!(all(windows, feature = "fftw"))))),
             "real_range MIN_LOG2 MAX_LOG2 ROUNDS POINTS_PER_BATCH ORDER [32|64|both] [forward|inverse|both] [all|comma-separated methods] [comma-separated lengths]"
         );
         o
@@ -86,7 +93,11 @@ const ALGORITHMS: [(&str, Algorithm); 2] = [
     ("newton8", Algorithm::Newton8),
 ];
 
-fn forward<T: Sample>(cell: Cell<'_>) -> Vec<Case<T, Complex<T>>> {
+fn forward<T: Sample>(
+    cell: Cell<'_>,
+    _x: &mut [T],
+    _y: &mut [Complex<T>],
+) -> Vec<Case<T, Complex<T>>> {
     let n = cell.n;
     let mut cases: Vec<Case<T, Complex<T>>> = Vec::new();
     for (name, algorithm) in ALGORITHMS {
@@ -116,10 +127,23 @@ fn forward<T: Sample>(cell: Cell<'_>) -> Vec<Case<T, Complex<T>>> {
         let mut p = accelerate::Vdsp::new(n);
         cases.push(("vdsp", Box::new(move |x, bins| p.forward(x, bins))));
     }
+    #[cfg(all(windows, feature = "fftw"))]
+    for method in ["fftw-estimate", "fftw-measure"] {
+        // "all" includes the quick planner. MEASURE is explicitly opt-in.
+        if (method != "fftw-measure" || cell.options.methods != "all")
+            && cell.options.includes(method)
+        {
+            cases.push(fftw::forward(method, _x, _y));
+        }
+    }
     cases
 }
 
-fn inverse<T: Sample>(cell: Cell<'_>) -> Vec<Case<Complex<T>, T>> {
+fn inverse<T: Sample>(
+    cell: Cell<'_>,
+    _y: &mut [Complex<T>],
+    _x: &mut [T],
+) -> Vec<Case<Complex<T>, T>> {
     let n = cell.n;
     let mut cases: Vec<Case<Complex<T>, T>> = Vec::new();
     for (name, algorithm) in ALGORITHMS {
@@ -150,6 +174,15 @@ fn inverse<T: Sample>(cell: Cell<'_>) -> Vec<Case<Complex<T>, T>> {
     if cell.vdsp_available() {
         let mut p = accelerate::Vdsp::new(n);
         cases.push(("vdsp", Box::new(move |bins, x| p.inverse(bins, x))));
+    }
+    #[cfg(all(windows, feature = "fftw"))]
+    for method in ["fftw-estimate", "fftw-measure"] {
+        // "all" includes the quick planner. MEASURE is explicitly opt-in.
+        if (method != "fftw-measure" || cell.options.methods != "all")
+            && cell.options.includes(method)
+        {
+            cases.push(fftw::inverse(method, _y, _x));
+        }
     }
     cases
 }
@@ -302,13 +335,27 @@ impl Cell<'_> {
     }
 }
 
-fn measure<I, O: Copy>(
+// The 64-element array occupies a multiple of 64 bytes for every sample
+// type. The alignment attribute lets FFTW pick its SIMD plan on the same
+// addresses used by the Rust kernels, independently of the system allocator.
+#[derive(Copy, Clone)]
+#[repr(C, align(64))]
+struct Aligned<T>([T; 64]);
+
+fn aligned<T>(buf: &mut [Aligned<T>], len: usize) -> &mut [T] {
+    assert_eq!(size_of::<Aligned<T>>(), 64 * size_of::<T>());
+    assert!(len <= buf.len() * 64);
+    // repr(C), no inter-block padding, initialized T elements, exclusive borrow.
+    unsafe { std::slice::from_raw_parts_mut(buf.as_mut_ptr().cast(), len) }
+}
+
+fn measure<I: Copy + PartialEq, O: Copy>(
     cell: Cell<'_>,
     input: &[I],
     expected: &[Complex],
     sentinel: O,
     to_complex: impl Fn(O) -> Complex,
-    mut cases: Vec<Case<I, O>>,
+    plans: impl FnOnce(&mut [I], &mut [O]) -> Vec<Case<I, O>>,
 ) {
     let Cell {
         n,
@@ -316,11 +363,18 @@ fn measure<I, O: Copy>(
         direction,
         options: o,
     } = cell;
-    let mut out = vec![sentinel; expected.len()];
+    let mut src = vec![Aligned([input[0]; 64]); input.len().div_ceil(64)];
+    let mut dst = vec![Aligned([sentinel; 64]); expected.len().div_ceil(64)];
+    let original = input;
+    let input = aligned(&mut src, original.len());
+    let out = aligned(&mut dst, expected.len());
+    let mut cases = plans(input, out);
+    input.copy_from_slice(original);
     let mut errors = Vec::new();
     for (name, plan) in &mut cases {
         out.fill(sentinel);
-        plan(input, &mut out);
+        plan(input, out);
+        assert!(input == original, "{name} modified its input");
         let (mut sum, mut energy, mut max, mut peak) = (0., 0., 0_f64, 0_f64);
         for (&v, b) in out.iter().zip(expected) {
             let v = to_complex(v);
@@ -354,11 +408,11 @@ fn measure<I, O: Copy>(
                 count - 1 - j
             };
             let (_, plan) = &mut cases[index];
-            plan(black_box(input), black_box(&mut out));
+            plan(black_box(input), black_box(&mut *out));
             let start = Instant::now();
             for _ in 0..reps {
-                plan(black_box(input), black_box(&mut out));
-                black_box(&out);
+                plan(black_box(input), black_box(&mut *out));
+                black_box(&*out);
             }
             samples[index].push(start.elapsed().as_nanos());
         }
@@ -416,7 +470,7 @@ fn run<T: Sample>(n: usize, bits: u32, o: &Options) {
                     re: z.re.into(),
                     im: z.im.into(),
                 },
-                forward(cell),
+                |x, y| forward(cell, x, y),
             );
         } else {
             let bins: Vec<_> = (0..=n / 2)
@@ -453,7 +507,7 @@ fn run<T: Sample>(n: usize, bits: u32, o: &Options) {
                     re: v.into(),
                     im: 0.,
                 },
-                inverse(cell),
+                |y, x| inverse(cell, y, x),
             );
         }
     }

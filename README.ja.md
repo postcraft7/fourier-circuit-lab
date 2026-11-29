@@ -8,6 +8,8 @@
 
 **任意長の実数・複素FFTとIFFTを、1次元、バッチ、多次元のそれぞれで独立に呼び出せます。** M4 Proの実数変換は、長さ・精度・方向を組み合わせた148条件中125条件でPR #14の実装より短時間でした。自然順と転置順、vDSPのネイティブ2次元関数、外部ライブラリが勝った条件も掲載しています。[API・実測・再現手順](docs/GENERAL_FFT.ja.md) · [1次元の全比較表](results/general-fft-comparison.csv)
 
+**Windows 実機（Ryzen 7 5825U）の実数 FFT・逆 FFT。** AVX2/FMA 版は 148 条件中 131 条件で PR #15 より高速でした。RealFFT と FFTW MEASURE の両方を上回ったのは 63 条件です。単精度の順変換では、8 点から 1,048,576 点まで、測定した 2 のべき乗の全 18 サイズで両方を上回りました。[Windows 実測と生成命令](docs/GENERAL_FFT.ja.md#ryzen-windows)
+
 OpenAIの[2026年11月24日のプレプリント](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf)の構成要素を検証するところから始まり、NextFFTlab v0.2.0を実装の参照とした非公式・独立の研究です。**論文の新しい漸近上界を実用サイズで実現したという主張ではありません。** 現在は実験用ライブラリで、安定APIや本番リアルタイム動作は保証しません。
 
 [すぐ試す](#quickstart) · [実測結果](#benchmarks) · [GPU](#gpu) · [実用分野](#applications) · [理論と限界](#theory) · [今後の研究](#roadmap) · [再現・貢献](#reproduce) · [BTCで開発支援](#support)

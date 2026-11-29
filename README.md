@@ -8,6 +8,8 @@ An independent Rust research library for fast real and complex FFTs, exact finit
 
 **Standalone FFT and IFFT now cover arbitrary-length real and complex rows, batches and multidimensional arrays.** On M4 Pro the real transform took less time than the merged PR #14 implementation in 125 of 148 size, precision and direction cases. The study includes independent inverse inputs, natural and transposed spectra, native 2D vDSP and the sizes where external libraries lead. [API, results and reproduction](docs/GENERAL_FFT.md) · [Full 1D comparison](results/general-fft-comparison.csv)
 
+**Native Windows on Ryzen 7 5825U.** Across 148 standalone real FFT/IFFT conditions, the AVX2/FMA path beat the PR #15 baseline in 131 and both RealFFT and FFTW MEASURE in 63. For the single-precision forward transform, it beat both at all 18 tested powers of two (8 to 1,048,576 points). [Windows measurements and generated instructions](docs/GENERAL_FFT.md#ryzen-windows)
+
 Inspired by OpenAI's [November 24, 2026 preprint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf), with NextFFTlab v0.2.0 as an implementation reference. This is independent, unofficial research, **not an implementation of the full new asymptotic bound**. Experimental library; no stable API or production real-time guarantee.
 
 [Quick start](#quickstart) · [Benchmarks](#benchmarks) · [GPU](#gpu) · [Applications](#applications) · [Theory and limits](#theory) · [Roadmap](#roadmap) · [Reproduce and contribute](#reproduce) · [Support with BTC](#support)

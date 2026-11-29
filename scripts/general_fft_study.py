@@ -158,12 +158,14 @@ def real_table(paths):
                             if set(values) != set(range(meta["trials"])):
                                 raise ValueError("incomplete process set")
     writer = csv.writer(sys.stdout, lineterminator="\n")
+    fftw = sorted({key[-1] for key in data if key[-1].startswith("fftw-")})
     writer.writerow(("points", "bits", "direction", "baseline_newton8_us", "newton8_us",
-                     "classical_us", "realfft_us", "vdsp_us", "baseline_over_newton8"))
+                     "classical_us", "realfft_us", "vdsp_us", *(m.replace("-", "_") + "_us" for m in fftw),
+                     "baseline_over_newton8"))
     for k in sorted({k[:3] for k in data}):
         cells = []
         for build, method in (("baseline", "newton8"), ("candidate", "newton8"), ("candidate", "classical"),
-                              ("candidate", "realfft"), ("candidate", "vdsp")):
+                              ("candidate", "realfft"), ("candidate", "vdsp"), *(("candidate", m) for m in fftw)):
             values = list(data.get((*k, build, method), {}).values())
             if None in values and any(v is not None for v in values):
                 raise ValueError("inconsistent support across processes")
