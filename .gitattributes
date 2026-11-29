@@ -4,3 +4,7 @@
 # Keep the upstream study's reproducible evidence available but collapsed in PRs.
 results/raw/upstream-epyc-20261129/** linguist-generated=true
 results/derived/upstream/** linguist-generated=true
+results/raw/upstream-m4-pro-20261129/** linguist-generated=true
+results/raw/upstream-pipeline-m4-pro-20261129/** linguist-generated=true
+results/raw/upstream-diagnosis-m4-pro-20261129.json linguist-generated=true
+src/kernels/radix5_generated.rs linguist-generated=true

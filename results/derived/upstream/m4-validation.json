@@ -1,0 +1,394 @@
+{
+  "platform": "macOS 26.6.2 (25G83), Apple M4 Pro, arm64",
+  "rustc": "1.100.0 (0ef1bc386), LLVM 23.1.6",
+  "pr_revision": "a34109c07c72fe3566ff526fc73619aa6abdd112",
+  "pipeline_revision": "11ced061f5ecdb21cc0a262b50f21e2458952300",
+  "cargo_test_command": "cargo test --locked --release --all-targets",
+  "feature_flag": "--features upstream-experiments",
+  "pr_default": {
+    "passed": 51,
+    "failed": 0,
+    "test_cases": {
+      "src/lib.rs": [
+        "square::tests::contracted_executes_four_pairs_per_row",
+        "square::tests::shared_stage_is_diagonal_across_labels_on_each_pencil_edge",
+        "square::tests::schedules_execute_the_reported_number_of_pairs"
+      ],
+      "tests/exact.rs": [
+        "rejects_noncanonical_and_incompatible_inputs",
+        "general_wht_matches_signed_sum_and_round_trips",
+        "fixed_wht_matches_pinned_python_fixture_in_every_coordinate",
+        "fixed_wht_matches_signed_sum_and_round_trips"
+      ],
+      "tests/general_fft.rs": [
+        "invalid_shapes_fail_at_planning",
+        "streaming_windows_wrap_flush_and_reset",
+        "short_batches_preserve_channel_independence_and_ignore_endpoint_imaginaries",
+        "coprime_axes_cover_every_frequency_and_simd_tail",
+        "prepared_products_and_linear_tails_match_direct_convolution",
+        "complex_lengths_and_batched_paths",
+        "multidimensional_dfts_match_the_definition"
+      ],
+      "tests/phase4.rs": [
+        "contracted_guards_validate_inputs_before_mutating_destination",
+        "contracted_matches_dense_fixture_direct_oracle_and_old_route",
+        "contracted_singleton_rows_do_not_leak_to_other_rows_or_labels",
+        "contracted_basis_covers_every_address_at_every_row_position"
+      ],
+      "tests/phase5.rs": [
+        "exact_simd_wht_handles_tail_and_boundaries",
+        "fused_columns_match_each_complex_dft",
+        "paired_wht_axes_match_every_basis_sign",
+        "multichannel_real_matches_independent_channels",
+        "complex64_and_tail_rows",
+        "complex32_and_tail_rows",
+        "real_endpoints_and_inverse_of_arbitrary_bins"
+      ],
+      "tests/real_lengths.rs": [
+        "real_plan_rejects_unrepresentable_shapes",
+        "fermat_prime_plans_cover_every_nonzero_residue",
+        "tiled_complex_rows_match_shifted_impulses_in_both_directions",
+        "real_lengths_match_forward_and_arbitrary_inverse"
+      ],
+      "tests/wht_schedule.rs": [
+        "recursive_squares_match_all_sixteen_axes",
+        "selection_replays_and_rejects_invalid_inputs",
+        "every_axis_order_matches_the_direct_character_sum"
+      ],
+      "examples/audio_stft.rs": [
+        "short_fft_agrees_with_direct_complex_dft",
+        "study::tests::real_spectrum_packing_preserves_dc_and_nyquist",
+        "eight_point_newton_agrees_with_direct_complex_dft",
+        "study::tests::overlapping_channels_return_identity_after_three_hops",
+        "study::tests::grouped_stream_matches_separate_reference_channels",
+        "effect_demo::radio_effect_preserves_passband_and_reconstructs_edges",
+        "effect_demo::hybrid_produces_same_radio_effect"
+      ],
+      "examples/cyclic_exact.rs": [
+        "tests::whole_polynomial_before_newton_truncation",
+        "tests::all_forward_paths_match_every_basis"
+      ],
+      "examples/flag_xor.rs": [
+        "study::active_rows_validate_before_writing_and_keep_legacy_shape",
+        "rejects_wrap_and_accepts_modulus_minus_one",
+        "documented_counts_match_every_cell",
+        "empty_and_independent_generated_inputs_match",
+        "phase5::exact_across_cohorts_with_empty_partner_and_scalar_tail"
+      ],
+      "examples/image_hybrid.rs": [
+        "tests::native_real_packing_includes_dc_nyquist_and_corner",
+        "tests::partial_tiles_and_reused_plan_match_every_pixel",
+        "tests::both_forward_axes_match_direct_complex_bins"
+      ],
+      "examples/interactions.rs": [
+        "all_interaction_paths_match_observations"
+      ],
+      "examples/repair.rs": [
+        "repairs_all_basis_vectors"
+      ]
+    }
+  },
+  "pr_feature": {
+    "passed": 59,
+    "failed": 0,
+    "test_cases": {
+      "src/lib.rs": [
+        "square::tests::contracted_executes_four_pairs_per_row",
+        "kernels::coprime_experiment::tests::crt_maps_are_bijections_and_separate_every_phase",
+        "square::tests::shared_stage_is_diagonal_across_labels_on_each_pencil_edge",
+        "square::tests::schedules_execute_the_reported_number_of_pairs"
+      ],
+      "tests/coprime_experiment.rs": [
+        "dimensions_and_accounting_are_explicit",
+        "wrong_output_length_fails_before_execution - should panic",
+        "coprime_f32_matches_independent_dft_in_both_directions",
+        "coprime_f64_matches_independent_dft_in_both_directions"
+      ],
+      "tests/exact.rs": [
+        "rejects_noncanonical_and_incompatible_inputs",
+        "general_wht_matches_signed_sum_and_round_trips",
+        "fixed_wht_matches_pinned_python_fixture_in_every_coordinate",
+        "fixed_wht_matches_signed_sum_and_round_trips"
+      ],
+      "tests/general_fft.rs": [
+        "invalid_shapes_fail_at_planning",
+        "streaming_windows_wrap_flush_and_reset",
+        "short_batches_preserve_channel_independence_and_ignore_endpoint_imaginaries",
+        "coprime_axes_cover_every_frequency_and_simd_tail",
+        "prepared_products_and_linear_tails_match_direct_convolution",
+        "complex_lengths_and_batched_paths",
+        "multidimensional_dfts_match_the_definition"
+      ],
+      "tests/phase4.rs": [
+        "contracted_guards_validate_inputs_before_mutating_destination",
+        "contracted_matches_dense_fixture_direct_oracle_and_old_route",
+        "contracted_singleton_rows_do_not_leak_to_other_rows_or_labels",
+        "contracted_basis_covers_every_address_at_every_row_position"
+      ],
+      "tests/phase5.rs": [
+        "exact_simd_wht_handles_tail_and_boundaries",
+        "multichannel_real_matches_independent_channels",
+        "fused_columns_match_each_complex_dft",
+        "paired_wht_axes_match_every_basis_sign",
+        "complex32_and_tail_rows",
+        "real_endpoints_and_inverse_of_arbitrary_bins",
+        "complex64_and_tail_rows"
+      ],
+      "tests/radix5_experiment.rs": [
+        "radix5_rejects_empty_or_overflowing_batches",
+        "radix5_f64_matches_independent_dft_and_inverse",
+        "radix5_f32_matches_independent_dft_and_inverse"
+      ],
+      "tests/real_lengths.rs": [
+        "real_plan_rejects_unrepresentable_shapes",
+        "fermat_prime_plans_cover_every_nonzero_residue",
+        "tiled_complex_rows_match_shifted_impulses_in_both_directions",
+        "real_lengths_match_forward_and_arbitrary_inverse"
+      ],
+      "tests/wht_schedule.rs": [
+        "recursive_squares_match_all_sixteen_axes",
+        "selection_replays_and_rejects_invalid_inputs",
+        "every_axis_order_matches_the_direct_character_sum"
+      ],
+      "examples/audio_stft.rs": [
+        "eight_point_newton_agrees_with_direct_complex_dft",
+        "short_fft_agrees_with_direct_complex_dft",
+        "study::tests::real_spectrum_packing_preserves_dc_and_nyquist",
+        "study::tests::overlapping_channels_return_identity_after_three_hops",
+        "study::tests::grouped_stream_matches_separate_reference_channels",
+        "effect_demo::radio_effect_preserves_passband_and_reconstructs_edges",
+        "effect_demo::hybrid_produces_same_radio_effect"
+      ],
+      "examples/cyclic_exact.rs": [
+        "tests::whole_polynomial_before_newton_truncation",
+        "tests::all_forward_paths_match_every_basis"
+      ],
+      "examples/flag_xor.rs": [
+        "documented_counts_match_every_cell",
+        "empty_and_independent_generated_inputs_match",
+        "study::active_rows_validate_before_writing_and_keep_legacy_shape",
+        "rejects_wrap_and_accepts_modulus_minus_one",
+        "phase5::exact_across_cohorts_with_empty_partner_and_scalar_tail"
+      ],
+      "examples/image_hybrid.rs": [
+        "tests::native_real_packing_includes_dc_nyquist_and_corner",
+        "tests::both_forward_axes_match_direct_complex_bins",
+        "tests::partial_tiles_and_reused_plan_match_every_pixel"
+      ],
+      "examples/interactions.rs": [
+        "all_interaction_paths_match_observations"
+      ],
+      "examples/repair.rs": [
+        "repairs_all_basis_vectors"
+      ]
+    }
+  },
+  "pipeline_default": {
+    "passed": 51,
+    "failed": 0,
+    "test_cases": {
+      "src/lib.rs": [
+        "square::tests::contracted_executes_four_pairs_per_row",
+        "square::tests::shared_stage_is_diagonal_across_labels_on_each_pencil_edge",
+        "square::tests::schedules_execute_the_reported_number_of_pairs"
+      ],
+      "tests/exact.rs": [
+        "rejects_noncanonical_and_incompatible_inputs",
+        "general_wht_matches_signed_sum_and_round_trips",
+        "fixed_wht_matches_pinned_python_fixture_in_every_coordinate",
+        "fixed_wht_matches_signed_sum_and_round_trips"
+      ],
+      "tests/general_fft.rs": [
+        "invalid_shapes_fail_at_planning",
+        "streaming_windows_wrap_flush_and_reset",
+        "short_batches_preserve_channel_independence_and_ignore_endpoint_imaginaries",
+        "coprime_axes_cover_every_frequency_and_simd_tail",
+        "prepared_products_and_linear_tails_match_direct_convolution",
+        "complex_lengths_and_batched_paths",
+        "multidimensional_dfts_match_the_definition"
+      ],
+      "tests/phase4.rs": [
+        "contracted_guards_validate_inputs_before_mutating_destination",
+        "contracted_matches_dense_fixture_direct_oracle_and_old_route",
+        "contracted_singleton_rows_do_not_leak_to_other_rows_or_labels",
+        "contracted_basis_covers_every_address_at_every_row_position"
+      ],
+      "tests/phase5.rs": [
+        "multichannel_real_matches_independent_channels",
+        "fused_columns_match_each_complex_dft",
+        "exact_simd_wht_handles_tail_and_boundaries",
+        "paired_wht_axes_match_every_basis_sign",
+        "complex64_and_tail_rows",
+        "complex32_and_tail_rows",
+        "real_endpoints_and_inverse_of_arbitrary_bins"
+      ],
+      "tests/real_lengths.rs": [
+        "real_plan_rejects_unrepresentable_shapes",
+        "fermat_prime_plans_cover_every_nonzero_residue",
+        "tiled_complex_rows_match_shifted_impulses_in_both_directions",
+        "real_lengths_match_forward_and_arbitrary_inverse"
+      ],
+      "tests/wht_schedule.rs": [
+        "recursive_squares_match_all_sixteen_axes",
+        "selection_replays_and_rejects_invalid_inputs",
+        "every_axis_order_matches_the_direct_character_sum"
+      ],
+      "examples/audio_stft.rs": [
+        "eight_point_newton_agrees_with_direct_complex_dft",
+        "short_fft_agrees_with_direct_complex_dft",
+        "study::tests::real_spectrum_packing_preserves_dc_and_nyquist",
+        "study::tests::overlapping_channels_return_identity_after_three_hops",
+        "study::tests::grouped_stream_matches_separate_reference_channels",
+        "effect_demo::radio_effect_preserves_passband_and_reconstructs_edges",
+        "effect_demo::hybrid_produces_same_radio_effect"
+      ],
+      "examples/cyclic_exact.rs": [
+        "tests::whole_polynomial_before_newton_truncation",
+        "tests::all_forward_paths_match_every_basis"
+      ],
+      "examples/flag_xor.rs": [
+        "rejects_wrap_and_accepts_modulus_minus_one",
+        "empty_and_independent_generated_inputs_match",
+        "documented_counts_match_every_cell",
+        "study::active_rows_validate_before_writing_and_keep_legacy_shape",
+        "phase5::exact_across_cohorts_with_empty_partner_and_scalar_tail"
+      ],
+      "examples/image_hybrid.rs": [
+        "tests::native_real_packing_includes_dc_nyquist_and_corner",
+        "tests::partial_tiles_and_reused_plan_match_every_pixel",
+        "tests::both_forward_axes_match_direct_complex_bins"
+      ],
+      "examples/interactions.rs": [
+        "all_interaction_paths_match_observations"
+      ],
+      "examples/repair.rs": [
+        "repairs_all_basis_vectors"
+      ]
+    }
+  },
+  "pipeline_feature": {
+    "passed": 61,
+    "failed": 0,
+    "test_cases": {
+      "src/lib.rs": [
+        "square::tests::contracted_executes_four_pairs_per_row",
+        "kernels::coprime_experiment::tests::crt_maps_are_bijections_and_separate_every_phase",
+        "square::tests::shared_stage_is_diagonal_across_labels_on_each_pencil_edge",
+        "square::tests::schedules_execute_the_reported_number_of_pairs"
+      ],
+      "tests/coprime_experiment.rs": [
+        "dimensions_and_accounting_are_explicit",
+        "wrong_output_length_fails_before_execution - should panic",
+        "closed_filter_undoes_crt_order_for_every_time_sample",
+        "coprime_f32_matches_independent_dft_in_both_directions",
+        "coprime_f64_matches_independent_dft_in_both_directions"
+      ],
+      "tests/exact.rs": [
+        "rejects_noncanonical_and_incompatible_inputs",
+        "general_wht_matches_signed_sum_and_round_trips",
+        "fixed_wht_matches_pinned_python_fixture_in_every_coordinate",
+        "fixed_wht_matches_signed_sum_and_round_trips"
+      ],
+      "tests/general_fft.rs": [
+        "invalid_shapes_fail_at_planning",
+        "streaming_windows_wrap_flush_and_reset",
+        "short_batches_preserve_channel_independence_and_ignore_endpoint_imaginaries",
+        "coprime_axes_cover_every_frequency_and_simd_tail",
+        "prepared_products_and_linear_tails_match_direct_convolution",
+        "complex_lengths_and_batched_paths",
+        "multidimensional_dfts_match_the_definition"
+      ],
+      "tests/phase4.rs": [
+        "contracted_guards_validate_inputs_before_mutating_destination",
+        "contracted_matches_dense_fixture_direct_oracle_and_old_route",
+        "contracted_singleton_rows_do_not_leak_to_other_rows_or_labels",
+        "contracted_basis_covers_every_address_at_every_row_position"
+      ],
+      "tests/phase5.rs": [
+        "fused_columns_match_each_complex_dft",
+        "exact_simd_wht_handles_tail_and_boundaries",
+        "paired_wht_axes_match_every_basis_sign",
+        "multichannel_real_matches_independent_channels",
+        "complex64_and_tail_rows",
+        "complex32_and_tail_rows",
+        "real_endpoints_and_inverse_of_arbitrary_bins"
+      ],
+      "tests/radix5_experiment.rs": [
+        "radix5_rejects_empty_or_overflowing_batches",
+        "generated_formulas_reach_batched_nested_and_real_plans",
+        "radix5_f64_matches_independent_dft_and_inverse",
+        "radix5_f32_matches_independent_dft_and_inverse"
+      ],
+      "tests/real_lengths.rs": [
+        "real_plan_rejects_unrepresentable_shapes",
+        "fermat_prime_plans_cover_every_nonzero_residue",
+        "tiled_complex_rows_match_shifted_impulses_in_both_directions",
+        "real_lengths_match_forward_and_arbitrary_inverse"
+      ],
+      "tests/wht_schedule.rs": [
+        "recursive_squares_match_all_sixteen_axes",
+        "selection_replays_and_rejects_invalid_inputs",
+        "every_axis_order_matches_the_direct_character_sum"
+      ],
+      "examples/audio_stft.rs": [
+        "eight_point_newton_agrees_with_direct_complex_dft",
+        "short_fft_agrees_with_direct_complex_dft",
+        "study::tests::real_spectrum_packing_preserves_dc_and_nyquist",
+        "study::tests::overlapping_channels_return_identity_after_three_hops",
+        "study::tests::grouped_stream_matches_separate_reference_channels",
+        "effect_demo::radio_effect_preserves_passband_and_reconstructs_edges",
+        "effect_demo::hybrid_produces_same_radio_effect"
+      ],
+      "examples/cyclic_exact.rs": [
+        "tests::whole_polynomial_before_newton_truncation",
+        "tests::all_forward_paths_match_every_basis"
+      ],
+      "examples/flag_xor.rs": [
+        "rejects_wrap_and_accepts_modulus_minus_one",
+        "study::active_rows_validate_before_writing_and_keep_legacy_shape",
+        "documented_counts_match_every_cell",
+        "phase5::exact_across_cohorts_with_empty_partner_and_scalar_tail",
+        "empty_and_independent_generated_inputs_match"
+      ],
+      "examples/image_hybrid.rs": [
+        "tests::native_real_packing_includes_dc_nyquist_and_corner",
+        "tests::partial_tiles_and_reused_plan_match_every_pixel",
+        "tests::both_forward_axes_match_direct_complex_bins"
+      ],
+      "examples/interactions.rs": [
+        "all_interaction_paths_match_observations"
+      ],
+      "examples/repair.rs": [
+        "repairs_all_basis_vectors"
+      ]
+    }
+  },
+  "certificates": {
+    "radix5": {
+      "revision": "a34109c07c72fe3566ff526fc73619aa6abdd112",
+      "equal_to_published_bytes": true,
+      "sha256": "4bc150d68f4821572bb3478b9d705cb3bf70c93adf176ccb4cca6880c1e016b8"
+    },
+    "coprime": {
+      "revision": "a34109c07c72fe3566ff526fc73619aa6abdd112",
+      "equal_to_published_bytes": true,
+      "sha256": "3620061d178ea827fb400e828b59a9d64d3a832fd862089f7bb3bd4366d0aba0"
+    }
+  },
+  "pr_archive_source_verification": {
+    "epyc_records": 5984,
+    "m4_records": 5984
+  },
+  "pipeline_verified_records": 3904,
+  "pipeline_fmt_exit": 0,
+  "pipeline_clippy_default_exit": 0,
+  "pipeline_clippy_feature_exit": 0,
+  "pipeline_generated_rust_matches": true,
+  "pipeline_doctests_passed": 1,
+  "followup_archive_negative_controls_rejected": [
+    "missing condition",
+    "duplicate condition",
+    "nonfinite numerical error",
+    "timed allocation"
+  ]
+}
