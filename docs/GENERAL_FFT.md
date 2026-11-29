@@ -1,6 +1,6 @@
 # General-purpose FFT and inverse FFT
 
-[日本語](GENERAL_FFT.ja.md) · [Overview](../README.md)
+[日本語](GENERAL_FFT.ja.md) · [Overview](../README.md) · [Native Windows results](#ryzen-windows)
 
 On an Apple M4 Pro we timed standalone forward transforms and inverses of independently supplied spectra. The baseline is `ae79a90`, the merged Windows and Metal study. The measured revision is `4f24d9b`. The matched standalone real sweep covers 37 lengths, two precisions and two directions, giving 148 comparisons. The new median was lower than the baseline in **125/148** cases and lower than the fastest available external control in **93/148**. [All 148 comparisons](../results/general-fft-comparison.csv)
 
@@ -103,7 +103,7 @@ The maximum relative L2 error in the standalone Newton8 real sweep was 2.6e-07 f
 
 On arm64 macOS, all 51 tests passed in each of debug and release, as did the rustdoc example. Under x86-64 Rosetta, 18 release tests passed with scalar dispatch and again with AVX2/FMA enabled. The example reported four f64 lanes when run with `ROSETTA_ADVERTISE_AVX=1`. The core, its targets and the comparator examples also passed cross-target compilation checks for x86-64 Windows GNU.
 
-Run from the repository root, using new filenames for recordings. On Windows use `py -3` in place of `python3`. The external comparator crates need to be available to Cargo on the first build. Native Ryzen timings for the current revision are pending. The previous Windows results cover the baseline generation. [Previous Windows measurements](TRANSFORM_RANGE.md#windows-measurements)
+Run from the repository root, using new filenames for recordings. On Windows use `py -3` in place of `python3`. The external comparator crates need to be available to Cargo on the first build. The native Ryzen comparison below uses the merge of this study as its baseline. [Previous Windows measurements](TRANSFORM_RANGE.md#windows-measurements)
 
 ```sh
 cargo test --locked --offline --release --all-targets
@@ -112,4 +112,70 @@ python3 scripts/fft_range.py --build-baseline ae79a90 --sizes 7,15,17,31,48,63,8
 python3 scripts/general_fft_study.py real-table target/power-run.jsonl target/irregular-run.jsonl
 python3 scripts/general_fft_study.py record target/volume-run.jsonl
 python3 scripts/general_fft_study.py verify target/volume-run.jsonl --summary
+```
+
+<a id="ryzen-windows"></a>
+
+## Native Windows FFT and inverse FFT on Ryzen 7 5825U
+
+Against the merged PR #15 on the same machine, Newton8 had a lower median in **131/148** standalone real FFT/IFFT conditions. It beat RealFFT in **84/148**, FFTW with measured planning in **81/148**, and both in **63/148**. It beat both within each of the four candidate processes in **54/148**. Its median elapsed time was at least 5% lower than the faster external median in 60 conditions. The largest relative slowdown against PR #15 was the 8-point f64 inverse, from 13.886 to 14.489 ns (4.3% longer).
+
+Each entry below counts conditions faster than both external controls.
+
+| Lengths | f32 forward | f32 inverse | f64 forward | f64 inverse |
+|---|---:|---:|---:|---:|
+| Powers of two | 18/18 | 14/18 | 7/18 | 12/18 |
+| Other composites and primes | 4/19 | 3/19 | 3/19 | 2/19 |
+
+At power-of-two lengths the library beat RealFFT in 68/72 conditions and FFTW in 54/72. At the remaining lengths it beat both in 12/76 conditions.
+
+Selected medians in µs per transform. [All 148 comparisons](../results/ryzen-avx2-comparison.csv) · [Raw timing batches and errors](../results/raw/ryzen-avx2-real.jsonl)
+
+| N | Bits | Direction | PR #15 | This PR | RealFFT | FFTW MEASURE | PR #15 / this PR |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| 64 | f64 | forward | 0.591 | 0.045 | 0.064 | 0.061 | 13.06× |
+| 512 | f32 | inverse | 1.338 | 0.274 | 0.419 | 0.352 | 4.88× |
+| 960 | f64 | inverse | 11.777 | 10.452 | 1.589 | 1.143 | 1.13× |
+| 1,024 | f32 | forward | 1.121 | 0.474 | 0.817 | 0.568 | 2.37× |
+| 1,024 | f32 | inverse | 2.431 | 0.525 | 0.892 | 0.687 | 4.63× |
+| 2,048 | f64 | forward | 2.678 | 1.878 | 2.632 | 1.686 | 1.43× |
+| 2,048 | f64 | inverse | 8.697 | 2.112 | 2.936 | 2.255 | 4.12× |
+| 4,096 | f32 | forward | 4.937 | 2.203 | 3.716 | 2.425 | 2.24× |
+| 16,384 | f64 | forward | 30.084 | 24.155 | 27.804 | 22.107 | 1.25× |
+| 65,537 | f32 | forward | 883.725 | 618.100 | 362.981 | 1,006.386 | 1.43× |
+| 524,288 | f64 | inverse | 3,638.425 | 1,683.475 | 1,667.037 | 2,615.975 | 2.16× |
+| 1,048,576 | f64 | forward | 5,312.875 | 5,260.100 | 5,452.775 | 4,328.525 | 1.01× |
+| 1,048,576 | f64 | inverse | 9,986.125 | 5,262.425 | 5,701.775 | 7,018.500 | 1.90× |
+
+A focused six-process experiment isolated the 16,384-point f64 forward. The first AVX2 revision wrote leaves to plan scratch and took 31.907 µs against PR #15 at 30.436 µs. In a second paired experiment, writing directly to the caller’s output changed the median from 31.711 to 25.700 µs and was faster in 6/6 process pairs. Both experiments also cover 8,192 and 32,768 points with 12 batches of at least 4,194,304 points per process and condition. [PR #15 and the scratch implementation](../results/raw/ryzen-avx2-f64-repeat.jsonl) · [Scratch and direct output](../results/raw/ryzen-avx2-output-buffer.jsonl)
+
+For standalone complex transforms, the library took less time than immutable-input RustFFT in 9/40 conditions. At 2,048 complex f32 points the inverse took 1.884 µs against 2.200 µs. The natural-order 1,024 × 1,024 real f32 forward took 1.796 ms against 1.997 ms for the separable RealFFT/RustFFT control.
+
+### Instructions and data layout
+
+The native Windows x86-64 release selects AVX2 and FMA at plan creation. In PR #15 the folded 64-point f64 forward transform called a generic Rust `Fn` shim for its 16-point subtransform. The linked binary contained 86 call sites in that shim, including 28 calls to a vector-subtract helper and 25 to a vector-add helper. Giving each fixed-size codelet a directly inlined implementation lets LLVM keep the arithmetic inside the target-feature function. The new folded forward entry contains packed `vaddpd`, `vsubpd` and `vfmadd231pd` instructions and zero calls to SIMD arithmetic helpers. The counts for the whole entry span its 32-, 64- and 128-point branches. [Disassembly, symbol ranges and binary hashes](../results/raw/ryzen-avx2-environment.json) · [Folded codelets](../src/kernels/folded.rs)
+
+Newton8 labels the public plan selection. Its longer forward transforms retain the reduced Newton-8 leaf, short real codelets are shared with the classical selection, and the normalized inverse uses classical butterflies.
+
+The length-16 leaves carry adjacent complex pairs in YMM registers. A register transpose writes contiguous output rows. Larger radix-2, 4 and 8 merges unpack values and twiddles in the same lane order within each 128-bit half. When the caller supplies a separate immutable input, the leaves write directly into the output and the remaining merges finish in place. An in-place transform uses the plan's scratch until the source has been consumed. The final inverse store swaps the components and applies the scale. Real-spectrum pairs use alternating fused multiply-add/subtract and process both reflected outputs together.
+
+For complex f64 rows of at least 262,144 points, the general planner factors the length into two powers of two. It transforms contiguous rows, factors the inter-axis twiddle into two small tables and transposes 16-column panels. With $W_N=e^{-2\pi i/N}$, $N=AB$, $t=jB+c$ and $k=q+A\ell$, the phase factors as $W_N^{tk}=W_A^{jq}W_N^{cq}W_B^{c\ell}$. Padding internal rows by one cache line changes the cache-set stride. The transforms still take O(N log N) arithmetic operations. These kernels are Rust `std::arch` intrinsics compiled by rustc/LLVM into a regular x86-64 Windows executable. [AVX2 kernels](../src/kernels/x86.rs) · [Large-row plan](../src/kernels/blocked.rs)
+
+### Windows measurement and reproduction
+
+Windows 11 Pro 26H2, Ryzen 7 5825U, AC power, Balanced, Rust 1.100.0 `x86_64-pc-windows-gnu` with default release flags. The paired standalone sweep used PR #15 merge `10ed04b` and implementation `4a027c6` with the same harness and lockfile. Both read immutable inputs and write the same 64-byte-aligned buffers. Every inverse starts from an independently generated spectrum and includes normalization. RealFFT 3.5.0 uses RustFFT 6.4.1 and preserves caller input by copying into its reusable work buffer. FFTW 3.3.11 plans directly on the benchmark buffers with `FFTW_MEASURE | FFTW_PRESERVE_INPUT`. Planning and fixture restoration precede timing. Each build runs in four fresh processes with alternating build and case order. Each process records eight batches of at least 1,048,576 points per condition. The table uses the median of the four process medians. [Standalone harness](../benchmarks/fft-libraries/examples/real_range.rs) · [Direct FFTW adapter](../benchmarks/fft-libraries/examples/real_range/fftw.rs) · [FFTW planner flags](https://fftw.org/fftw3_doc/Planner-Flags.html)
+
+The extended suite uses four processes, seven batches and at least 131,072 points per batch. The maximum standalone Newton8 relative L2 errors were 2.61e-07 for f32 and 2.16e-15 for f64. All 340 extended-suite configurations passed the accuracy checks and recorded zero Rust heap allocations in their timed loops. The maximum relative L2 differences from the controls were 2.95e-07 and 1.07e-15. [Complex, batched, multidimensional and convolution samples](../results/raw/ryzen-avx2-general.jsonl)
+
+Run at the implementation revision above or the results commit. The FFTW paths below assume the standard MSYS2 UCRT64 installation. The two Rust libraries and both FFTW DLLs are versioned in the environment record. Use new filenames for each recording.
+
+```powershell
+# Put cargo, Python 3, and the FFTW UCRT64 DLLs on PATH. Use the GNU Rust target.
+$env:LIBRARY_PATH = 'C:\msys64\ucrt64\lib'
+$env:Path = 'C:\msys64\ucrt64\bin;' + $env:Path
+$sizes = '7,8,15,16,17,31,32,48,63,64,80,96,127,128,255,256,257,480,512,960,1000,1009,1024,1536,2048,4096,4410,8192,16384,32768,48000,65536,65537,131072,262144,524288,1048576'
+py -3 scripts/fft_range.py --build-baseline 10ed04b --fftw measure --sizes $sizes --trials 4 --rounds 8 --points 1048576 --timeout 1800 --out target/ryzen-real.jsonl
+py -3 scripts/general_fft_study.py real-table target/ryzen-real.jsonl
+py -3 scripts/general_fft_study.py record target/ryzen-general.jsonl
+py -3 scripts/general_fft_study.py verify target/ryzen-general.jsonl --summary
 ```

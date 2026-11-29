@@ -1,0 +1,145 @@
+{
+  "cpu": "AMD Ryzen 7 5825U with Radeon Graphics",
+  "cores": 8,
+  "threads": 16,
+  "cpuid": "AuthenticAMD family 25 model 80 stepping 0",
+  "os": "Windows 11 Pro 26H2 26300.10075",
+  "ac_online": true,
+  "power_scheme": "Balanced (381b4222-f694-41f0-9685-ff5bb260df2e)",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-pc-windows-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "rustflags": "",
+  "benchmark_threads": 1,
+  "realfft": "3.5.0",
+  "rustfft": "6.4.1",
+  "fftw": "3.3.11, MSYS2 UCRT64 3.3.11-2, both DLLs advertise SSE2, AVX, AVX-128-FMA, AVX2, AVX2-128 and AVX512",
+  "fftw_dll_sha256": {
+    "libfftw3-3.dll": "0d600147b2479b83a5f437d3f8033e3607addb1bbd0c95f522d933564a2c7485",
+    "libfftw3f-3.dll": "efeb60b8b91e05f21a278e15d1cc6c27ef58561ab65503c1546b940170760825"
+  },
+  "objdump": "llvm-objdump 21.1.5 (llvm-mingw, optimized build)",
+  "baseline_revision": "10ed04b4111b8b8fabe0edfb8d95e465fdffd11b",
+  "candidate_revision": "4a027c64a95ce93ea9f79699949584251ce53e7c",
+  "assembly_counts": "Static instruction sites over the entire named symbol, excluding linker padding effects on counts. The folded entry contains the 32-, 64- and 128-point branches.",
+  "baseline": {
+    "exe_sha256": "a0175e422d63af1d27651368d5cbb6484b0fbd3b81824796de414030a555a9dc",
+    "symbols": [
+      {
+        "symbol": "fft_research::kernels::f64_native::folded_forward",
+        "start": "0x14032d6f0",
+        "stop": "0x14032ea20",
+        "callsites": {
+          "memset": 1,
+          "<fft_research::kernels::short_real::f32<fft_research::kernels::lanes::arch::F64> as core::ops::function::Fn<([fft_research::kernels::lanes::arch::F64; 32],)>>::call": 1,
+          "<fft_research::kernels::short_real::f16<fft_research::kernels::lanes::arch::F64> as core::ops::function::Fn<([fft_research::kernels::lanes::arch::F64; 16],)>>::call": 1,
+          "<fft_research::kernels::short_real::f8<fft_research::kernels::lanes::arch::F64> as core::ops::function::Fn<([fft_research::kernels::lanes::arch::F64; 8],)>>::call": 1,
+          "core::panicking::panic_fmt": 1,
+          "core::panicking::panic_bounds_check": 2,
+          "core::panicking::panic": 1
+        },
+        "representative_instruction_counts": {
+          "vaddpd": 28,
+          "vmulpd": 24,
+          "vpermpd": 6,
+          "vsubpd": 29,
+          "vunpcklpd": 12
+        }
+      },
+      {
+        "symbol": "<fft_research::kernels::short_real::f16<fft_research::kernels::lanes::arch::F64> as core::ops::function::Fn<([fft_research::kernels::lanes::arch::F64; 16],)>>::call",
+        "start": "0x14039aea0",
+        "stop": "0x14039c710",
+        "callsites": {
+          "core::core_arch::x86::avx::_mm256_add_pd": 25,
+          "core::core_arch::x86::avx::_mm256_sub_pd": 28,
+          "core::core_arch::x86::avx::_mm256_set1_pd": 13,
+          "core::core_arch::x86::avx::_mm256_mul_pd": 10,
+          "core::core_arch::x86::fma::_mm256_fmadd_pd": 5,
+          "core::core_arch::x86::fma::_mm256_fnmadd_pd": 5
+        },
+        "representative_instruction_counts": {}
+      }
+    ]
+  },
+  "candidate": {
+    "exe_sha256": "c66802fdc3cc0ccc722c3a09fa9cc22d82f03be968d9d43517c509e43117513a",
+    "symbols": [
+      {
+        "symbol": "fft_research::kernels::f64_native::folded_forward",
+        "start": "0x140330e20",
+        "stop": "0x1403328b0",
+        "callsites": {
+          "memset": 1,
+          "core::panicking::panic_fmt": 1,
+          "core::panicking::panic": 1,
+          "core::panicking::panic_bounds_check": 3
+        },
+        "representative_instruction_counts": {
+          "vaddpd": 138,
+          "vfmadd231pd": 23,
+          "vfnmadd231pd": 23,
+          "vmulpd": 70,
+          "vpermpd": 6,
+          "vsubpd": 128,
+          "vunpcklpd": 12
+        }
+      },
+      {
+        "symbol": "fft_research::kernels::x86::double",
+        "start": "0x14039e6a0",
+        "stop": "0x1403a3f10",
+        "callsites": {
+          "core::panicking::panic": 1,
+          "core::panicking::panic_bounds_check": 6,
+          "core::panicking::panic_fmt": 1
+        },
+        "representative_instruction_counts": {
+          "vaddpd": 449,
+          "vfmadd231pd": 73,
+          "vfnmadd231pd": 73,
+          "vmulpd": 230,
+          "vperm2f128": 48,
+          "vshufps": 96,
+          "vsubpd": 390,
+          "vunpckhpd": 213,
+          "vunpcklpd": 213
+        }
+      },
+      {
+        "symbol": "fft_research::kernels::x86::single",
+        "start": "0x1403a3f10",
+        "stop": "0x1403a9e30",
+        "callsites": {
+          "core::panicking::panic": 1,
+          "core::panicking::panic_bounds_check": 4,
+          "core::panicking::panic_fmt": 1
+        },
+        "representative_instruction_counts": {
+          "vfmadd231ps": 73,
+          "vfnmadd231ps": 73,
+          "vperm2f128": 48,
+          "vshufps": 382,
+          "vunpckhpd": 48,
+          "vunpcklpd": 48
+        }
+      }
+    ]
+  },
+  "focused_builds": {
+    "ryzen-avx2-f64-repeat.jsonl": {
+      "baseline": "10ed04b4111b8b8fabe0edfb8d95e465fdffd11b",
+      "candidate": "fefd46df8ab2cb600fe1b5937877edc63c66444c"
+    },
+    "ryzen-avx2-output-buffer.jsonl": {
+      "baseline": "fefd46df8ab2cb600fe1b5937877edc63c66444c",
+      "candidate": "4a027c64a95ce93ea9f79699949584251ce53e7c"
+    }
+  },
+  "archives_sha256_lf": {
+    "raw/ryzen-avx2-real.jsonl": "58a00ceb558ed3391db18202c86990280acb84b128265d4ac12708a5e38e4f31",
+    "raw/ryzen-avx2-general.jsonl": "162836423f1fddb12b0a331eb5049cddf993e0a18ab0fdd92dbe8ce635e88c71",
+    "raw/ryzen-avx2-f64-repeat.jsonl": "01cb90a7bd185457ba6211cfa33882bf56943ab73407cd1268fac7aa7eaf4c58",
+    "raw/ryzen-avx2-output-buffer.jsonl": "ace983dc946add9b07d0bda3d353e48bf0e4e6be0394fcc40d525154e3dcf3ad",
+    "ryzen-avx2-comparison.csv": "989bdacbb724dfab62f302c53a3c8462f237d1a8753e0a7916473b63938bfccd"
+  }
+}

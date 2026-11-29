@@ -56,7 +56,7 @@ def executables(a):
         work = Path(temp)
         baseline = work / "source"
         # Extract library sources only. Both builds get the current harness,
-        # Apple adapter and comparator lockfile, including uncommitted edits.
+        # platform adapters and comparator lockfile, including uncommitted edits.
         archive = git("archive", "--format=zip", base_commit, *core)
         with zipfile.ZipFile(io.BytesIO(archive)) as z:
             z.extractall(baseline)
@@ -155,7 +155,9 @@ def main():
     p.add_argument("--bits", choices=("32", "64", "both"), default="both")
     p.add_argument("--direction", choices=("forward", "inverse", "both"), default="both")
     p.add_argument("--fftw", choices=("estimate", "measure"), help="include the specified Windows FFTW planner")
-    p.add_argument("--methods", default="all", help="comma-separated subset of classical,newton8,realfft,vdsp")
+    p.add_argument("--methods", default="all",
+                   help="comma-separated subset of classical,newton8,realfft and the enabled platform controls "
+                        "(vdsp, fftw-estimate or fftw-measure)")
     p.add_argument("--timeout", type=int, default=600, help="maximum seconds per process")
     p.add_argument("--summarize", type=Path, help="print per-process median statistics from existing JSONL")
     a = p.parse_args()
