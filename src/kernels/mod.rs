@@ -16,12 +16,16 @@
     any(target_arch = "aarch64", target_arch = "x86_64")
 ))]
 mod audit;
+#[cfg(all(windows, target_arch = "x86_64"))]
+mod blocked;
 mod columns;
 mod engine;
 mod folded;
 mod length;
 mod mixed_simd;
 mod nd;
+#[cfg(all(windows, target_arch = "x86_64"))]
+mod x86;
 pub use nd::{ComplexNdPlan, ComplexPlan, RealNdPlan, SpectrumOrder};
 mod real;
 mod short_odd;
@@ -98,6 +102,10 @@ pub struct Dispatch<T: Real> {
     packed: unsafe fn(&Core<T>, &mut [T], bool),
 }
 struct Extra<T: Real> {
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    interleaved: RowTransform<T>,
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    transpose: Option<blocked::Transpose<T>>,
     run_128: RowTransform<T>,
     product: BinProduct<T>,
     mixed: MixedMerge<T>,
@@ -116,11 +124,15 @@ pub trait KernelFloat: Real + Into<f64> {
     fn dispatch(cpu: Cpu) -> Dispatch<Self>;
 }
 macro_rules! precision {
-    ($t:ty,$v:ident,$m:ident) => {
+    ($t:ty,$v:ident,$fold:ident,$m:ident,$packed:ident,$pairs:ident,$transpose:expr) => {
         #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
         mod $m {
             use super::*;
             use lanes::arch::$v;
+            #[cfg(all(windows, target_arch = "x86_64"))]
+            type FoldLane = lanes::arch::$fold;
+            #[cfg(not(all(windows, target_arch = "x86_64")))]
+            type FoldLane = $v;
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
             pub(super) unsafe fn run(
@@ -151,6 +163,7 @@ macro_rules! precision {
             ) {
                 engine::run_128::<$v, { <$v as lanes::Lane>::WIDTH }>(core, x, inverse, source);
             }
+            #[cfg(not(all(windows, target_arch = "x86_64")))]
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
             pub(super) unsafe fn bin_pairs(
@@ -219,7 +232,7 @@ macro_rules! precision {
                 y: &mut [Complex<$t>],
                 w: &[[Complex<$t>; 3]],
             ) {
-                folded::forward_rows::<$v>(n, x, y, w);
+                folded::forward_rows::<FoldLane>(n, x, y, w);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -229,7 +242,7 @@ macro_rules! precision {
                 x: &mut [$t],
                 w: &[[Complex<$t>; 3]],
             ) {
-                folded::run::<$v>(n, y, x, w);
+                folded::run::<FoldLane>(n, y, x, w);
             }
             #[cfg_attr(target_arch = "x86_64", target_feature(enable = "avx2,fma"))]
             #[cfg_attr(target_arch = "aarch64", target_feature(enable = "neon"))]
@@ -310,8 +323,15 @@ macro_rules! precision {
                             width: <lanes::arch::$v as lanes::Lane>::WIDTH,
                             run: $m::run,
                             run_tiled: $m::run_tiled,
+                            #[cfg(not(all(windows, target_arch = "x86_64")))]
                             bin_pairs: $m::bin_pairs,
+                            #[cfg(all(windows, target_arch = "x86_64"))]
+                            bin_pairs: x86::$pairs,
                             extra: || Extra {
+                                #[cfg(all(windows, target_arch = "x86_64"))]
+                                interleaved: x86::$packed,
+                                #[cfg(all(windows, target_arch = "x86_64"))]
+                                transpose: $transpose,
                                 run_128: $m::run_128,
                                 product: $m::product,
                                 mixed: $m::mixed,
@@ -338,6 +358,10 @@ macro_rules! precision {
                     run_tiled: engine::run::<lanes::Scalar<Self>>,
                     bin_pairs: real::bin_pairs::<lanes::Scalar<Self>>,
                     extra: || Extra {
+                        #[cfg(all(windows, target_arch = "x86_64"))]
+                        interleaved: engine::run::<lanes::Scalar<Self>>,
+                        #[cfg(all(windows, target_arch = "x86_64"))]
+                        transpose: None,
                         run_128: engine::run::<lanes::Scalar<Self>>,
                         product: real::bin_product::<lanes::Scalar<Self>>,
                         mixed: mixed_simd::merge::<lanes::Scalar<Self>>,
@@ -359,8 +383,16 @@ macro_rules! precision {
         }
     };
 }
-precision!(f32, F32, f32_native);
-precision!(f64, F64, f64_native);
+precision!(f32, F32, F32x4, f32_native, single, pairs32, None);
+precision!(
+    f64,
+    F64,
+    F64,
+    f64_native,
+    double,
+    pairs64,
+    Some(x86::transpose64)
+);
 
 // When sixteen branches remain, two radix-4 passes avoid a wide radix-8
 // butterfly followed by a separate radix-2 pass on the largest block.
@@ -455,6 +487,10 @@ impl<T: KernelFloat> Plan<T> {
             } else {
                 dispatch.run_tiled
             };
+        }
+        #[cfg(all(windows, target_arch = "x86_64"))]
+        if variant == Variant::Fused && dispatch.width > 1 && n >= 8 * dispatch.width {
+            dispatch.run = (dispatch.extra)().interleaved;
         }
         Ok(Self {
             core: Core {

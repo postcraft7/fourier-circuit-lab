@@ -242,7 +242,11 @@ impl<T: KernelFloat> RealPlan<T> {
                 },
             });
         }
-        if (32..=128).contains(&n) && n.is_power_of_two() && (2..=4).contains(&dispatch.width) {
+        if (32..=128).contains(&n)
+            && n.is_power_of_two()
+            && ((2..=4).contains(&dispatch.width)
+                || (cfg!(all(windows, target_arch = "x86_64")) && dispatch.width == 8 && n <= 64))
+        {
             let roots = (1..=n / 8)
                 .map(|q| std::array::from_fn(|i| C::cis(TAU * (q * (i + 1)) as f64 / n as f64)))
                 .collect();

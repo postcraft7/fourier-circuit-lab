@@ -6,6 +6,7 @@ import io
 import itertools
 import json
 import math
+import os
 import platform
 import shutil
 import statistics
@@ -21,12 +22,12 @@ ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK = Path("benchmarks/fft-libraries")
 
 
-def build_example(root, target):
+def build_example(root, target, fftw):
     # Cargo reports the executable path, including .exe and any target triple.
     out = subprocess.check_output(
         ["cargo", "build", "--release", "--locked", "--example", "real_range",
          "--manifest-path", str(root / BENCHMARK / "Cargo.toml"), "--target-dir", str(target),
-         "--message-format=json-render-diagnostics"], cwd=ROOT, encoding="utf-8")
+         "--message-format=json-render-diagnostics", *(["--features", "fftw"] if fftw else [])], cwd=ROOT, encoding="utf-8")
     for line in out.splitlines():
         record = json.loads(line)
         if (record["reason"] == "compiler-artifact" and record["target"]["name"] == "real_range"
@@ -45,7 +46,7 @@ def executables(a):
         return
     core = ["Cargo.toml", "Cargo.lock", "src"]
     shared = [BENCHMARK / "Cargo.toml", BENCHMARK / "Cargo.lock", BENCHMARK / "src/main.rs",
-              BENCHMARK / "examples/real_range.rs", Path("examples/audio_stft/accelerate.rs")]
+              BENCHMARK / "examples/real_range.rs", BENCHMARK / "examples/real_range/fftw.rs", Path("examples/audio_stft/accelerate.rs")]
 
     def git(*args):
         return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=ROOT)
@@ -68,8 +69,8 @@ def executables(a):
                                                      *(path.as_posix() for path in shared))),
                       shared_sha256={path.as_posix(): hashlib.sha256((baseline / path).read_bytes()).hexdigest()
                                      for path in shared})
-        binaries = {"baseline": build_example(baseline, work / "b"),
-                    "candidate": build_example(ROOT, work / "c")}
+        binaries = {"baseline": build_example(baseline, work / "b", a.fftw),
+                    "candidate": build_example(ROOT, work / "c", a.fftw)}
         yield binaries, {"source": source}
 
 
@@ -102,7 +103,7 @@ def summary(path):
 
 def checked_rows(binary, a, trial, sizes, methods, bits, directions):
     command = [str(binary), str(a.min_log2), str(a.max_log2), str(a.rounds),
-               str(a.points), str(trial), a.bits, a.direction, a.methods]
+               str(a.points), str(trial), a.bits, a.direction, ",".join(methods)]
     if a.sizes:
         command.append(a.sizes)
     output = subprocess.check_output(command, text=True, timeout=a.timeout)
@@ -153,6 +154,7 @@ def main():
     p.add_argument("--sizes", help="explicit positive lengths, comma-separated, overriding the exponent range")
     p.add_argument("--bits", choices=("32", "64", "both"), default="both")
     p.add_argument("--direction", choices=("forward", "inverse", "both"), default="both")
+    p.add_argument("--fftw", choices=("estimate", "measure"), help="include the specified Windows FFTW planner")
     p.add_argument("--methods", default="all", help="comma-separated subset of classical,newton8,realfft,vdsp")
     p.add_argument("--timeout", type=int, default=600, help="maximum seconds per process")
     p.add_argument("--summarize", type=Path, help="print per-process median statistics from existing JSONL")
@@ -182,6 +184,10 @@ def main():
     available = ["classical", "newton8", "realfft"]
     if sys.platform == "darwin":
         available.append("vdsp")
+    if a.fftw:
+        if sys.platform != "win32":
+            p.error("--fftw requires Windows and the FFTW import libraries")
+        available.append("fftw-" + a.fftw)
     methods = available if a.methods == "all" else a.methods.split(",")
     if set(methods) - set(available) or len(set(methods)) != len(methods):
         p.error(f"select distinct methods from {','.join(available)}")
@@ -194,6 +200,7 @@ def main():
 def record(a, binaries, metadata, sizes, available, methods, bits, directions):
     manifest = dict(schema=2, suite="real_range", platform=platform.platform(),
                     machine=platform.machine(), available_methods=available,
+                    rustflags=os.environ.get("RUSTFLAGS", ""),
                     cpu=platform.processor(), rustc=subprocess.check_output(["rustc", "-Vv"], text=True).strip(),
                     sha256={name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in binaries.items()},
                     trials=a.trials, rounds=a.rounds, points=a.points,

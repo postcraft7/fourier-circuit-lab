@@ -220,6 +220,82 @@ pub(super) mod arch {
         }
     }
 
+    #[cfg(windows)]
+    pub(in crate::kernels) use windows::{F32x4, MergeLane};
+    #[cfg(windows)]
+    mod windows {
+        use super::*;
+        use crate::kernels::Complex;
+        // Every operand of a merge uses the same lane permutation. Unpacking
+        // inside each 128-bit half is sufficient, including for twiddles.
+        pub(in crate::kernels) trait MergeLane: Lane {
+            unsafe fn read(p: *const Complex<Self::S>) -> Complex<Self>;
+            unsafe fn write(z: Complex<Self>, p: *mut Complex<Self::S>);
+        }
+        macro_rules! merge_lane {
+            ($lane:ident,$t:ty,$w:literal,$load:ident,$store:ident,$lo:expr,$hi:expr,$packlo:ident,$packhi:ident) => {
+                impl MergeLane for $lane {
+                    #[inline(always)]
+                    unsafe fn read(p: *const Complex<$t>) -> Complex<Self> {
+                        unsafe {
+                            let p = p.cast::<$t>();
+                            let (a, b) = ($load(p), $load(p.add($w)));
+                            Complex {
+                                re: Self(($lo)(a, b)),
+                                im: Self(($hi)(a, b)),
+                            }
+                        }
+                    }
+                    #[inline(always)]
+                    unsafe fn write(z: Complex<Self>, p: *mut Complex<$t>) {
+                        unsafe {
+                            let p = p.cast::<$t>();
+                            $store(p, $packlo(z.re.0, z.im.0));
+                            $store(p.add($w), $packhi(z.re.0, z.im.0));
+                        }
+                    }
+                }
+            };
+        }
+        merge_lane!(
+            F64,
+            f64,
+            4,
+            _mm256_loadu_pd,
+            _mm256_storeu_pd,
+            _mm256_unpacklo_pd,
+            _mm256_unpackhi_pd,
+            _mm256_unpacklo_pd,
+            _mm256_unpackhi_pd
+        );
+        merge_lane!(
+            F32,
+            f32,
+            8,
+            _mm256_loadu_ps,
+            _mm256_storeu_ps,
+            _mm256_shuffle_ps::<0x88>,
+            _mm256_shuffle_ps::<0xdd>,
+            _mm256_unpacklo_ps,
+            _mm256_unpackhi_ps
+        );
+
+        // Four real residues per folded row, including single-precision rows.
+        vector!(
+            F32x4,
+            __m128,
+            f32,
+            4,
+            _mm_set1_ps,
+            _mm_loadu_ps,
+            _mm_storeu_ps,
+            _mm_add_ps,
+            _mm_sub_ps,
+            _mm_mul_ps,
+            |s, a, b| _mm_fmadd_ps(a, b, s),
+            |s, a, b| _mm_fnmadd_ps(a, b, s)
+        );
+    }
     vector!(
         F32,
         __m256,
