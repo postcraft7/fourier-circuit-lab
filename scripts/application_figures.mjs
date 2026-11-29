@@ -7,6 +7,7 @@ import { buildPlatformFigures } from "./platform_figures.mjs";
 import { buildTiledPlatformFigures } from "./tiled_platform_figures.mjs";
 import { buildLaunchFigures } from "./launch_figures.mjs";
 import { buildRangeFigures } from "./range_figures.mjs";
+import { buildGeneralFigures } from "./general_figures.mjs";
 
 function buildFigures(audio, work, limits, raw, imageStudy, imageRaw, windowsImageStudy) {
   const out={};
@@ -276,6 +277,14 @@ Object.assign(figures, buildRangeFigures(
   read("results/raw/fft-range-other.jsonl"),
   read("results/raw/fft-range-windows-other.jsonl"),
   JSON.parse(read("results/raw/metal-m4-pro/repeat/measurements.json"))
+));
+Object.assign(figures, buildGeneralFigures(
+  read("results/raw/general-fft-powers.jsonl"),
+  read("results/raw/general-fft-irregular.jsonl"),
+  read("results/raw/ryzen-avx2-real.jsonl"),
+  read("results/general-fft-comparison.csv"),
+  read("results/ryzen-avx2-comparison.csv"),
+  JSON.parse(read("results/raw/ryzen-avx2-environment.json"))
 ));
 for(const [path,content] of Object.entries(figures)){
   const target=join(root,path);
