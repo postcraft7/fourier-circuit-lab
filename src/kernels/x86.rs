@@ -343,41 +343,38 @@ unsafe fn stage<V: MergeLane, const R: usize, const INVERSE: bool>(
 }
 #[inline(always)]
 fn prepare<V: Packed, const NEWTON: bool, const INVERSE: bool>(
-    core: &mut Core<V::S>,
+    work: &mut [Complex<V::S>],
+    offsets: &[usize],
+    roots: &[Complex<V::S>],
     src: &[Complex<V::S>],
 ) -> usize {
-    let n = core.n;
+    let n = work.len();
     // Finish the first merge while each group of bit-reversed destination
     // rows is still hot. Adjacent lanes read adjacent complex input values.
     let radix = if use_radix8(n, 16) { 8 } else { 4 };
     let tile = 16 * radix;
     if n / tile < V::WIDTH {
         for r in (0..n / 16).step_by(V::WIDTH) {
-            leaf_group::<V, NEWTON, INVERSE>(src, &mut core.work, &core.offsets, r);
+            leaf_group::<V, NEWTON, INVERSE>(src, work, offsets, r);
         }
         return 16;
     }
     let stride = n / tile;
     for r in (0..stride).step_by(V::WIDTH) {
         for group in 0..radix {
-            leaf_group::<V, NEWTON, INVERSE>(
-                src,
-                &mut core.work,
-                &core.offsets,
-                r + group * stride,
-            );
+            leaf_group::<V, NEWTON, INVERSE>(src, work, offsets, r + group * stride);
         }
-        let ptr = core.work.as_mut_ptr();
+        let ptr = work.as_mut_ptr();
         for lane in 0..V::WIDTH {
             // The reversed indices of r+lane end in log2(radix) zero bits.
-            let start = 16 * core.offsets[2 * (r + lane)];
+            let start = 16 * offsets[2 * (r + lane)];
             debug_assert!(start + tile <= n);
             unsafe {
                 let p = ptr.add(start);
                 if radix == 8 {
-                    stage::<V::Stage, 8, false>(p, p, &core.roots, tile, 16);
+                    stage::<V::Stage, 8, false>(p, p, roots, tile, 16);
                 } else {
-                    stage::<V::Stage, 4, false>(p, p, &core.roots, tile, 16);
+                    stage::<V::Stage, 4, false>(p, p, roots, tile, 16);
                 }
             }
         }
@@ -396,15 +393,28 @@ fn rows<V: Packed>(
         n.is_power_of_two() && n >= 16 * V::WIDTH && core.roots.len() == n && core.work.len() == n
     );
     for dst in rows.chunks_exact_mut(n) {
-        let src = source.unwrap_or(dst);
-        let mut h = if inverse {
-            prepare::<V, false, true>(core, src)
-        } else if core.algorithm == Algorithm::Newton8 {
-            prepare::<V, true, false>(core, src)
-        } else {
-            prepare::<V, false, false>(core, src)
+        // An immutable source is already disjoint from dst. Build the
+        // bit-reversed leaves in dst and complete every merge there.
+        // In-place callers need scratch until their input has been consumed.
+        let mut h = {
+            let (src, work) = match source {
+                Some(src) => (src, &mut *dst),
+                None => (&*dst, core.work.as_mut_slice()),
+            };
+            if inverse {
+                prepare::<V, false, true>(work, &core.offsets, &core.roots, src)
+            } else if core.algorithm == Algorithm::Newton8 {
+                prepare::<V, true, false>(work, &core.offsets, &core.roots, src)
+            } else {
+                prepare::<V, false, false>(work, &core.offsets, &core.roots, src)
+            }
         };
-        let buf = core.work.as_mut_ptr();
+        let output = dst.as_mut_ptr();
+        let buf = if source.is_some() {
+            output
+        } else {
+            core.work.as_mut_ptr()
+        };
         loop {
             let r = if use_radix8(n, h) {
                 8
@@ -414,9 +424,9 @@ fn rows<V: Packed>(
                 2
             };
             let last = h * r == n;
-            let out = if last { dst.as_mut_ptr() } else { buf };
-            // work, optional source and dst each cover n elements. The last stage
-            // consumes work into disjoint caller output, including inverse scaling.
+            let out = if last { output } else { buf };
+            // Each buffer covers n values. stage loads all branches of a
+            // butterfly before storing, so buf and out may coincide.
             unsafe {
                 match (r, last && inverse) {
                     (8, false) => stage::<V::Stage, 8, false>(buf, out, &core.roots, n, h),
