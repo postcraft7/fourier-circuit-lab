@@ -192,6 +192,12 @@ PR #14では256点WHTの軸順序2,520通りを探索し、同じ計画を2軸�
 
 [生成命令・データ配置](docs/GENERAL_FFT.ja.md#ryzen-windows) · [以前のデータフロー導出](docs/FFT_DATAFLOW.ja.md) · [論文分析](docs/PAPER_ANALYSIS.md) · [再帰の必要条件](docs/LEVEL4_GATE.md)
 
+### 式と分解から見直す上流最適化
+
+`upstream-experiments` 機能に、同値な5点FFT三候補と、任意の互いに素な因子によるGood–Thomas分解を追加しました。省メモリ／一括処理の配置を選べ、厳密な係数検査・独立した数値検査・再現用runnerを備えています。比較では**既存のScalarとAutoを同じ計時順序に含めます**。既定plannerは維持し、新しいLinux EPYC測定は上のMac・Ryzen実機の外部ライブラリ比較と分けて扱います。
+
+[導出・実測・速くならなかった例](docs/UPSTREAM_OPTIMIZATION.ja.md) · [一次資料と証明範囲](docs/UPSTREAM_SOURCES.md)
+
 <a name="roadmap"></a>
 
 ## 次に目指すもの

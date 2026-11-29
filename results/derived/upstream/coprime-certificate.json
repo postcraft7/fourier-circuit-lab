@@ -1,0 +1,1566 @@
+{
+  "arithmetic": "unbounded Python integers and Fraction; no floating point",
+  "cases": [
+    {
+      "coefficient_exponents_verified": 1,
+      "independent_crt_inverse_entries": 2,
+      "input_index_bijection": true,
+      "inverse_normalization": "1",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1,
+      "output_index_bijection": true,
+      "p": 1,
+      "q": 1,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 0,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2,
+        "matched_outer_p_cooley_tukey_sites": 0,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 6,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2,
+          "compact": 2
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": null
+    },
+    {
+      "coefficient_exponents_verified": 169,
+      "independent_crt_inverse_entries": 26,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/13",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 13,
+      "output_index_bijection": true,
+      "p": 1,
+      "q": 13,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 0,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 26,
+        "matched_outer_p_cooley_tukey_sites": 0,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 78,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 26,
+          "compact": 14
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": null
+    },
+    {
+      "coefficient_exponents_verified": 225,
+      "independent_crt_inverse_entries": 30,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/15",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 15,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 5,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 30,
+        "matched_outer_p_cooley_tukey_sites": 10,
+        "net_mixed_sites_removed": 10,
+        "own_logical_complex_payload_elements": 90,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 30,
+          "compact": 18
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 5,
+        "j": 5,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1600,
+      "independent_crt_inverse_entries": 80,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/40",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 40,
+      "output_index_bijection": true,
+      "p": 5,
+      "q": 8,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 0,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 80,
+        "matched_outer_p_cooley_tukey_sites": 32,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 240,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 80,
+          "compact": 45
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 8,
+        "j": 8,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 3969,
+      "independent_crt_inverse_entries": 126,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/63",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 63,
+      "output_index_bijection": true,
+      "p": 7,
+      "q": 9,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 84,
+        "coprime_children_recursive_mixed_sites": 42,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 126,
+        "matched_outer_p_cooley_tukey_sites": 54,
+        "net_mixed_sites_removed": 42,
+        "own_logical_complex_payload_elements": 378,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 126,
+          "compact": 70
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 9,
+        "j": 9,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 9216,
+      "independent_crt_inverse_entries": 192,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/96",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 96,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 32,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 64,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 192,
+        "matched_outer_p_cooley_tukey_sites": 64,
+        "net_mixed_sites_removed": 64,
+        "own_logical_complex_payload_elements": 576,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 192,
+          "compact": 99
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 32,
+        "j": 32,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 14400,
+      "independent_crt_inverse_entries": 240,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/120",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 120,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 40,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 80,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 240,
+        "matched_outer_p_cooley_tukey_sites": 80,
+        "net_mixed_sites_removed": 80,
+        "own_logical_complex_payload_elements": 720,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 240,
+          "compact": 123
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 40,
+        "j": 40,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 14400,
+      "independent_crt_inverse_entries": 240,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/120",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 120,
+      "output_index_bijection": true,
+      "p": 5,
+      "q": 24,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 80,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 240,
+        "matched_outer_p_cooley_tukey_sites": 96,
+        "net_mixed_sites_removed": 80,
+        "own_logical_complex_payload_elements": 720,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 240,
+          "compact": 125
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 24,
+        "j": 24,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 14400,
+      "independent_crt_inverse_entries": 240,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/120",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 120,
+      "output_index_bijection": true,
+      "p": 15,
+      "q": 8,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 80,
+        "coprime_children_recursive_mixed_sites": 80,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 240,
+        "matched_outer_p_cooley_tukey_sites": 112,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 720,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 240,
+          "compact": 135
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 8,
+        "j": 8,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 57600,
+      "independent_crt_inverse_entries": 480,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/240",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 240,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 80,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 160,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 480,
+        "matched_outer_p_cooley_tukey_sites": 160,
+        "net_mixed_sites_removed": 160,
+        "own_logical_complex_payload_elements": 1440,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 480,
+          "compact": 243
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 80,
+        "j": 80,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 57600,
+      "independent_crt_inverse_entries": 480,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/240",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 240,
+      "output_index_bijection": true,
+      "p": 15,
+      "q": 16,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 160,
+        "coprime_children_recursive_mixed_sites": 160,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 480,
+        "matched_outer_p_cooley_tukey_sites": 224,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 1440,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 480,
+          "compact": 255
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 16,
+        "j": 16,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 230400,
+      "independent_crt_inverse_entries": 960,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/480",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 480,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 160,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 704,
+        "coprime_children_recursive_mixed_sites": 384,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 960,
+        "matched_outer_p_cooley_tukey_sites": 320,
+        "net_mixed_sites_removed": 320,
+        "own_logical_complex_payload_elements": 2880,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 960,
+          "compact": 483
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 160,
+        "j": 160,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 230400,
+      "independent_crt_inverse_entries": 960,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/480",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 480,
+      "output_index_bijection": true,
+      "p": 5,
+      "q": 96,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 704,
+        "coprime_children_recursive_mixed_sites": 320,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 960,
+        "matched_outer_p_cooley_tukey_sites": 384,
+        "net_mixed_sites_removed": 384,
+        "own_logical_complex_payload_elements": 2880,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 960,
+          "compact": 485
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 96,
+        "j": 96,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 230400,
+      "independent_crt_inverse_entries": 960,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/480",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 480,
+      "output_index_bijection": true,
+      "p": 15,
+      "q": 32,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 704,
+        "coprime_children_recursive_mixed_sites": 320,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 960,
+        "matched_outer_p_cooley_tukey_sites": 448,
+        "net_mixed_sites_removed": 384,
+        "own_logical_complex_payload_elements": 2880,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 960,
+          "compact": 495
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 32,
+        "j": 32,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 921600,
+      "independent_crt_inverse_entries": 1920,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/960",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 960,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 320,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 1408,
+        "coprime_children_recursive_mixed_sites": 768,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 1920,
+        "matched_outer_p_cooley_tukey_sites": 640,
+        "net_mixed_sites_removed": 640,
+        "own_logical_complex_payload_elements": 5760,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 1920,
+          "compact": 963
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 320,
+        "j": 320,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 921600,
+      "independent_crt_inverse_entries": 1920,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/960",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 960,
+      "output_index_bijection": true,
+      "p": 5,
+      "q": 192,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 1408,
+        "coprime_children_recursive_mixed_sites": 640,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 1920,
+        "matched_outer_p_cooley_tukey_sites": 768,
+        "net_mixed_sites_removed": 768,
+        "own_logical_complex_payload_elements": 5760,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 1920,
+          "compact": 965
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 192,
+        "j": 192,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 921600,
+      "independent_crt_inverse_entries": 1920,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/960",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 960,
+      "output_index_bijection": true,
+      "p": 15,
+      "q": 64,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 1408,
+        "coprime_children_recursive_mixed_sites": 640,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 1920,
+        "matched_outer_p_cooley_tukey_sites": 896,
+        "net_mixed_sites_removed": 768,
+        "own_logical_complex_payload_elements": 5760,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 1920,
+          "compact": 975
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 64,
+        "j": 64,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1016064,
+      "independent_crt_inverse_entries": 2016,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/1008",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1008,
+      "output_index_bijection": true,
+      "p": 7,
+      "q": 144,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 2208,
+        "coprime_children_recursive_mixed_sites": 672,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2016,
+        "matched_outer_p_cooley_tukey_sites": 864,
+        "net_mixed_sites_removed": 1536,
+        "own_logical_complex_payload_elements": 6048,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2016,
+          "compact": 1015
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 144,
+        "j": 144,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1016064,
+      "independent_crt_inverse_entries": 2016,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/1008",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1008,
+      "output_index_bijection": true,
+      "p": 9,
+      "q": 112,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 2208,
+        "coprime_children_recursive_mixed_sites": 1536,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2016,
+        "matched_outer_p_cooley_tukey_sites": 896,
+        "net_mixed_sites_removed": 672,
+        "own_logical_complex_payload_elements": 6048,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2016,
+          "compact": 1017
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 112,
+        "j": 112,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1016064,
+      "independent_crt_inverse_entries": 2016,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/1008",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1008,
+      "output_index_bijection": true,
+      "p": 16,
+      "q": 63,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 2208,
+        "coprime_children_recursive_mixed_sites": 1344,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2016,
+        "matched_outer_p_cooley_tukey_sites": 945,
+        "net_mixed_sites_removed": 864,
+        "own_logical_complex_payload_elements": 6048,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2016,
+          "compact": 1024
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 63,
+        "j": 63,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 23040000,
+      "independent_crt_inverse_entries": 9600,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/4800",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 4800,
+      "output_index_bijection": true,
+      "p": 3,
+      "q": 1600,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10880,
+        "coprime_children_recursive_mixed_sites": 7680,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 9600,
+        "matched_outer_p_cooley_tukey_sites": 3200,
+        "net_mixed_sites_removed": 3200,
+        "own_logical_complex_payload_elements": 28800,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 9600,
+          "compact": 4803
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 1600,
+        "j": 1600,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 23040000,
+      "independent_crt_inverse_entries": 9600,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/4800",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 4800,
+      "output_index_bijection": true,
+      "p": 25,
+      "q": 192,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10880,
+        "coprime_children_recursive_mixed_sites": 7040,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 9600,
+        "matched_outer_p_cooley_tukey_sites": 4608,
+        "net_mixed_sites_removed": 3840,
+        "own_logical_complex_payload_elements": 28800,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 9600,
+          "compact": 4825
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 192,
+        "j": 192,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 23040000,
+      "independent_crt_inverse_entries": 9600,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/4800",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 4800,
+      "output_index_bijection": true,
+      "p": 75,
+      "q": 64,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10880,
+        "coprime_children_recursive_mixed_sites": 7040,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 9600,
+        "matched_outer_p_cooley_tukey_sites": 4736,
+        "net_mixed_sites_removed": 3840,
+        "own_logical_complex_payload_elements": 28800,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 9600,
+          "compact": 4875
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 64,
+        "j": 64,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 169,
+      "independent_crt_inverse_entries": 26,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/13",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 13,
+      "output_index_bijection": true,
+      "p": 13,
+      "q": 1,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 0,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 26,
+        "matched_outer_p_cooley_tukey_sites": 12,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 78,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 26,
+          "compact": 26
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": null
+    },
+    {
+      "coefficient_exponents_verified": 225,
+      "independent_crt_inverse_entries": 30,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/15",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 15,
+      "output_index_bijection": true,
+      "p": 5,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 30,
+        "matched_outer_p_cooley_tukey_sites": 12,
+        "net_mixed_sites_removed": 10,
+        "own_logical_complex_payload_elements": 90,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 30,
+          "compact": 20
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1600,
+      "independent_crt_inverse_entries": 80,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/40",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 40,
+      "output_index_bijection": true,
+      "p": 8,
+      "q": 5,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 0,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 80,
+        "matched_outer_p_cooley_tukey_sites": 35,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 240,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 80,
+          "compact": 48
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 5,
+        "j": 5,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 3969,
+      "independent_crt_inverse_entries": 126,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/63",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 63,
+      "output_index_bijection": true,
+      "p": 9,
+      "q": 7,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 84,
+        "coprime_children_recursive_mixed_sites": 42,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 126,
+        "matched_outer_p_cooley_tukey_sites": 56,
+        "net_mixed_sites_removed": 42,
+        "own_logical_complex_payload_elements": 378,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 126,
+          "compact": 72
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 7,
+        "j": 7,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 9216,
+      "independent_crt_inverse_entries": 192,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/96",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 96,
+      "output_index_bijection": true,
+      "p": 32,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 64,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 192,
+        "matched_outer_p_cooley_tukey_sites": 93,
+        "net_mixed_sites_removed": 64,
+        "own_logical_complex_payload_elements": 576,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 192,
+          "compact": 128
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 14400,
+      "independent_crt_inverse_entries": 240,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/120",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 120,
+      "output_index_bijection": true,
+      "p": 40,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 80,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 240,
+        "matched_outer_p_cooley_tukey_sites": 117,
+        "net_mixed_sites_removed": 80,
+        "own_logical_complex_payload_elements": 720,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 240,
+          "compact": 160
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 14400,
+      "independent_crt_inverse_entries": 240,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/120",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 120,
+      "output_index_bijection": true,
+      "p": 24,
+      "q": 5,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 80,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 240,
+        "matched_outer_p_cooley_tukey_sites": 115,
+        "net_mixed_sites_removed": 80,
+        "own_logical_complex_payload_elements": 720,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 240,
+          "compact": 144
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 5,
+        "j": 5,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 14400,
+      "independent_crt_inverse_entries": 240,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/120",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 120,
+      "output_index_bijection": true,
+      "p": 8,
+      "q": 15,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 80,
+        "coprime_children_recursive_mixed_sites": 80,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 240,
+        "matched_outer_p_cooley_tukey_sites": 105,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 720,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 240,
+          "compact": 128
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 15,
+        "j": 15,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 57600,
+      "independent_crt_inverse_entries": 480,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/240",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 240,
+      "output_index_bijection": true,
+      "p": 80,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 160,
+        "coprime_children_recursive_mixed_sites": 0,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 480,
+        "matched_outer_p_cooley_tukey_sites": 237,
+        "net_mixed_sites_removed": 160,
+        "own_logical_complex_payload_elements": 1440,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 480,
+          "compact": 320
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 57600,
+      "independent_crt_inverse_entries": 480,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/240",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 240,
+      "output_index_bijection": true,
+      "p": 16,
+      "q": 15,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 160,
+        "coprime_children_recursive_mixed_sites": 160,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 480,
+        "matched_outer_p_cooley_tukey_sites": 225,
+        "net_mixed_sites_removed": 0,
+        "own_logical_complex_payload_elements": 1440,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 480,
+          "compact": 256
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 15,
+        "j": 15,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 230400,
+      "independent_crt_inverse_entries": 960,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/480",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 480,
+      "output_index_bijection": true,
+      "p": 160,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 704,
+        "coprime_children_recursive_mixed_sites": 384,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 960,
+        "matched_outer_p_cooley_tukey_sites": 477,
+        "net_mixed_sites_removed": 320,
+        "own_logical_complex_payload_elements": 2880,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 960,
+          "compact": 640
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 230400,
+      "independent_crt_inverse_entries": 960,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/480",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 480,
+      "output_index_bijection": true,
+      "p": 96,
+      "q": 5,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 704,
+        "coprime_children_recursive_mixed_sites": 320,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 960,
+        "matched_outer_p_cooley_tukey_sites": 475,
+        "net_mixed_sites_removed": 384,
+        "own_logical_complex_payload_elements": 2880,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 960,
+          "compact": 576
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 5,
+        "j": 5,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 230400,
+      "independent_crt_inverse_entries": 960,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/480",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 480,
+      "output_index_bijection": true,
+      "p": 32,
+      "q": 15,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 704,
+        "coprime_children_recursive_mixed_sites": 320,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 960,
+        "matched_outer_p_cooley_tukey_sites": 465,
+        "net_mixed_sites_removed": 384,
+        "own_logical_complex_payload_elements": 2880,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 960,
+          "compact": 512
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 15,
+        "j": 15,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 921600,
+      "independent_crt_inverse_entries": 1920,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/960",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 960,
+      "output_index_bijection": true,
+      "p": 320,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 1408,
+        "coprime_children_recursive_mixed_sites": 768,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 1920,
+        "matched_outer_p_cooley_tukey_sites": 957,
+        "net_mixed_sites_removed": 640,
+        "own_logical_complex_payload_elements": 5760,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 1920,
+          "compact": 1280
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 921600,
+      "independent_crt_inverse_entries": 1920,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/960",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 960,
+      "output_index_bijection": true,
+      "p": 192,
+      "q": 5,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 1408,
+        "coprime_children_recursive_mixed_sites": 640,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 1920,
+        "matched_outer_p_cooley_tukey_sites": 955,
+        "net_mixed_sites_removed": 768,
+        "own_logical_complex_payload_elements": 5760,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 1920,
+          "compact": 1152
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 5,
+        "j": 5,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 921600,
+      "independent_crt_inverse_entries": 1920,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/960",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 960,
+      "output_index_bijection": true,
+      "p": 64,
+      "q": 15,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 1408,
+        "coprime_children_recursive_mixed_sites": 640,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 1920,
+        "matched_outer_p_cooley_tukey_sites": 945,
+        "net_mixed_sites_removed": 768,
+        "own_logical_complex_payload_elements": 5760,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 1920,
+          "compact": 1024
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 15,
+        "j": 15,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1016064,
+      "independent_crt_inverse_entries": 2016,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/1008",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1008,
+      "output_index_bijection": true,
+      "p": 144,
+      "q": 7,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 2208,
+        "coprime_children_recursive_mixed_sites": 672,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2016,
+        "matched_outer_p_cooley_tukey_sites": 1001,
+        "net_mixed_sites_removed": 1536,
+        "own_logical_complex_payload_elements": 6048,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2016,
+          "compact": 1152
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 7,
+        "j": 7,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1016064,
+      "independent_crt_inverse_entries": 2016,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/1008",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1008,
+      "output_index_bijection": true,
+      "p": 112,
+      "q": 9,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 2208,
+        "coprime_children_recursive_mixed_sites": 1536,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2016,
+        "matched_outer_p_cooley_tukey_sites": 999,
+        "net_mixed_sites_removed": 672,
+        "own_logical_complex_payload_elements": 6048,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2016,
+          "compact": 1120
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 9,
+        "j": 9,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 1016064,
+      "independent_crt_inverse_entries": 2016,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/1008",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 1008,
+      "output_index_bijection": true,
+      "p": 63,
+      "q": 16,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 2208,
+        "coprime_children_recursive_mixed_sites": 1344,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 2016,
+        "matched_outer_p_cooley_tukey_sites": 992,
+        "net_mixed_sites_removed": 864,
+        "own_logical_complex_payload_elements": 6048,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 2016,
+          "compact": 1071
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 16,
+        "j": 16,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 23040000,
+      "independent_crt_inverse_entries": 9600,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/4800",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 4800,
+      "output_index_bijection": true,
+      "p": 1600,
+      "q": 3,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10880,
+        "coprime_children_recursive_mixed_sites": 7680,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 9600,
+        "matched_outer_p_cooley_tukey_sites": 4797,
+        "net_mixed_sites_removed": 3200,
+        "own_logical_complex_payload_elements": 28800,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 9600,
+          "compact": 6400
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 3,
+        "j": 3,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 23040000,
+      "independent_crt_inverse_entries": 9600,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/4800",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 4800,
+      "output_index_bijection": true,
+      "p": 192,
+      "q": 25,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10880,
+        "coprime_children_recursive_mixed_sites": 7040,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 9600,
+        "matched_outer_p_cooley_tukey_sites": 4775,
+        "net_mixed_sites_removed": 3840,
+        "own_logical_complex_payload_elements": 28800,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 9600,
+          "compact": 4992
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 25,
+        "j": 25,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    },
+    {
+      "coefficient_exponents_verified": 23040000,
+      "independent_crt_inverse_entries": 9600,
+      "input_index_bijection": true,
+      "inverse_normalization": "1/4800",
+      "inverse_phase": "same congruence with both exponents negated",
+      "n": 4800,
+      "output_index_bijection": true,
+      "p": 64,
+      "q": 75,
+      "structural_cost": {
+        "baseline_recursive_mixed_sites": 10880,
+        "coprime_children_recursive_mixed_sites": 7040,
+        "coprime_outer_sites": 0,
+        "index_map_usize_elements": 9600,
+        "matched_outer_p_cooley_tukey_sites": 4725,
+        "net_mixed_sites_removed": 3840,
+        "own_logical_complex_payload_elements": 28800,
+        "own_workspace_complex_elements_by_layout": {
+          "batched": 9600,
+          "compact": 4864
+        },
+        "payload_scope": "gather + column gather + output scatter; excludes children and index loads"
+      },
+      "wrong_row_major_output_counterexample": {
+        "direct_exponent": 75,
+        "j": 75,
+        "k": 1,
+        "r": 1,
+        "s": 0,
+        "separated_exponent": 0
+      }
+    }
+  ],
+  "cost_model": {
+    "counted": "recursive Mixed::merge cross-factor complex-product sites",
+    "excluded": "power-of-two internals, fixed-codelet arithmetic, and convolution fallback",
+    "fixed_coprime_leaves": [
+      3,
+      5,
+      6,
+      10,
+      12,
+      20,
+      24,
+      40,
+      48,
+      80
+    ],
+    "includes": "unity and special roots; not real multiplies, FMAs, or CPU instructions",
+    "mixed_radix_priority": [
+      3,
+      5,
+      7,
+      2
+    ],
+    "source_sha256": {
+      "src/kernels/columns.rs": "31e3ccbbeebe91a009db61ccaba082460f9048ae9d46bc0749317c5c10358dc3",
+      "src/kernels/length.rs": "2ac0b4ea81a385abad6669926e7409f0eb245bc0a396b411abd9763d772b712b"
+    }
+  },
+  "input_map": "input_index[r*q+s] = (q*r+p*s) mod N",
+  "noncoprime_negative_controls": [
+    {
+      "collision": {
+        "first_pair": [
+          0,
+          2
+        ],
+        "j": 8,
+        "second_pair": [
+          1,
+          0
+        ]
+      },
+      "gcd": 4,
+      "n": 32,
+      "p": 4,
+      "q": 8,
+      "unique_input_indices": 8
+    },
+    {
+      "collision": {
+        "first_pair": [
+          0,
+          5
+        ],
+        "j": 30,
+        "second_pair": [
+          3,
+          0
+        ]
+      },
+      "gcd": 2,
+      "n": 60,
+      "p": 6,
+      "q": 10,
+      "unique_input_indices": 30
+    },
+    {
+      "collision": {
+        "first_pair": [
+          0,
+          3
+        ],
+        "j": 9,
+        "second_pair": [
+          1,
+          0
+        ]
+      },
+      "gcd": 3,
+      "n": 27,
+      "p": 3,
+      "q": 9,
+      "unique_input_indices": 9
+    }
+  ],
+  "not_verified": [
+    "Lean kernel",
+    "compiled Rust implementation",
+    "IEEE-754 error bounds"
+  ],
+  "ordered_factor_pairs": 45,
+  "output_map": "output_index[(k mod q)*p+(k mod p)] = k",
+  "phase_identity": "j*k = q*r*(k mod p)+p*s*(k mod q) (mod N)",
+  "schema": "coprime-exact-certificate-v1",
+  "scope": "listed finite index maps and all N^2 root-exponent coefficients",
+  "total_coefficient_exponents_verified": 151595543,
+  "total_crt_inverse_entries": 91246,
+  "wrong_output_negative_controls_detected": 42
+}

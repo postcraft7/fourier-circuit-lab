@@ -1,2 +1,6 @@
 # Recorded source and result digests require consistent text bytes.
 * text=auto eol=lf
+
+# Keep the upstream study's reproducible evidence available but collapsed in PRs.
+results/raw/upstream-epyc-20261129/** linguist-generated=true
+results/derived/upstream/** linguist-generated=true

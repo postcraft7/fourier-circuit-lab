@@ -6,11 +6,13 @@ Native real-transform sweeps now cover 37 lengths on both CPUs (Mac #15, Ryzen #
 
 | Priority | Experiment | Acceptance or stop condition |
 |---|---|---|
+| P0 | Reproduce the opt-in [upstream algebra/decomposition study](UPSTREAM_OPTIMIZATION.md) on Mac and Ryzen; test codelet savings inside complete mixed-radix transforms | Choose both candidate and strongest existing Scalar/Auto control on separate selection samples, then validate; include memory, accuracy and the full I/O contract |
 | P0 | Optimize Ryzen irregular lengths and complex FFT/IFFT, and Mac large f32; preserve the measured power-of-two wins | Same I/O contract and comparable optimization; fresh processes and rotated order; median, p99, cold cost, storage and accuracy |
 | P0 | Profile generated instructions, permutations, cache traffic, plan creation, cold working sets and varying batch sizes on both architectures | Separate logical data movement from measured counters; do not invent unavailable metrics |
 | P1 | Extend the measured fixed/tuned WHT comparison to other CPUs and batch sizes; assess amortization | Same arithmetic and exact results; independent validation inputs and hardware; check p99 and storage |
 | P2 | Extend prepared convolution and streaming STFT to additional workloads | Compare the complete operation at matched accuracy, boundaries and output layout |
-| P2 | Circuit IR, constant/common-subexpression reduction, mixed-radix scheduling, automated code generation, larger exact DFT and recursion | Report rediscovered known FFTs; separate paper-specific savings from ordinary optimization; account for setup, coefficients, padding and accuracy |
+| P1 | Extend the exact codelet DAG into candidate generation, constant/common-subexpression reduction and scheduling | Keep source/IR correspondence explicit; compare arithmetic, dependency depth, storage, accuracy and measured execution rather than multiplication count alone |
+| P2 | Larger exact DFT and saving recursion | Report rediscovered known FFTs; separate paper-specific savings from ordinary optimization; account for setup, coefficients, padding and accuracy |
 | P2 | Real device I/O, multi-core, power and long-duration behavior | Measure on hardware before claiming latency, capacity or energy savings |
 
 ## Why more efficient implementations matter
