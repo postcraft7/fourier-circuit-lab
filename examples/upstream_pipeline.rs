@@ -4,7 +4,7 @@ mod allocations;
 
 use fft_research::kernels::{
     Algorithm, Complex as C, ComplexPlan, Cpu, RealPlan,
-    coprime_experiment::{CoprimeFilter, CoprimeLayout, CoprimePlan},
+    coprime_experiment::{CoprimeFilter, CoprimeLayout, CoprimePlan, has_in_place_columns},
     radix5_experiment::{Radix5Float, Radix5Variant},
 };
 use std::{hint::black_box, time::Instant};
@@ -218,7 +218,11 @@ fn complex<T: Precision>(trial: usize, n: usize, inverse: bool) {
                 for (layout, suffix) in [
                     (CoprimeLayout::Batched, "batched"),
                     (CoprimeLayout::Compact, "compact"),
+                    (CoprimeLayout::InPlaceColumns, "columns"),
                 ] {
+                    if layout == CoprimeLayout::InPlaceColumns && !has_in_place_columns(a) {
+                        continue;
+                    }
                     let name = format!("gt_{a}x{b}_{suffix}");
                     let t = Instant::now();
                     let mut plan =
@@ -381,15 +385,17 @@ fn filter<T: Precision>(trial: usize, a: usize, b: usize) {
             CoprimePlan::with_layout(a, b, Algorithm::Newton8, cpu, CoprimeLayout::Batched)
                 .unwrap()
         );
-        let t = Instant::now();
-        let mut internal = CoprimeFilter::new(a, b, &h, Algorithm::Newton8, cpu).unwrap();
-        methods.push(method(
-            "gt_internal",
-            label,
-            internal.heap_bytes(),
-            t,
-            move |y| internal.apply(black_box(x), y),
-        ));
+        for (layout, name) in [
+            (CoprimeLayout::Batched, "gt_internal"),
+            (CoprimeLayout::InPlaceColumns, "gt_columns"),
+        ] {
+            let t = Instant::now();
+            let mut plan =
+                CoprimeFilter::with_layout(a, b, &h, Algorithm::Newton8, cpu, layout).unwrap();
+            methods.push(method(name, label, plan.heap_bytes(), t, move |y| {
+                plan.apply(black_box(x), y)
+            }));
+        }
     }
     measure(
         Case {

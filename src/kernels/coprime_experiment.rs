@@ -9,7 +9,7 @@
 //! normalized inverse factors contribute `(1/P)(1/Q) = 1/N`.
 //!
 //! This is a known prime-factor algorithm, not a new asymptotic bound. The
-//! constituent transforms still use the ordinary planner. Removing twiddles
+//! Row transforms use the ordinary planner; the column schedule is explicit. Removing twiddles
 //! trades arithmetic for two precomputed index maps and explicit gathers;
 //! the ordered factor pair is deliberately exposed for measurement.
 
@@ -22,6 +22,13 @@ pub enum CoprimeLayout {
     Compact,
     /// Materialize all columns as consecutive rows and transform them in a batch.
     Batched,
+    /// Run a supported short FFT across adjacent columns in the row workspace.
+    InPlaceColumns,
+}
+
+/// Outer factors with a column codelet for the single-buffer layout.
+pub fn has_in_place_columns(first: usize) -> bool {
+    first == 7 || super::columns::coprime_length(first)
 }
 
 /// Structural quantities for this decomposition only, excluding its children.
@@ -38,15 +45,15 @@ pub struct CoprimeMetrics {
     pub matched_outer_twiddle_sites: usize,
     /// This decomposition applies no twiddles between its two factors.
     pub cross_factor_twiddle_sites: usize,
-    /// Read/write payload of input gather, column gather and output scatter:
-    /// `6*N*sizeof(Complex<T>)`. Excludes child FFT traffic and index-map loads;
-    /// this is logical traffic, not observed cache or DRAM traffic.
+    /// Logical bytes copied by the input/output permutations and any column
+    /// transpose. Excludes FFT loads/stores and index-map loads.
     pub permutation_payload_bytes: usize,
-    /// Numerical workspace owned here: N+P values (Compact) or 2N (Batched).
+    /// Numerical workspace in complex values: N+P (Compact), 2N (Batched),
+    /// or N (InPlaceColumns).
     pub own_workspace_bytes: usize,
     /// Two N-element usize maps, included in the plan's `heap_bytes()`.
     pub index_bytes: usize,
-    /// Numerical/index storage reported by the two ordinary child plans.
+    /// Retained storage reported by the child plans. In-place columns have no child heap.
     pub child_heap_bytes: usize,
 }
 
@@ -60,11 +67,51 @@ pub struct CoprimePlan<T: KernelFloat> {
     second: usize,
     layout: CoprimeLayout,
     rows: ComplexPlan<T>,
-    columns: ComplexPlan<T>,
+    columns: Columns<T>,
     work: Vec<Complex<T>>,
-    column: Vec<Complex<T>>,
     input_index: Vec<usize>,
     output_index: Vec<usize>,
+}
+
+#[allow(
+    clippy::large_enum_variant,
+    reason = "The buffered controls keep their child inline so their heap size and access path match the original measurement."
+)]
+enum Columns<T: KernelFloat> {
+    Buffered {
+        plan: ComplexPlan<T>,
+        buffer: Vec<Complex<T>>,
+    },
+    InPlace(super::CoprimeColumns<T>),
+}
+
+impl<T: KernelFloat> Columns<T> {
+    // The fixed filter also consumes this internal spectrum directly.
+    fn transform_all<'a>(
+        &'a mut self,
+        work: &'a mut [Complex<T>],
+        p: usize,
+        q: usize,
+        inv: bool,
+    ) -> &'a mut [Complex<T>] {
+        match self {
+            Self::InPlace(run) => {
+                // Selected by T::dispatch for this CPU and a supported outer factor.
+                unsafe { run(p, q, None, work, inv) };
+                work
+            }
+            Self::Buffered { plan, buffer } => {
+                debug_assert_eq!(buffer.len(), work.len());
+                for (b, column) in buffer.chunks_exact_mut(p).enumerate() {
+                    for (a, z) in column.iter_mut().enumerate() {
+                        *z = work[a * q + b];
+                    }
+                }
+                plan.transform(buffer, inv);
+                buffer
+            }
+        }
+    }
 }
 
 fn gcd(mut a: usize, mut b: usize) -> usize {
@@ -106,8 +153,24 @@ impl<T: KernelFloat> CoprimePlan<T> {
         n.checked_mul(6)
             .and_then(|v| v.checked_mul(size_of::<Complex<T>>()))
             .ok_or("coprime FFT traffic accounting overflows")?;
+        let columns = match layout {
+            CoprimeLayout::InPlaceColumns if has_in_place_columns(first) => {
+                Columns::InPlace((T::dispatch(cpu).extra)().coprime)
+            }
+            CoprimeLayout::InPlaceColumns => return Err("no in-place column FFT for this factor"),
+            CoprimeLayout::Compact | CoprimeLayout::Batched => {
+                let len = if layout == CoprimeLayout::Compact {
+                    first
+                } else {
+                    n
+                };
+                Columns::Buffered {
+                    plan: ComplexPlan::new(first, alg, cpu)?,
+                    buffer: vec![Complex::default(); len],
+                }
+            }
+        };
         let rows = ComplexPlan::new(second, alg, cpu)?;
-        let columns = ComplexPlan::new(first, alg, cpu)?;
         let mut input_index = vec![0; n];
         for a in 0..first {
             for b in 0..second {
@@ -119,7 +182,13 @@ impl<T: KernelFloat> CoprimePlan<T> {
         // inverses and overflow-prone CRT products; gcd(P,Q)=1 makes it bijective.
         let mut output_index = vec![0; n];
         for k in 0..n {
-            output_index[(k % second) * first + k % first] = k;
+            let (a, b) = (k % first, k % second);
+            let slot = if layout == CoprimeLayout::InPlaceColumns {
+                a * second + b
+            } else {
+                b * first + a
+            };
+            output_index[slot] = k;
         }
         Ok(Self {
             first,
@@ -128,13 +197,6 @@ impl<T: KernelFloat> CoprimePlan<T> {
             rows,
             columns,
             work: vec![Complex::default(); n],
-            column: vec![
-                Complex::default();
-                match layout {
-                    CoprimeLayout::Compact => first,
-                    CoprimeLayout::Batched => n,
-                }
-            ],
             input_index,
             output_index,
         })
@@ -164,18 +226,23 @@ impl<T: KernelFloat> CoprimePlan<T> {
     }
 
     pub fn metrics(&self) -> CoprimeMetrics {
+        let (column_workspace, column_heap, copies) = match &self.columns {
+            Columns::Buffered { plan, buffer } => {
+                (size_of_val(buffer.as_slice()), plan.heap_bytes(), 3)
+            }
+            Columns::InPlace(_) => (0, 0, 2),
+        };
         CoprimeMetrics {
             layout: self.layout,
             first_factor: self.first,
             second_factor: self.second,
             matched_outer_twiddle_sites: (self.first - 1) * self.second,
             cross_factor_twiddle_sites: 0,
-            permutation_payload_bytes: 6 * self.len() * size_of::<Complex<T>>(),
-            own_workspace_bytes: size_of_val(self.work.as_slice())
-                + size_of_val(self.column.as_slice()),
+            permutation_payload_bytes: 2 * copies * self.len() * size_of::<Complex<T>>(),
+            own_workspace_bytes: size_of_val(self.work.as_slice()) + column_workspace,
             index_bytes: size_of_val(self.input_index.as_slice())
                 + size_of_val(self.output_index.as_slice()),
-            child_heap_bytes: self.rows.heap_bytes() + self.columns.heap_bytes(),
+            child_heap_bytes: self.rows.heap_bytes() + column_heap,
         }
     }
 
@@ -196,33 +263,28 @@ impl<T: KernelFloat> CoprimePlan<T> {
         self.rows.transform(&mut self.work, inverse);
     }
 
-    fn transform_columns(&mut self, inverse: bool) {
-        for (b, column) in self.column.chunks_exact_mut(self.first).enumerate() {
-            for (a, z) in column.iter_mut().enumerate() {
-                *z = self.work[a * self.second + b];
-            }
-        }
-        self.columns.transform(&mut self.column, inverse);
-    }
-
     fn apply<const INVERSE: bool>(&mut self, input: &[Complex<T>], output: &mut [Complex<T>]) {
         assert_eq!(input.len(), self.len(), "wrong coprime FFT input length");
         assert_eq!(output.len(), self.len(), "wrong coprime FFT output length");
         self.transform_rows(input, INVERSE);
-        if self.layout == CoprimeLayout::Batched {
-            self.transform_columns(INVERSE);
-            for (&z, &k) in self.column.iter().zip(&self.output_index) {
+        if self.layout != CoprimeLayout::Compact {
+            let bins = self
+                .columns
+                .transform_all(&mut self.work, self.first, self.second, INVERSE);
+            for (&z, &k) in bins.iter().zip(&self.output_index) {
                 output[k] = z;
             }
             return;
         }
+        let Columns::Buffered { plan, buffer } = &mut self.columns else {
+            unreachable!("compact layout has one column buffer")
+        };
         for b in 0..self.second {
-            for (a, z) in self.column.iter_mut().enumerate() {
+            for (a, z) in buffer.iter_mut().enumerate() {
                 *z = self.work[a * self.second + b];
             }
-            self.columns.transform(&mut self.column, INVERSE);
-            for (&z, &k) in self
-                .column
+            plan.transform(buffer, INVERSE);
+            for (&z, &k) in buffer
                 .iter()
                 .zip(&self.output_index[b * self.first..(b + 1) * self.first])
             {
@@ -246,15 +308,32 @@ impl<T: KernelFloat> CoprimeFilter<T> {
         alg: Algorithm,
         cpu: Cpu,
     ) -> Result<Self, &'static str> {
+        Self::with_layout(first, second, kernel, alg, cpu, CoprimeLayout::Batched)
+    }
+
+    /// Prepare a filter using either complete internal spectrum layout.
+    pub fn with_layout(
+        first: usize,
+        second: usize,
+        kernel: &[Complex<T>],
+        alg: Algorithm,
+        cpu: Cpu,
+        layout: CoprimeLayout,
+    ) -> Result<Self, &'static str> {
         if first.checked_mul(second) != Some(kernel.len()) {
             return Err("filter length must equal the product of its factors");
         }
-        let mut plan = CoprimePlan::with_layout(first, second, alg, cpu, CoprimeLayout::Batched)?;
+        if layout == CoprimeLayout::Compact {
+            return Err("prepared filter requires a complete internal spectrum");
+        }
+        let mut plan = CoprimePlan::with_layout(first, second, alg, cpu, layout)?;
         // Neither the filter response nor the working spectrum leaves CRT order.
         plan.output_index = Vec::new();
         plan.transform_rows(kernel, false);
-        plan.transform_columns(false);
-        let response = plan.column.clone();
+        let response = plan
+            .columns
+            .transform_all(&mut plan.work, first, second, false)
+            .to_vec();
         Ok(Self { plan, response })
     }
 
@@ -267,8 +346,10 @@ impl<T: KernelFloat> CoprimeFilter<T> {
         assert_eq!(input.len(), p.len());
         assert_eq!(out.len(), p.len());
         p.transform_rows(input, false);
-        p.transform_columns(false);
-        for (z, w) in p.column.iter_mut().zip(&self.response) {
+        let bins = p
+            .columns
+            .transform_all(&mut p.work, p.first, p.second, false);
+        for (z, w) in bins.iter_mut().zip(&self.response) {
             *z = Complex {
                 re: z.re * w.re - z.im * w.im,
                 im: z.re * w.im + z.im * w.re,
@@ -276,10 +357,15 @@ impl<T: KernelFloat> CoprimeFilter<T> {
         }
         // Invert the column and row transforms in reverse order. Each child
         // scales its own axis, giving 1/(first*second) exactly once.
-        p.columns.transform(&mut p.column, true);
-        for (b, column) in p.column.chunks_exact(p.first).enumerate() {
-            for (a, &z) in column.iter().enumerate() {
-                p.work[a * p.second + b] = z;
+        match &mut p.columns {
+            Columns::InPlace(run) => unsafe { run(p.first, p.second, None, &mut p.work, true) },
+            Columns::Buffered { plan, buffer } => {
+                plan.transform(buffer, true);
+                for (b, column) in buffer.chunks_exact(p.first).enumerate() {
+                    for (a, &z) in column.iter().enumerate() {
+                        p.work[a * p.second + b] = z;
+                    }
+                }
             }
         }
         p.rows.transform(&mut p.work, true);
@@ -305,6 +391,19 @@ mod tests {
                 let mut sorted = map.clone();
                 sorted.sort_unstable();
                 assert_eq!(sorted, (0..n).collect::<Vec<_>>());
+            }
+            if has_in_place_columns(p) {
+                let columns = CoprimePlan::<f64>::with_layout(
+                    p,
+                    q,
+                    Algorithm::Classical,
+                    Cpu::Scalar,
+                    CoprimeLayout::InPlaceColumns,
+                )
+                .unwrap();
+                for k in 0..n {
+                    assert_eq!(columns.output_index[(k % p) * q + k % q], k);
+                }
             }
             for a in 0..p {
                 for b in 0..q {

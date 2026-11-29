@@ -102,12 +102,65 @@ pub(super) fn classical<V: Lane>(x: [C<V>; 8]) -> [C<V>; 8] {
     ]
 }
 
+// Pair j with 7-j. The two output bins k and 7-k share the cosine sum,
+// and use opposite signs of the sine sum. Each lane holds a separate column.
+#[cfg(feature = "upstream-experiments")]
+#[inline(always)]
+fn radix7<V: Lane>(read: impl Fn(usize) -> C<V>, mut write: impl FnMut(usize, C<V>)) {
+    // Positive-angle cosines and sines for k = 1, 2, 3.
+    let cos = [
+        0.623_489_801_858_733_5,
+        -0.222_520_933_956_314_4,
+        -0.900_968_867_902_419_1,
+    ];
+    let sin = [
+        0.781_831_482_468_029_8,
+        0.974_927_912_181_823_6,
+        0.433_883_739_117_558_1,
+    ];
+    let x0 = read(0);
+    let mut dc = x0;
+    let pairs: [_; 3] = std::array::from_fn(|j| {
+        let (x, y) = (read(j + 1), read(6 - j));
+        let sum = add(x, y);
+        dc = add(dc, sum);
+        (sum, minus_i(sub(x, y)))
+    });
+    write(0, dc);
+    let zero = V::splat(V::S::default());
+    for k in 1..=3 {
+        let mut even = x0;
+        let mut odd = C { re: zero, im: zero };
+        for (j, &(sum, diff)) in pairs.iter().enumerate() {
+            let phase = (k * (j + 1)) % 7;
+            let index = phase.min(7 - phase) - 1;
+            let c = V::splat(V::S::from_f64(cos[index]));
+            let s = V::splat(V::S::from_f64(if phase <= 3 {
+                sin[index]
+            } else {
+                -sin[index]
+            }));
+            even.re = even.re.plus(sum.re, c);
+            even.im = even.im.plus(sum.im, c);
+            odd.re = odd.re.plus(diff.re, s);
+            odd.im = odd.im.plus(diff.im, s);
+        }
+        write(k, add(even, odd));
+        write(7 - k, sub(even, odd));
+    }
+}
+
 /// Method zero follows the normal planner. All other methods are bound at plan creation.
 #[inline(always)]
 pub(super) fn scheduled_odd<V: Lane, const R: usize, const METHOD: u8>(
     term: impl Fn(usize) -> C<V>,
     mut write: impl FnMut(usize, C<V>),
 ) {
+    #[cfg(feature = "upstream-experiments")]
+    if R == 7 {
+        radix7::<V>(term, write);
+        return;
+    }
     #[cfg(feature = "upstream-experiments")]
     if R == 5 && METHOD != 0 {
         let x = std::array::from_fn(term);

@@ -1,6 +1,6 @@
 #![cfg(feature = "upstream-experiments")]
 
-use fft_research::kernels::coprime_experiment::{CoprimeLayout, CoprimePlan};
+use fft_research::kernels::coprime_experiment::{CoprimeLayout, CoprimePlan, has_in_place_columns};
 use fft_research::kernels::{Algorithm, Complex, Cpu, KernelFloat};
 use std::f64::consts::TAU;
 
@@ -59,11 +59,13 @@ fn check_precision<T: KernelFloat>(eps: f64) {
     for (p, q) in [
         (1, 1),
         (1, 13),
+        (7, 1),
         (3, 5),
         (5, 3),
         (5, 8),
         (7, 9),
         (9, 7),
+        (24, 5),
         (11, 19),
         (3, 160),
         (160, 3),
@@ -75,7 +77,15 @@ fn check_precision<T: KernelFloat>(eps: f64) {
         let n = p * q;
         for cpu in [Cpu::Scalar, Cpu::Auto] {
             for algorithm in [Algorithm::Classical, Algorithm::Newton8] {
-                for layout in [CoprimeLayout::Compact, CoprimeLayout::Batched] {
+                let layouts = [
+                    CoprimeLayout::Compact,
+                    CoprimeLayout::Batched,
+                    CoprimeLayout::InPlaceColumns,
+                ];
+                for layout in layouts {
+                    if layout == CoprimeLayout::InPlaceColumns && !has_in_place_columns(p) {
+                        continue;
+                    }
                     let mut plan =
                         CoprimePlan::<T>::with_layout(p, q, algorithm, cpu, layout).unwrap();
                     assert_eq!(plan.len(), n);
@@ -171,6 +181,27 @@ fn dimensions_and_accounting_are_explicit() {
         batched.metrics().permutation_payload_bytes,
         metrics.permutation_payload_bytes
     );
+    let columns = CoprimePlan::<f64>::with_layout(
+        7,
+        144,
+        Algorithm::Newton8,
+        Cpu::Auto,
+        CoprimeLayout::InPlaceColumns,
+    )
+    .unwrap()
+    .metrics();
+    assert_eq!(columns.own_workspace_bytes, 1008 * 16);
+    assert_eq!(columns.permutation_payload_bytes, 4 * 1008 * 16);
+    assert!(
+        CoprimePlan::<f64>::with_layout(
+            9,
+            7,
+            Algorithm::Newton8,
+            Cpu::Auto,
+            CoprimeLayout::InPlaceColumns,
+        )
+        .is_err()
+    );
 }
 
 #[test]
@@ -188,7 +219,16 @@ fn closed_filter_undoes_crt_order_for_every_time_sample() {
         for cpu in [Cpu::Scalar, Cpu::Auto] {
             let mut h = vec![Complex::<f64>::default(); n];
             h[n - 1].im = -1.;
-            let mut plan = CoprimeFilter::new(p, q, &h, Algorithm::Newton8, cpu).unwrap();
+            let batched = CoprimeFilter::new(p, q, &h, Algorithm::Newton8, cpu).unwrap();
+            let columns = CoprimeFilter::with_layout(
+                p,
+                q,
+                &h,
+                Algorithm::Newton8,
+                cpu,
+                CoprimeLayout::InPlaceColumns,
+            );
+            assert_eq!(columns.is_ok(), has_in_place_columns(p));
             let x: Vec<_> = (0..n)
                 .map(|j| Complex {
                     re: (j % 29) as f64,
@@ -196,11 +236,13 @@ fn closed_filter_undoes_crt_order_for_every_time_sample() {
                 })
                 .collect();
             let mut y = vec![Complex::default(); n];
-            for _ in 0..2 {
-                plan.apply(&x, &mut y);
-                for (j, v) in y.iter().enumerate() {
-                    let a = x[(j + 1) % n];
-                    assert!((v.re - a.im).hypot(v.im + a.re) < 1e-12);
+            for mut plan in std::iter::once(batched).chain(columns.ok()) {
+                for _ in 0..2 {
+                    plan.apply(&x, &mut y);
+                    for (j, v) in y.iter().enumerate() {
+                        let a = x[(j + 1) % n];
+                        assert!((v.re - a.im).hypot(v.im + a.re) < 1e-12);
+                    }
                 }
             }
         }

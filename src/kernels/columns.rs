@@ -347,6 +347,8 @@ fn coprime_plane<V: Lane, const METHOD: u8>(
         3 => good_columns::<V, 3, 1, METHOD>(plane, cols, inv),
         5 => good_columns::<V, 5, 1, METHOD>(plane, cols, inv),
         6 => good_columns::<V, 3, 2, METHOD>(plane, cols, inv),
+        #[cfg(feature = "upstream-experiments")]
+        7 => good_columns::<V, 7, 1, METHOD>(plane, cols, inv),
         10 => good_columns::<V, 5, 2, METHOD>(plane, cols, inv),
         12 => good_columns::<V, 3, 4, METHOD>(plane, cols, inv),
         20 => good_columns::<V, 5, 4, METHOD>(plane, cols, inv),

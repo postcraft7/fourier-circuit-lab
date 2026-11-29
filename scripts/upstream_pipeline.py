@@ -19,6 +19,7 @@ GENERATED = ("generated16", "cosine12", "winograd10")
 FACTORS = {96: (3,), 120: (3, 5, 15), 1008: (7, 9, 16)}
 FIELDS = ("suite", "n", "bits", "direction")
 TRIALS = 8
+COLUMN_FACTORS = {3, 5, 6, 7, 10, 12, 20, 24, 40, 48, 80}
 
 
 def run(*args):
@@ -41,7 +42,7 @@ def encode(data):
     return json.dumps(data, indent=2, allow_nan=False) + "\n"
 
 
-def expected():
+def expected(include_columns):
     groups = {}
     for bits in (32, 64):
         for n in (96, 120, 240, 480, 960, 1008):
@@ -51,17 +52,21 @@ def expected():
             for p in FACTORS.get(n, ()):
                 for a, b in ((p, n // p), (n // p, p)):
                     names.extend(f"gt_{a}x{b}_{layout}" for layout in ("compact", "batched"))
+                    if include_columns and a in COLUMN_FACTORS:
+                        names.append(f"gt_{a}x{b}_columns")
             for direction in ("forward", "inverse"):
                 groups[("complex", n, bits, direction)] = names
         for direction in ("forward", "inverse"):
             groups[("real", 960, bits, direction)] = [*CONTROLS, *GENERATED]
         for n in (120, 1008):
             groups[("filter", n, bits, "circular")] = [*CONTROLS, "gt_natural", "gt_internal"]
+            if include_columns:
+                groups[("filter", n, bits, "circular")].append("gt_columns")
     return groups
 
 
-def validate(rows, trial):
-    groups = expected()
+def validate(rows, trial, include_columns):
+    groups = expected(include_columns)
     missing = {(group, name, cpu) for group, names in groups.items() for name in names for cpu in CPUS}
     for r in rows:
         group = tuple(r[k] for k in FIELDS)
@@ -109,6 +114,9 @@ def summarize(rows):
                 keys = [k for k in entries if predicate(k[0])]
                 if keys:
                     families[family] = keys
+        column_keys = [k for k in entries if k[0].endswith("_columns")]
+        if column_keys:
+            families["columns"] = column_keys
         for family, keys in families.items():
             candidate = choose(keys)
             comparison = ratios(control, candidate)
@@ -124,6 +132,15 @@ def summarize(rows):
                 row.update(matched=matched, matched_heap_bytes=entries[matched][0]["heap_bytes"],
                            matched_process_speedups=ratios(matched, candidate),
                            matched_speedup=median(ratios(matched, candidate)))
+            if family == "columns":
+                name, cpu = candidate
+                matched = ("gt_internal" if group[0] == "filter" else name.removesuffix("_columns") + "_batched", cpu)
+                previous = choose(k for k in entries if k not in column_keys)
+                for label, baseline in (("matched", matched), ("previous", previous)):
+                    speeds = ratios(baseline, candidate)
+                    row.update({label: baseline, f"{label}_speedup": median(speeds),
+                                f"{label}_process_speedups": speeds, f"{label}_ns": median(times[baseline][split:]),
+                                f"{label}_heap_bytes": entries[baseline][0]["heap_bytes"]})
             selected.append(row)
     return {"training": list(range(4)), "evaluation": list(range(4, 8)), "rows": len(rows),
             "conditions": len(rows)//TRIALS, "selected": selected}
@@ -131,7 +148,7 @@ def summarize(rows):
 
 def verify(out, check_source):
     meta = json.loads((out/"manifest.json").read_text())
-    if meta["schema"] != "upstream-pipeline-v1" or meta["trials"] != TRIALS:
+    if meta["schema"] not in ("upstream-pipeline-v1", "upstream-pipeline-v2") or meta["trials"] != TRIALS:
         raise ValueError("unexpected study schema or trial count")
     files = {f"trial-{i}.jsonl" for i in range(TRIALS)}
     if set(meta["raw_sha256"]) != files or {p.name for p in out.glob("*.jsonl")} != files:
@@ -144,7 +161,7 @@ def verify(out, check_source):
         if sha(path) != meta["raw_sha256"][path.name]:
             raise ValueError(f"changed raw file: {path.name}")
         trial_rows = [json.loads(line) for line in path.read_text().splitlines()]
-        validate(trial_rows, trial)
+        validate(trial_rows, trial, meta["schema"] == "upstream-pipeline-v2")
         rows.extend(trial_rows)
     summary = summarize(rows)
     if encode(summary) != (out/"summary.json").read_text():
@@ -167,7 +184,7 @@ def record(out, cpu_label):
         print(f"Recording pipeline {i+1}/{TRIALS}", flush=True)
         raw = run(binary, str(i))
         rows = [json.loads(line) for line in raw.splitlines()]
-        validate(rows, i)
+        validate(rows, i, True)
         p = out / f"trial-{i}.jsonl"
         # Hash the same LF bytes that Git will check out on every platform.
         p.write_text(raw + "\n", encoding="utf-8", newline="\n")
@@ -175,7 +192,7 @@ def record(out, cpu_label):
         data.extend(rows)
     if inputs() != sources:
         raise ValueError("source changed during timing")
-    meta = dict(schema="upstream-pipeline-v1", trials=TRIALS, revision=run("git", "rev-parse", "HEAD"),
+    meta = dict(schema="upstream-pipeline-v2", trials=TRIALS, revision=run("git", "rev-parse", "HEAD"),
                 cpu=cpu_label or platform.processor(), machine=platform.machine(), platform=platform.platform(),
                 rustc=run("rustc", "-Vv"), rustflags=os.environ.get("RUSTFLAGS", ""), source_sha256=sources,
                 binary_sha256=sha(binary), raw_sha256=raw_sha, ended_at=datetime.now(timezone.utc).isoformat(),
