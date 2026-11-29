@@ -4,7 +4,15 @@
 
 On an Apple M4 Pro we timed standalone forward transforms and inverses of independently supplied spectra. The baseline is `ae79a90`, the merged Windows and Metal study. The measured revision is `4f24d9b`. The matched standalone real sweep covers 37 lengths, two precisions and two directions, giving 148 comparisons. The new median was lower than the baseline in **125/148** cases and lower than the fastest available external control in **93/148**. [All 148 comparisons](../results/general-fft-comparison.csv)
 
+![Native Mac #15 and Windows #16 FFT highlights](figures/general-overview.svg)
+
+The two CPU studies below use different candidate revisions and external controls. Mac has not been rerun after #16; the Windows #16 control includes FFTW MEASURE.
+
 ## Standalone real transforms
+
+![Full 2-power performance matrix](figures/general-powers.svg)
+
+![Full irregular-length performance matrix](figures/general-irregular.svg)
 
 Times are µs per transform. Both baseline and current library columns use the Newton8 selection. The archive also records the optimized classical selection. A dash indicates a length outside the tested radix-2 vDSP adapter.
 
@@ -103,7 +111,7 @@ The maximum relative L2 error in the standalone Newton8 real sweep was 2.6e-07 f
 
 On arm64 macOS, all 51 tests passed in each of debug and release, as did the rustdoc example. Under x86-64 Rosetta, 18 release tests passed with scalar dispatch and again with AVX2/FMA enabled. The example reported four f64 lanes when run with `ROSETTA_ADVERTISE_AVX=1`. The core, its targets and the comparator examples also passed cross-target compilation checks for x86-64 Windows GNU.
 
-Run from the repository root, using new filenames for recordings. On Windows use `py -3` in place of `python3`. The external comparator crates need to be available to Cargo on the first build. The native Ryzen comparison below uses the merge of this study as its baseline. [Previous Windows measurements](TRANSFORM_RANGE.md#windows-measurements)
+For exact historical Mac reproduction, use a checkout of the PR #15 results (`dfa84fc`) or the measured source plus its matching harness. Run from the repository root, using new filenames for recordings. On Windows use `py -3` in place of `python3`. The external comparator crates need to be available to Cargo on the first build. The native Ryzen comparison below uses the merge of this study as its baseline. [Previous Windows measurements](TRANSFORM_RANGE.md#windows-measurements)
 
 ```sh
 cargo test --locked --offline --release --all-targets
@@ -117,6 +125,8 @@ python3 scripts/general_fft_study.py verify target/volume-run.jsonl --summary
 <a id="ryzen-windows"></a>
 
 ## Native Windows FFT and inverse FFT on Ryzen 7 5825U
+
+![Ryzen AVX2 timings and static helper call-site comparison](figures/general-avx2.svg)
 
 Against the merged PR #15 on the same machine, Newton8 had a lower median in **131/148** standalone real FFT/IFFT conditions. It beat RealFFT in **84/148**, FFTW with measured planning in **81/148**, and both in **63/148**. It beat both within each of the four candidate processes in **54/148**. Its median elapsed time was at least 5% lower than the faster external median in 60 conditions. The largest relative slowdown against PR #15 was the 8-point f64 inverse, from 13.886 to 14.489 ns (4.3% longer).
 

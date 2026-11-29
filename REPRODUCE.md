@@ -2,7 +2,12 @@
 
 [Overview](README.md) · [日本語](REPRODUCE.ja.md)
 
-The standalone FFT and IFFT study compares the current library with PR #14 and covers complex rows, batches, arbitrary-rank arrays and prepared convolution. [Matched sizes, raw data and reproduction commands](docs/GENERAL_FFT.md#measurement-and-reproduction)
+**Latest native CPU studies.** Mac #15 measures standalone real/complex FFT and IFFT, batches, arbitrary-rank arrays and prepared convolution. Ryzen #16 compares a new AVX2/FMA build against #15, RealFFT and FFTW MEASURE. Use the recorded implementation/harness revisions for historical timings; a fresh run on current main is a new result.
+
+- [Mac #15 protocol](docs/GENERAL_FFT.md#measurement-and-reproduction)
+- [Windows #16 protocol, FFTW setup and output-buffer repeat](docs/GENERAL_FFT.md#ryzen-windows)
+
+The figure checker also reaggregates the raw native samples and compares the 296 condition rows with their two published CSV tables (no hardware measurement).
 
 To compare PR #14 with PR #11 at multiple sizes, use the same source-based runner on Windows or macOS. The study includes exact WHT schedule selection and M4 Pro hardware counters. [Range study and commands](docs/TRANSFORM_RANGE.md#reproduce)
 

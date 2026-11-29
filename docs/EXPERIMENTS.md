@@ -6,7 +6,8 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 
 | Stage | Evidence |
 |---|---|
-| General-purpose FFT and inverse | [Standalone real and complex transforms, batches, N-D and prepared convolution on M4 Pro](GENERAL_FFT.md) |
+| Native Ryzen AVX2/FMA (#16) | [Real FFT/IFFT, FFTW MEASURE, instruction sites, extended suite](GENERAL_FFT.md#ryzen-windows) |
+| General-purpose FFT and inverse (#15) | [Standalone real and complex transforms, batches, N-D and prepared convolution on M4 Pro](GENERAL_FFT.md) |
 | Apple Metal FFT and WHT batches | [Synchronous CPU/GPU timings, fused-stage control and two recordings](METAL_STUDY.md) |
 | Transform range and Walsh schedules | [M4 Pro and hardware counters](TRANSFORM_RANGE.md) · [Windows Ryzen 7 5825U](TRANSFORM_RANGE.md#windows-measurements) |
 | Dataflow optimization (#11) | [Derivation, measurements and accuracy on M4 Pro](FFT_DATAFLOW.md) · [Windows comparison against #11](TRANSFORM_RANGE.md#windows-measurements) |
@@ -17,7 +18,17 @@ Keep implementation generations and timing contracts separate. Do not combine nu
 | Early demos | [STFT](AUDIO_STFT.md) · [Audio effect](AUDIO_EFFECT.md) · [Flags and precision](TWO_APPLICATIONS.md) · [Input representation (Japanese)](USE_CASES.md) |
 | Original review | [Adoption review (historical)](APPLICATION_DECISIONS.md) · [Original benchmark (Japanese)](BENCHMARK_REPORT.md) |
 
-## Latest figures (#14)
+## Latest CPU figures (#15 and #16)
+
+![CPU overview](figures/general-overview.svg)
+
+![Power-of-two grid](figures/general-powers.svg)
+
+![Irregular-length grid](figures/general-irregular.svg)
+
+![Ryzen AVX2](figures/general-avx2.svg)
+
+## Earlier figures (#14)
 
 ![Representative CPU results](figures/range-overview.svg)
 

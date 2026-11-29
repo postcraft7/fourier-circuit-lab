@@ -6,7 +6,8 @@
 
 | 段階 | 主な成果と資料 |
 |---|---|
-| 汎用FFT・IFFT | [M4 Proでの実数・複素単体、バッチ、多次元、畳み込みの比較](GENERAL_FFT.ja.md) |
+| Ryzen実機AVX2/FMA（#16） | [実数順逆・FFTW MEASURE・生成命令・拡張測定](GENERAL_FFT.ja.md#ryzen-windows) |
+| 汎用FFT・IFFT（#15） | [M4 Proでの実数・複素単体、バッチ、多次元、畳み込みの比較](GENERAL_FFT.ja.md) |
 | Apple MetalのFFT・WHT一括処理 | [CPUとの完了時間比較・段融合の対照・初回と再測定](METAL_STUDY.ja.md) |
 | サイズ別FFTとWHTの軸順序 | [M4 Proの時間と実機カウンタ](TRANSFORM_RANGE.ja.md) · [Windows Ryzen 7 5825U](TRANSFORM_RANGE.ja.md#windows-measurements) |
 | データフロー最適化（#11） | [M4 Proの数式・実測・精度](FFT_DATAFLOW.ja.md) · [Windowsでの#11との比較](TRANSFORM_RANGE.ja.md#windows-measurements) |
@@ -17,7 +18,17 @@
 | 初期の実用デモ | [STFT](AUDIO_STFT.ja.md) · [音声効果](AUDIO_EFFECT.ja.md) · [フラグ・精度](TWO_APPLICATIONS.ja.md) · [入力形式](USE_CASES.md) |
 | 当初の評価 | [採用レビュー（履歴）](APPLICATION_DECISIONS.ja.md) · [初期ベンチマーク](BENCHMARK_REPORT.md) |
 
-## 最新の図（#14）
+## 最新CPU実測図（#15・#16）
+
+![CPU代表値](figures/general-overview.ja.svg)
+
+![全2冪条件](figures/general-powers.ja.svg)
+
+![全非2冪条件](figures/general-irregular.ja.svg)
+
+![Ryzen AVX2](figures/general-avx2.ja.svg)
+
+## 以前の図（#14）
 
 ![代表値](figures/range-overview.ja.svg)
 

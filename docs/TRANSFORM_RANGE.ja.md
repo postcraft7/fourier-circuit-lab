@@ -2,6 +2,8 @@
 
 [English](TRANSFORM_RANGE.md) · 日本語
 
+**過去の計測（#14）。** 後続のMac #15とRyzen AVX2 #16の最新実機結果は[GENERAL_FFT](GENERAL_FFT.ja.md)を参照。本資料の値は#14当時の記録であり、現行実装の性能ではない。
+
 ![最新の両CPU実数FFT実測](figures/range-overview.ja.svg)
 
 ![両CPUの全2冪・精度・方向の速度比](figures/range-matrix.ja.svg)

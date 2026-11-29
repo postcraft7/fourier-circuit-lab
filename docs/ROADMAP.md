@@ -2,12 +2,12 @@
 
 English · [日本語](ROADMAP.ja.md) · [Overview](../README.md)
 
-The M4 Pro study now covers 37 real lengths, independent complex transforms, batched volumes and prepared filtering. Native Ryzen measurements cover the preceding implementation. The open comparisons include large f32 transforms, current AVX2 performance, and cold plans. [General FFT study](GENERAL_FFT.md) · [Previous two-platform study](TRANSFORM_RANGE.md)
+Native real-transform sweeps now cover 37 lengths on both CPUs (Mac #15, Ryzen #16). Ryzen wins all 18 power-of-two f32 forward sizes against both measured external controls; its irregular lengths and complex transforms remain significant gaps. Mac still has large f32 and some inverse gaps. [Current measurements](GENERAL_FFT.md). The next research prioritizes standalone kernels before optional application fusion.
 
 | Priority | Experiment | Acceptance or stop condition |
 |---|---|---|
-| P0 | Investigate Ryzen's RealFFT gap and Mac float32 gaps; improve standalone forward/inverse transforms, then extend cold starts and batch counts | Same I/O contract and comparable optimization; fresh processes and rotated order; median, p99, cold cost, storage and accuracy |
-| P0 | Extend profiling to inverse and complex FFTs, including cold working sets and memory traffic where available | Separate logical data movement from measured counters; do not invent unavailable metrics |
+| P0 | Optimize Ryzen irregular lengths and complex FFT/IFFT, and Mac large f32; preserve the measured power-of-two wins | Same I/O contract and comparable optimization; fresh processes and rotated order; median, p99, cold cost, storage and accuracy |
+| P0 | Profile generated instructions, permutations, cache traffic, plan creation, cold working sets and varying batch sizes on both architectures | Separate logical data movement from measured counters; do not invent unavailable metrics |
 | P1 | Extend the measured fixed/tuned WHT comparison to other CPUs and batch sizes; assess amortization | Same arithmetic and exact results; independent validation inputs and hardware; check p99 and storage |
 | P2 | Extend prepared convolution and streaming STFT to additional workloads | Compare the complete operation at matched accuracy, boundaries and output layout |
 | P2 | Circuit IR, constant/common-subexpression reduction, mixed-radix scheduling, automated code generation, larger exact DFT and recursion | Report rediscovered known FFTs; separate paper-specific savings from ordinary optimization; account for setup, coefficients, padding and accuracy |
@@ -15,7 +15,7 @@ The M4 Pro study now covers 37 real lengths, independent complex transforms, bat
 
 ## Why more efficient implementations matter
 
-A 9.4% reduction in the FFT portion would reduce total time by 4.7% in a hypothetical pipeline where that portion accounts for half of runtime and other costs are unchanged. This is illustrative, not an application forecast. The actual 32-channel audio service showed about 7.3% less median time than vDSP in PR #11. Image convolution remains at 8.428 vs 7.942 ms; inverse transforms and data movement also need attention. Map winning regions by machine and size, then select a plan accordingly.
+Ryzen #16 reduced the 1,024-point f32 inverse from 2.431 to 0.525 µs under the same standalone contract, and beat FFTW MEASURE at 0.687 µs. The 960-point f64 inverse is still 10.452 vs 1.143 µs against FFTW. These are kernel results, not new end-to-end audio or image measurements. Map the winning regions by shape, precision and CPU; compare setup and execution separately, and validate a policy on independent inputs before adopting it.
 
 Keep the classical controls equally optimized. Test alternative contracts retaining native library buffers. Publish negative results, ties, crossover intervals and accuracy failures as well as speedups.
 

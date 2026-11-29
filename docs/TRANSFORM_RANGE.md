@@ -2,6 +2,8 @@
 
 English · [日本語・全数値表](TRANSFORM_RANGE.ja.md) · [Windows measurements](#windows-measurements)
 
+**Historical study (#14).** For the later native Mac #15 and Ryzen AVX2 #16 results, see [GENERAL_FFT](GENERAL_FFT.md). These measurements remain the #14 baseline; do not read them as current performance.
+
 ![Latest native CPU real FFT measurements](figures/range-overview.svg)
 
 ![All power-of-two CPU speed ratios](figures/range-matrix.svg)
