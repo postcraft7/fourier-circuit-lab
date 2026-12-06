@@ -136,6 +136,8 @@ PR #14のGPUは単精度順変換・厳密256点WHTの実験用バックエン�
 
 [Metalの初回・再測定・WHT・再現手順](docs/METAL_STUDY.ja.md) · [GPU集計](results/raw/metal-m4-pro/repeat/measurements.json)
 
+M4 Pro の追加実験では、融合FFT内で SIMD グループのシャッフルを使った。2,048本をまとめると GPU 実行が8.4%、完了待ち込みが5.1%短くなった。[シャッフル版の実測と再現手順](docs/METAL_SHUFFLE.ja.md)
+
 <details>
 <summary>以前のCPU実測図（#14・#11、現行CPU計測とは別）</summary>
 
