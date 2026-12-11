@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -77,7 +78,9 @@ double fft_error(const float *values, const std::vector<double> &reference, size
             error += diff * diff;
             total += reference[pos] * reference[pos];
         }
-        double rel = std::sqrt(error / total);
+        if (total == 0.0 && error != 0.0)
+            fail("FFT of a zero row was not zero");
+        double rel = total == 0.0 ? 0.0 : std::sqrt(error / total);
         if (!(rel < 2e-5) || values[2050 * row + 1] != 0 || values[2050 * row + 2049] != 0)
             fail("FFT validation failed");
         maximum = std::max(maximum, rel);
@@ -304,12 +307,96 @@ void fusion_test(id<MTLDevice> dev, id<MTLCommandQueue> q, id<MTLComputePipeline
     std::fflush(raw);
 }
 
+// Both shuffle variants use the same input/output/roots as the fused control.
+constexpr size_t shuffle_kernel_count = 3;
+struct ShuffleVariant {
+    const char *name;
+    id<MTLComputePipelineState> pipeline;
+};
+
+void shuffle_test(id<MTLDevice> dev, id<MTLCommandQueue> queue, id<MTLBuffer> roots,
+                  const std::array<ShuffleVariant, shuffle_kernel_count> &variants, unsigned rows, unsigned run,
+                  bool fixtures) {
+    auto input = [dev newBufferWithLength:size_t(rows) * 2048 * sizeof(float)
+                                  options:MTLResourceStorageModeShared];
+    auto output = [dev newBufferWithLength:size_t(rows) * 2050 * sizeof(float)
+                                   options:MTLResourceStorageModeShared];
+    if (!input || !output)
+        fail("shuffle buffer allocation failed");
+    auto *x = static_cast<float *>(input.contents);
+    auto *y = static_cast<float *>(output.contents);
+    if (fixtures) {
+        // Zero, even/odd shifted impulses, DC, Nyquist, and a complex-valued
+        // positive-frequency bin from a real mix of a cosine and a sine.
+        std::fill_n(x, rows * 2048, 0.0f);
+        x[2048 + 42] = -1;
+        x[2 * 2048 + 43] = 1;
+        for (unsigned i = 0; i < 2048; ++i) {
+            x[3 * 2048 + i] = 0.25f;
+            x[4 * 2048 + i] = i % 2 == 0 ? 0.5f : -0.5f;
+            const double angle = 2 * std::acos(-1.0) * 137 * i / 2048;
+            x[5 * 2048 + i] = float(std::cos(angle) + 0.25 * std::sin(angle));
+        }
+    } else {
+        uint32_t state = 0x1e3ab2u + run * 13 + rows;
+        for (size_t i = 0; i < input.length / sizeof(float); ++i)
+            x[i] = float(double(xorshift(state)) / double(UINT32_MAX) - 0.5);
+    }
+    std::vector<double> reference(output.length / sizeof(float));
+    fft_reference(rows, x, reference.data());
+
+    auto dispatch = [&](id<MTLComputePipelineState> pipeline) {
+        @autoreleasepool {
+            auto start = Clock::now();
+            auto command = [queue commandBuffer];
+            auto enc = [command computeCommandEncoder];
+            encode_fft(enc, pipeline, input, output, roots, rows);
+            [enc endEncoding];
+            [command commit];
+            [command waitUntilCompleted];
+            return timing(command, start, nullptr);
+        }
+    };
+    std::array<double, shuffle_kernel_count> errors;
+    for (size_t i = 0; i < variants.size(); ++i) {
+        std::memset(y, 0xff, output.length);
+        dispatch(variants[i].pipeline);
+        errors[i] = fft_error(y, reference, rows);
+    }
+
+    std::array<std::vector<double>, shuffle_kernel_count> wall, gpu;
+    if (!fixtures) {
+        for (unsigned i = 0; i < 40; ++i) {
+            for (unsigned j = 0; j < variants.size(); ++j) {
+                size_t variant = (run + i + j) % variants.size();
+                auto [w, g] = dispatch(variants[variant].pipeline);
+                if (i >= 9) {
+                    wall[variant].push_back(w);
+                    gpu[variant].push_back(g);
+                }
+            }
+        }
+    }
+    for (size_t i = 0; i < variants.size(); ++i) {
+        std::printf("{\"run\":%u,\"rows\":%u,\"fixtures\":%s,\"kernel\":\"%s\","
+                    "\"max_row_relative_l2\":%.12g",
+                    run, rows, fixtures ? "true" : "false", variants[i].name, errors[i]);
+        if (!fixtures) {
+            write_samples(stdout, "wall_us", wall[i]);
+            write_samples(stdout, "gpu_us", gpu[i]);
+        }
+        std::puts("}");
+    }
+    std::fflush(stdout);
+}
+
 int main(int argc, char **argv) {
     if (argc != 3)
-        fail("usage: metal-worker mixed|fusion TRIAL");
+        fail("usage: metal-worker mixed|fusion|shuffle TRIAL");
     const bool fusion = std::strcmp(argv[1], "fusion") == 0;
-    if (!fusion && std::strcmp(argv[1], "mixed") != 0)
-        fail("expected mixed or fusion");
+    const bool shuffle = std::strcmp(argv[1], "shuffle") == 0;
+    if (!fusion && !shuffle && std::strcmp(argv[1], "mixed") != 0)
+        fail("expected mixed, fusion or shuffle");
     unsigned run = 0;
     const char *end = argv[2] + std::strlen(argv[2]);
     const auto parsed = std::from_chars(argv[2], end, run);
@@ -328,8 +415,9 @@ int main(int argc, char **argv) {
                                                         error:&error];
         if (!source)
             fail(error.localizedDescription.UTF8String);
-        if (fusion) {
-            NSString *extra = [NSString stringWithContentsOfFile:@"split.metal"
+        if (fusion || shuffle) {
+            NSString *path = fusion ? @"split.metal" : @"shuffle.metal";
+            NSString *extra = [NSString stringWithContentsOfFile:path
                                                         encoding:NSUTF8StringEncoding
                                                            error:&error];
             if (!extra)
@@ -363,6 +451,26 @@ int main(int argc, char **argv) {
             double a = -2 * std::acos(-1.0) * i / 2048;
             cs[2 * i] = std::cos(a);
             cs[2 * i + 1] = std::sin(a);
+        }
+        if (shuffle) {
+            const std::array<ShuffleVariant, shuffle_kernel_count> variants{{
+                {"fused", fft}, {"simd", pipeline(@"rfft2048_simd")}, {"quad", pipeline(@"rfft2048_quad")},
+            }};
+            for (const auto &variant : variants)
+                if (variant.pipeline.threadExecutionWidth != 32 ||
+                    variant.pipeline.maxTotalThreadsPerThreadgroup < 256)
+                    fail("shuffle comparison requires 32-lane SIMD and 256-thread groups");
+            std::printf("{\"device\":\"%s\",\"thread_width\":%lu,\"threads_per_group\":256,\"run\":%u,"
+                        "\"warm_rounds\":9,\"timed_rounds\":31}\n",
+                        dev.name.UTF8String, (unsigned long)fft.threadExecutionWidth, run);
+            shuffle_test(dev, queue, roots, variants, 6, run, true);
+            std::array<unsigned, 6> sizes{1, 8, 32, 128, 512, 2048};
+            std::rotate(sizes.begin(), sizes.begin() + run % sizes.size(), sizes.end());
+            for (auto rows : sizes)
+                @autoreleasepool {
+                    shuffle_test(dev, queue, roots, variants, rows, run, false);
+                }
+            return 0;
         }
         if (fusion) {
             auto load = pipeline(@"split_load"), stage = pipeline(@"split_stage"),

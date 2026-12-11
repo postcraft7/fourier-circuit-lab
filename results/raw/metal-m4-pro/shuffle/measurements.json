@@ -1,0 +1,483 @@
+{
+  "device": "Apple M4 Pro",
+  "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "macos_build": "25G83",
+  "start_utc": "2026-12-06T03:52:35.764367+00:00",
+  "cpu_git_commit": "48a689c99b697a888158aa3e9035bbcbbff82649",
+  "source_sha256": {
+    "benchmarks/metal/bench.mm": "18a9f758668a08a61d4188cadc280b6de64abdbdbeb774c73dde0a827b451b90",
+    "benchmarks/metal/cpu.rs": "f770a5da12452480f6455083c5e40c488821d3819a43ef308b77bad455efc06e",
+    "benchmarks/metal/kernels.metal": "e0dcb95b81894a941d2aaa61911d0f12d92e595cda99cdbc41358acb1055b34b",
+    "benchmarks/metal/shuffle.metal": "01e01f692cf22e46b28f443b42127ea19ef10a805ee03619fabb3e2d624cfcaf",
+    "scripts/metal_study.py": "fcabec364dba4c3ddab65e84799000ab1cb724203aea773244030de263c7950d",
+    "examples/audio_stft/accelerate.rs": "0f4ee429b52ed380555f1882cf6e28ced210f62421cecc22609fdf067245a6a7",
+    "Cargo.toml": "cfc8f1ea3e4b64b0f6545bed0829a3b2b7e84a3e37fa9700e46254c419d72e6b",
+    "Cargo.lock": "f34a92d7fb068753da47bb2be58318086de29fafc9cf004196c9b9c002bbe337",
+    "src/kernels/audit.rs": "5b05488621330f1b9d1ec21d33ca9c68f86010aa0a8dd03196316e37d5b8af3c",
+    "src/kernels/blocked.rs": "3f6c9b5a5f9186133d03629bb969bd63266adee8ce66ccc3e4a7d1b948cff169",
+    "src/kernels/columns.rs": "2336236bf036fdfffacc1f24474e96c8c2a369cd7126491a71fd503940cfd32c",
+    "src/kernels/coprime_experiment.rs": "7059bc4606fa7848055d3d29bc4fbd83e770c105bd526e5c3fc3b69f6c09d9ba",
+    "src/kernels/engine.rs": "9c268d1141232348f9594ce3403bb02a90249893fd5a40160930cffd668403f3",
+    "src/kernels/folded.rs": "55743444f828c4f170e00d23d1bb66d07157ef14d801cd0d81f04a7cba684dfc",
+    "src/kernels/lanes.rs": "6e80885041a17dd04eec3ffac0cdff974a8a2ea49c92f28c0cd85063d1c1ee93",
+    "src/kernels/leaf.rs": "1193dab46a1ad2aee0ca590c8d34544e7aea050fa2e0a6b806042075ac358c6a",
+    "src/kernels/length.rs": "8e8904bdb50e5ffb0725612a2544067e94e4ebb0c0207d8630f2bd35f8aa82bc",
+    "src/kernels/mixed_simd.rs": "37797fab2b9ae66d842a1ebed47edd9943220ef4266888dd007010f815f4adb8",
+    "src/kernels/mod.rs": "e731b03b72915282230f375136990afc4ddaa4fdc7a10fab3cdf80539cd0573d",
+    "src/kernels/nd.rs": "1d0b7b08e5260f46951aaa968715f9ffdea03fd704e36e39ccf06c382d6f6af0",
+    "src/kernels/radix5_experiment.rs": "5fc8fec98ca0ad80ce69ba327f24974a0be3db7f4e80750a0f9f67fffb66218c",
+    "src/kernels/radix5_generated.rs": "01ff13672e83f4fd1d87f793cbddc3bc81666084ffdeb3ebe768846260d119e4",
+    "src/kernels/real.rs": "c978c639c78798fc451520143360f63cfa432ebb7fb245d4aec4c0781254cc8e",
+    "src/kernels/reference_fft.rs": "67f2004d9de502d6488f53dfdb16eb8eccc3cb29d6f07cf28fa3f115c57747b4",
+    "src/kernels/reference_newton.rs": "2a136aded50314c56256046d0f47d9f4b3ccd33df6216669d03587daf2efd2e2",
+    "src/kernels/short_odd.rs": "043b5e10eabe6b1b0ba551a4f822d017f600ed006423309c7ccdc7a704dbdce4",
+    "src/kernels/short_real.rs": "3558d5e8920f0a2a32c7728d4cb302d30b97632ae354aaaf2c6543beb6da6579",
+    "src/kernels/signal.rs": "b7673762eb9e0ff7e97006643921923631760336b7c8daccc5ede8bf9dc10f17",
+    "src/kernels/x86.rs": "99557b6788b9719bde469667b07367f1ac5682a51e5f35b2cf5bde24876219b7",
+    "src/lib.rs": "b902b3653a3faf39cbddb04aa25ae0e7bf4b7e5daa9ef7df7db049fd42af5833",
+    "src/main.rs": "f5745fe0dc3e21385a72f5eb5ec4989d230e85e5e39af925c6bbb05b35320421",
+    "src/square.rs": "f9977d54d699a1002fd4ccd7a0910f99053443b344cc4edd550d9cf56ebb9ab9",
+    "src/wht_kernel/fixed.rs": "be27770ccfb619727ac113a3eda7cf0c39c5a97c43ec8633c516affa2d5f5ce8",
+    "src/wht_kernel/schedule.rs": "fe561dd2239993c36ef0568f0f659439d7cb2ee1cbc3448ff469fcea18172f06",
+    "src/wht_kernel.rs": "f72544b635367474450b4d04fb05dedd4603c5fb93ab78a8ba8be1d646c4f8c0"
+  },
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.6",
+  "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "macos_sdk": "26.5",
+  "worker_sha256": "01bede76bd662bf373f80ffc9ce3b5374667ed65cc9e5a1dacba8f578bb3ca7d",
+  "units": "microseconds per batch",
+  "groups": [
+    {
+      "rows": 1,
+      "kernels": {
+        "fused": {
+          "max_row_relative_l2": 1.25122966795e-07,
+          "wall_us": {
+            "median": 114.3335,
+            "per_process": [
+              150.708,
+              116.667,
+              112.0,
+              103.917
+            ]
+          },
+          "gpu_us": {
+            "median": 7.5832999999999995,
+            "per_process": [
+              29.0,
+              7.625,
+              7.5416,
+              7.5416
+            ]
+          }
+        },
+        "simd": {
+          "max_row_relative_l2": 1.25122966795e-07,
+          "wall_us": {
+            "median": 114.4165,
+            "per_process": [
+              146.875,
+              117.625,
+              111.208,
+              98.667
+            ]
+          },
+          "gpu_us": {
+            "median": 6.7083,
+            "per_process": [
+              25.0835,
+              6.7083,
+              6.625,
+              6.7083
+            ]
+          }
+        },
+        "quad": {
+          "max_row_relative_l2": 1.25122966795e-07,
+          "wall_us": {
+            "median": 113.875,
+            "per_process": [
+              147.083,
+              118.583,
+              109.167,
+              98.417
+            ]
+          },
+          "gpu_us": {
+            "median": 6.75,
+            "per_process": [
+              25.0002,
+              6.75,
+              6.625,
+              6.75
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rows": 8,
+      "kernels": {
+        "fused": {
+          "max_row_relative_l2": 1.28472434651e-07,
+          "wall_us": {
+            "median": 119.125,
+            "per_process": [
+              140.041,
+              135.625,
+              87.75,
+              102.625
+            ]
+          },
+          "gpu_us": {
+            "median": 12.06245,
+            "per_process": [
+              29.0,
+              16.625,
+              7.3749,
+              7.4999
+            ]
+          }
+        },
+        "simd": {
+          "max_row_relative_l2": 1.28472434651e-07,
+          "wall_us": {
+            "median": 115.375,
+            "per_process": [
+              135.375,
+              134.042,
+              86.917,
+              96.708
+            ]
+          },
+          "gpu_us": {
+            "median": 10.625,
+            "per_process": [
+              25.2083,
+              14.5,
+              6.5418,
+              6.75
+            ]
+          }
+        },
+        "quad": {
+          "max_row_relative_l2": 1.28472434651e-07,
+          "wall_us": {
+            "median": 115.604,
+            "per_process": [
+              134.917,
+              134.25,
+              87.333,
+              96.958
+            ]
+          },
+          "gpu_us": {
+            "median": 10.72915,
+            "per_process": [
+              25.0416,
+              14.625,
+              6.5002,
+              6.8333
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rows": 32,
+      "kernels": {
+        "fused": {
+          "max_row_relative_l2": 1.30462885203e-07,
+          "wall_us": {
+            "median": 122.5,
+            "per_process": [
+              149.667,
+              117.542,
+              127.458,
+              92.417
+            ]
+          },
+          "gpu_us": {
+            "median": 8.104099999999999,
+            "per_process": [
+              30.8335,
+              7.8334,
+              8.1665,
+              8.0417
+            ]
+          }
+        },
+        "simd": {
+          "max_row_relative_l2": 1.30462885203e-07,
+          "wall_us": {
+            "median": 118.792,
+            "per_process": [
+              143.917,
+              116.334,
+              121.25,
+              88.125
+            ]
+          },
+          "gpu_us": {
+            "median": 7.20835,
+            "per_process": [
+              27.25,
+              7.2499,
+              7.1668,
+              7.1668
+            ]
+          }
+        },
+        "quad": {
+          "max_row_relative_l2": 1.30462885203e-07,
+          "wall_us": {
+            "median": 119.479,
+            "per_process": [
+              144.709,
+              117.083,
+              121.875,
+              86.167
+            ]
+          },
+          "gpu_us": {
+            "median": 7.35405,
+            "per_process": [
+              27.0833,
+              7.3749,
+              7.3332,
+              7.1251
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rows": 128,
+      "kernels": {
+        "fused": {
+          "max_row_relative_l2": 1.31729240364e-07,
+          "wall_us": {
+            "median": 116.8545,
+            "per_process": [
+              169.334,
+              114.375,
+              114.667,
+              119.042
+            ]
+          },
+          "gpu_us": {
+            "median": 15.93735,
+            "per_process": [
+              69.5002,
+              15.7915,
+              15.7501,
+              16.0832
+            ]
+          }
+        },
+        "simd": {
+          "max_row_relative_l2": 1.31729240364e-07,
+          "wall_us": {
+            "median": 117.3745,
+            "per_process": [
+              164.542,
+              114.416,
+              104.208,
+              120.333
+            ]
+          },
+          "gpu_us": {
+            "median": 15.166699999999999,
+            "per_process": [
+              65.1251,
+              14.9168,
+              15.0001,
+              15.3333
+            ]
+          }
+        },
+        "quad": {
+          "max_row_relative_l2": 1.31729240364e-07,
+          "wall_us": {
+            "median": 114.3335,
+            "per_process": [
+              163.375,
+              107.375,
+              104.0,
+              121.292
+            ]
+          },
+          "gpu_us": {
+            "median": 15.12515,
+            "per_process": [
+              65.1667,
+              14.9999,
+              15.0001,
+              15.2502
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rows": 512,
+      "kernels": {
+        "fused": {
+          "max_row_relative_l2": 1.31334084887e-07,
+          "wall_us": {
+            "median": 147.58350000000002,
+            "per_process": [
+              364.666,
+              150.667,
+              144.5,
+              139.125
+            ]
+          },
+          "gpu_us": {
+            "median": 50.50005,
+            "per_process": [
+              229.2499,
+              50.6251,
+              50.375,
+              50.25
+            ]
+          }
+        },
+        "simd": {
+          "max_row_relative_l2": 1.31334084887e-07,
+          "wall_us": {
+            "median": 144.0205,
+            "per_process": [
+              352.708,
+              149.291,
+              138.75,
+              136.209
+            ]
+          },
+          "gpu_us": {
+            "median": 46.6666,
+            "per_process": [
+              210.25,
+              46.7082,
+              46.5834,
+              46.625
+            ]
+          }
+        },
+        "quad": {
+          "max_row_relative_l2": 1.31334084887e-07,
+          "wall_us": {
+            "median": 144.8745,
+            "per_process": [
+              350.708,
+              150.666,
+              139.083,
+              137.333
+            ]
+          },
+          "gpu_us": {
+            "median": 46.7709,
+            "per_process": [
+              210.0833,
+              46.8751,
+              46.6667,
+              46.2916
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rows": 2048,
+      "kernels": {
+        "fused": {
+          "max_row_relative_l2": 1.33801967857e-07,
+          "wall_us": {
+            "median": 312.292,
+            "per_process": [
+              323.917,
+              313.167,
+              311.417,
+              286.833
+            ]
+          },
+          "gpu_us": {
+            "median": 186.04180000000002,
+            "per_process": [
+              186.2918,
+              186.2084,
+              185.1667,
+              185.8752
+            ]
+          }
+        },
+        "simd": {
+          "max_row_relative_l2": 1.33801967857e-07,
+          "wall_us": {
+            "median": 296.27099999999996,
+            "per_process": [
+              308.083,
+              296.375,
+              296.167,
+              273.167
+            ]
+          },
+          "gpu_us": {
+            "median": 170.35425,
+            "per_process": [
+              173.25,
+              170.4583,
+              169.5,
+              170.2502
+            ]
+          }
+        },
+        "quad": {
+          "max_row_relative_l2": 1.33801967857e-07,
+          "wall_us": {
+            "median": 295.4585,
+            "per_process": [
+              306.792,
+              293.209,
+              297.708,
+              275.25
+            ]
+          },
+          "gpu_us": {
+            "median": 170.52075000000002,
+            "per_process": [
+              171.1666,
+              170.5,
+              169.2499,
+              170.5415
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "raw": [
+    {
+      "file": "shuffle-0.jsonl",
+      "sha256": "4a57f35a685b66cd0ab3432924e95bf393a7d6e3f08d2f91f17cc4e93fb12cec"
+    },
+    {
+      "file": "shuffle-1.jsonl",
+      "sha256": "7a7a81ece9da6f66b0b0ec1541f8ea346fdaa1b0f0348e9de658b9c4bf65e03c"
+    },
+    {
+      "file": "shuffle-2.jsonl",
+      "sha256": "921c4a3d2d29ec389231b983087a220447ff333a770493b9cd23045e6bbaad65"
+    },
+    {
+      "file": "shuffle-3.jsonl",
+      "sha256": "e469e0fe44ca04ad1035faa1ae31b782fa2bd98bfb5366fabf78ad50253b937a"
+    }
+  ],
+  "study": "rfft2048-shuffle",
+  "max_fixture_relative_l2": {
+    "fused": 9.79000838445e-08,
+    "simd": 9.79000838445e-08,
+    "quad": 9.79000838445e-08
+  }
+}

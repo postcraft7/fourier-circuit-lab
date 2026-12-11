@@ -136,6 +136,8 @@ The PR #14 GPU implementation is an experimental float32 forward FFT and exact 2
 
 [Metal initial and repeat runs, exact WHT and reproduction](docs/METAL_STUDY.md) · [GPU summary](results/raw/metal-m4-pro/repeat/measurements.json)
 
+A follow-up on M4 Pro uses SIMD-group shuffles within the fused FFT. At 2,048 rows it cut GPU execution by 8.4% and synchronous completion by 5.1%. [Shuffle results and reproduction](docs/METAL_SHUFFLE.md)
+
 <details>
 <summary>Historical CPU figures (#14 and #11, not current CPU results)</summary>
 
